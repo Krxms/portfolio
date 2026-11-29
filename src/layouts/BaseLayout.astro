@@ -18,6 +18,7 @@ import filmGrain from '../assets/riso/film-grain.webp?url';
 import stoneware from '../assets/riso/stoneware.webp?url';
 import grain from '../assets/riso/grain.webp?url';
 import { lastModified } from '../../tools/lastmod.mjs';
+import { googleReviewsUrl } from '../data/reviews';
 
 interface Props {
   title: string;
@@ -105,6 +106,8 @@ const jsonLd = {
       identifier: { '@type': 'PropertyValue', propertyID: 'SIREN', value: '788566719' },
       knowsLanguage: 'fr',
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: 'contact@antoinebruneau.fr', telephone: '+33609111838', availableLanguage: 'fr', url: `${siteUrl}/contact/` },
+      // La fiche d'établissement Google : relie l'entité du site à celle de Google (moteurs et assistants), sans baliser de note.
+      ...(googleReviewsUrl ? { hasMap: googleReviewsUrl, sameAs: [googleReviewsUrl] } : {}),
       knowsAbout: [
         'Design UX/UI',
         'Conception d’interface',

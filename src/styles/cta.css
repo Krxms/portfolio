@@ -311,6 +311,7 @@ html .frosted-cta[data-ink]:active {
    Le papier du body, grès doublé pour qu'il se voie, filet bleu de 1 px, ombre dure bleue courte et ombre douce. Le même bouton aux deux
    endroits (le panneau de l'appel final est sombre : le papier y ressort). */
 html .card-links .link-under,
+html .rv-links .link-under.rv-write,
 html .hero-actions .link-under,
 html .cta-final .cta-panel .frosted-cta {
   border: 1px solid #1a3cbf;
@@ -332,8 +333,10 @@ html .cta-final .cta-panel .frosted-cta {
 }
 
 html .card-links .link-under:hover,
+html .rv-links .link-under.rv-write:hover,
 html .hero-actions .link-under:hover,
 html .card-links .link-under:focus-visible,
+html .rv-links .link-under.rv-write:focus-visible,
 html .hero-actions .link-under:focus-visible,
 html .cta-final .cta-panel .frosted-cta:hover {
   border-color: #1a3cbf;
@@ -344,6 +347,7 @@ html .cta-final .cta-panel .frosted-cta:hover {
 }
 
 html .card-links .link-under:active,
+html .rv-links .link-under.rv-write:active,
 html .hero-actions .link-under:active,
 html .cta-final .cta-panel .frosted-cta:active {
   translate: 2px 2px;
@@ -358,6 +362,7 @@ html .cta-final .cta-panel .frosted-cta:active {
 
 /* halo du survol (orange, une lumière qui révèle le grain), présent aussi sans pointeur précis pour le cas du survol au stylet */
 html .card-links .link-under[data-glow]::after,
+html .rv-links .link-under.rv-write[data-glow]::after,
 html .hero-actions .link-under[data-glow]::after,
 html .cta-final .cta-panel .frosted-cta[data-glow]::after {
   background:
@@ -372,10 +377,13 @@ html .cta-final .cta-panel .frosted-cta[data-glow]::after {
 @media (max-width: 560px) {
   /* grain plus fin (tuiles de grès réduites de moitié) */
   html .card-links .link-under,
+  html .rv-links .link-under.rv-write,
   html .hero-actions .link-under,
   html .card-links .link-under:hover,
+  html .rv-links .link-under.rv-write:hover,
   html .hero-actions .link-under:hover,
   html .card-links .link-under:focus-visible,
+  html .rv-links .link-under.rv-write:focus-visible,
   html .hero-actions .link-under:focus-visible,
   html .cta-final .cta-panel .frosted-cta,
   html .cta-final .cta-panel .frosted-cta:hover {
@@ -393,10 +401,13 @@ html .cta-final .cta-panel .frosted-cta[data-glow]::after {
    rugueuse). Sur écran tactile, il n'y a pas de survol : le bouton garde son grain permanent, défini plus haut. */
 @media (hover: hover) {
   html .card-links .link-under,
+  html .rv-links .link-under.rv-write,
   html .hero-actions .link-under,
   html .card-links .link-under:hover,
+  html .rv-links .link-under.rv-write:hover,
   html .hero-actions .link-under:hover,
   html .card-links .link-under:focus-visible,
+  html .rv-links .link-under.rv-write:focus-visible,
   html .hero-actions .link-under:focus-visible,
   html .cta-final .cta-panel .frosted-cta,
   html .cta-final .cta-panel .frosted-cta:hover {
@@ -405,6 +416,7 @@ html .cta-final .cta-panel .frosted-cta[data-glow]::after {
 
   /* le halo : un cercle de 120 px (c'est la seule source de grain du bouton au survol) */
   html .card-links .link-under[data-glow]::after,
+  html .rv-links .link-under.rv-write[data-glow]::after,
   html .hero-actions .link-under[data-glow]::after,
   html .cta-final .cta-panel .frosted-cta[data-glow]::after {
     background:

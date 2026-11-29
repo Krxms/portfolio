@@ -6,6 +6,7 @@ import FinalCta from '../../components/FinalCta.astro';
 import StickyCta from '../../components/StickyCta.astro';
 import LinkUnder from '../../components/LinkUnder.astro';
 import ServiceCards from '../../components/ServiceCards.astro';
+import Reviews from '../../components/Reviews.astro';
 import '../../components/Tile.css';
 import '../../components/Hero.css';
 import '../../components/HeroAmbient.css';
@@ -440,6 +441,9 @@ const schema = {
       </button>
     </div>
   </dialog>
+
+  {/* L'avis du client sur ce projet, tel qu'il l'a publié sur Google (src/data/reviews.ts) */}
+  <Reviews project="le-cuistologue" title="Le mot du client" />
 
   {/* Pour votre projet : les deux cartes de domaine de l'accueil, telles quelles */}
   <Tile id="suite" title="Pour votre projet." sub="On commence là où vous en êtes.">
