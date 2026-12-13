@@ -24,6 +24,7 @@ import mobileTop from '../../assets/projets/cuistologue/mobile-top.webp';
 import visiteBureau from '../../assets/projets/cuistologue/visite-bureau.webp';
 import visiteMobile from '../../assets/projets/cuistologue/visite-mobile.webp';
 import logo from '../../assets/projets/cuistologue/logo.webp';
+import logoAnime from '../../assets/projets/cuistologue/logo-anime.svg?url';
 import carteRoseA from '../../assets/projets/cuistologue/carte-rose-recto.webp';
 import carteRoseB from '../../assets/projets/cuistologue/carte-rose-verso.webp';
 import carteOrangeA from '../../assets/projets/cuistologue/carte-orange-recto.webp';
@@ -362,8 +363,11 @@ const schema = {
       </header>
 
       <div class="pj-id">
-        <figure class="pj-id-logo">
-          <img {...logoThumb} alt="Logo du Cuistologue : une assiette, des feuilles, la fourchette et le couteau" loading="lazy" decoding="async" />
+        {/* le logo fixe reste la base (sans JavaScript, ou quand on a demandé moins d'animations) ; sinon le logo animé du chargement du
+             site prend sa place quand la tuile arrive à l'écran, joue une fois et reste posé */}
+        <figure class="pj-id-logo" data-logo-anim={logoAnime}>
+          <img {...logoThumb} class="pj-id-logo-still" alt="Logo du Cuistologue : une assiette, des feuilles, la fourchette et le couteau" loading="lazy" decoding="async" />
+          <span class="pj-id-logo-box" aria-hidden="true"></span>
         </figure>
 
         <figure class="pj-spec">
@@ -468,6 +472,40 @@ const schema = {
   const wide = matchMedia('(min-width: 901px)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const pinned = () => wide.matches && !still.matches;
+
+  // ---------- Le logo animé ----------
+  // Le SVG porte sa propre animation, qui démarre au chargement de l'image : on ne la charge donc que quand la tuile est à l'écran. On
+  // réchauffe le cache un peu avant (fetch, qui ne crée pas d'image et ne lance donc pas l'animation hors champ). Les animations gardent
+  // leur dernière image : une fois jouée, le logo reste posé.
+  const logoFig = document.querySelector<HTMLElement>('[data-logo-anim]');
+  if (logoFig && !still.matches && 'IntersectionObserver' in window) {
+    const url = logoFig.dataset.logoAnim!;
+    const box = logoFig.querySelector<HTMLElement>('.pj-id-logo-box')!;
+    logoFig.classList.add('is-armed');
+    const warm = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        warm.disconnect();
+        fetch(url).catch(() => {});
+      },
+      { rootMargin: '800px 0px' },
+    );
+    const play = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        play.disconnect();
+        const img = new Image();
+        img.alt = '';
+        img.decoding = 'async';
+        img.onerror = () => logoFig.classList.remove('is-armed');
+        img.src = url;
+        box.append(img);
+      },
+      { threshold: 0.5 },
+    );
+    warm.observe(logoFig);
+    play.observe(logoFig);
+  }
   const lenisTo = (top: number) => {
     const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis;
     if (lenis) lenis.scrollTo(top, { duration: 1.1 });

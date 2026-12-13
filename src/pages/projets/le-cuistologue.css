@@ -794,10 +794,41 @@
   box-shadow: inset 0 0 0 1px rgb(18 32 43 / 0.06), 0 30px 50px -40px rgb(18 32 43 / 0.45);
 }
 
-.pj-id-logo img {
+.pj-id-logo .pj-id-logo-still {
   width: min(100%, 520px);
   height: auto;
   mix-blend-mode: darken;
+}
+
+/* Le logo animé : même cellule que le logo fixe, à la même taille (le dessin occupe 87,6 % de la largeur de l'image fixe). Le SVG animé
+   déborde du dessin (1410 × 870 autour d'un logo de 1010 × 588, origine en -200, -260) pour laisser les pétales arriver de loin : l'image
+   est calée sur ce débord, et la tuile coupe ce qui dépasse. */
+.pj-id-logo {
+  overflow: clip;
+}
+
+.pj-id-logo > * {
+  grid-area: 1 / 1;
+}
+
+.pj-id-logo-box {
+  position: relative;
+  width: min(87.6%, 456px);
+  aspect-ratio: 1010 / 588;
+  pointer-events: none;
+}
+
+.pj-id-logo-box img {
+  position: absolute;
+  left: -19.802%; /* 200 / 1010 */
+  top: -44.218%; /* 260 / 588 */
+  width: 139.604%; /* 1410 / 1010 */
+  height: 147.959%; /* 870 / 588 */
+  max-width: none;
+}
+
+.pj-id-logo.is-armed .pj-id-logo-still {
+  visibility: hidden;
 }
 
 .pj-spec {
