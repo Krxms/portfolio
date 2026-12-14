@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const SITE = 'https://antoinebruneau.fr';
 // Ordre de lecture : l'accueil, les offres, la preuve (projet), la personne, le contact ; le reste (pages légales) suit par ordre alphabétique.
-const ORDER = ['/', '/creation-site-web/', '/refonte-site-web/', '/interfaces-logiciels/', '/audit-ux-ui/', '/projets/le-cuistologue/', '/a-propos/', '/contact/'];
+const ORDER = ['/', '/creation-site-web/', '/refonte-site-web/', '/interfaces-logiciels/', '/audit-ux-ui/', '/creation-site-internet-mantes-la-jolie/', '/projets/le-cuistologue/', '/a-propos/', '/contact/'];
 const SKIP = new Set(['script', 'style', 'svg', 'noscript', 'template', 'button', 'select', 'textarea', 'input', 'label', 'form', 'video', 'audio', 'iframe', 'canvas', 'picture', 'img']);
 const RAW = new Set(['script', 'style']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -41,9 +41,10 @@ export function htmlToMarkdown(html) {
   let link = null; // lien en cours : { href, start }
   const flush = () => {
     // Frontière entre deux éléments en ligne (span, strong…) : le HTML les colle visuellement par la mise en page (« Téléphone » au-dessus
-    // de « 06 09… »), le texte brut les collerait (« Téléphone06 »). Une espace est ajoutée quand un mot repart sur une majuscule ou un chiffre.
+    // de « 06 09… »), le texte brut les collerait (« Téléphone06 », « E-mailcontact@… », « Brunonovembre 2026 »). Une espace est ajoutée dès qu'une
+    // lettre ou un chiffre suit la frontière, sauf après une apostrophe, une parenthèse, un guillemet ou un trait d'union ouvrants (« l’<em>offre</em> »).
     const text = buf
-      .replace(/(\S)\u0001+(?=[\p{Lu}\d])/gu, '$1 ')
+      .replace(/([^\s’'(«[\/-])\u0001+(?=[\p{L}\d])/gu, '$1 ')
       .replace(/\u0001/g, '')
       .replace(/\s+/g, ' ')
       .trim();

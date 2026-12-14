@@ -28,13 +28,16 @@ export function inlineScriptHashes(html) {
 
 export function buildCsp(hashes, { turnstile = false } = {}) {
   const cf = turnstile ? ' https://challenges.cloudflare.com' : '';
+  // Google Analytics 4 : chargé seulement après consentement (src/components/Consent.astro) ; ces origines l'autorisent alors à s'exécuter et à envoyer ses mesures.
+  const ga = ' https://www.googletagmanager.com';
+  const gaHits = ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
   return [
     "default-src 'self'",
-    `script-src 'self' ${hashes.join(' ')}${cf}`.replace(/\s+/g, ' ').trim(),
+    `script-src 'self' ${hashes.join(' ')}${ga}${cf}`.replace(/\s+/g, ' ').trim(),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src 'self' data:${gaHits}`,
     "font-src 'self'",
-    `connect-src 'self'${cf}`,
+    `connect-src 'self'${gaHits}${cf}`,
     turnstile ? "frame-src https://challenges.cloudflare.com" : "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",

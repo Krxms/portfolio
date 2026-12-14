@@ -7,12 +7,12 @@ import './PageHero.css';
 import FrostedCTA from './FrostedCTA.astro';
 import LinkUnder from './LinkUnder.astro';
 
-/* Hero des pages de service : le langage de l'accueil (papier grené, béton, boutons « Bauhaus + grès »), mais une autre illustration : une
-   gélule bleue penchée et son tracé en pointillés (le site en construction), un disque menthe et un quart de disque orange, aux formes
-   du logo. Le texte est aligné à gauche. Les formes sont décoratives (aria-hidden). */
+/* En-tête des pages de service. Plus de surtitre : le fil d'Ariane dit où l'on est (la page en cours, plus marquée), le titre dit la promesse,
+   et le lieu passe dans la note sous les boutons. À droite (ordinateur), une petite composition propre à chaque service, faite des formes du
+   logo (gélule, disque, quart de disque) en vue éclatée isométrique, dans la matière du site : elle se pose à l'arrivée, puis suit très
+   légèrement le pointeur (quelques pixels, chaque forme à sa profondeur). Rien ne tourne au repos. Les formes sont décoratives (aria-hidden). */
 interface Props {
   crumb: string;
-  kicker: string;
   line1: string;
   line2: string;
   lead: string;
@@ -21,74 +21,126 @@ interface Props {
   linkHref?: string;
   linkLabel?: string;
   note?: string;
-  /** chapô plus large (limité à la colonne) et réparti sur des lignes équilibrées : pour un chapô de deux phrases dont la fin se retrouverait seule sur une ligne */
+  /** le lieu ou la zone d'intervention, en tête de la note (« Yvelines et à distance ») */
+  place?: string;
+  /** la composition de droite (voir MOTIFS) : une page et les formes du logo ; création (posées), refonte (l'ancienne place en pointillés),
+      interfaces (la page devient un écran), audit (la forme qui freine remonte, isolée) */
+  motif?: 'creation' | 'refonte' | 'interfaces' | 'audit';
   wideLead?: boolean;
-  /** le traitement de la Hero de l'accueil : titre en dégradé (Bricolage 800), lien secondaire avec flèche (léger sur téléphone), fondu au défilement.
-      Page Création d'abord, modèle des autres pages de service. */
+  /** gardé pour compatibilité : toutes les pages de service ont le traitement de l'accueil */
   modern?: boolean;
 }
-import layers from '../assets/layers/page.json';
-const imgs = import.meta.glob('../assets/layers/page/*.webp', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
-// Chaque forme de l'en-tête a son image WebP (tools/bake-layers.mjs), placée dans la boîte de l'élément (voir HeroAmbient.astro).
-const bake = (name: keyof typeof layers) => {
-  const m = layers[name];
-  const img = imgs[`../assets/layers/page/${name}.webp`];
-  return { src: img.src, w: img.width, h: img.height, style: 'ty' in m ? `left:${m.left}%;width:${m.width}%;height:auto;top:0;transform:translateY(${m.ty}%)` : `left:${m.left}%;top:${m.top}%;width:${m.width}%;height:${m.height}%` };
+const { crumb, line1, line2, lead, ctaHref, ctaLabel, linkHref, linkLabel, note, place, motif = 'creation', wideLead } = Astro.props;
+const notes = note ? note.split(' · ') : [];
+
+// Une même grammaire pour les quatre services : les trois formes du logo (la gélule bleue, le disque menthe, le quart de disque orange),
+// posées sur un plan invisible vu en vraie isométrie, en vue éclatée : chaque forme a son épaisseur et flotte à sa hauteur, son ombre portée
+// au sol. Chaque service fait quelque chose de cette composition :
+//   création : les formes sont posées, la page est construite ;
+//   refonte : l'ancienne place de la gélule en pointillés, au sol, la nouvelle redressée ; le disque et le quart sont gardés ;
+//   interfaces : la composition devient un écran, en couches (barre latérale, panneaux, lignes, bouton) ;
+//   audit : la composition de la création ; la forme qui freine, repérée, remonte isolée des autres, sa place marquée au sol.
+// Chaque forme : matière et forme (classes), position et taille sur le plan (en %), rotation dans le plan, hauteur au-dessus du sol (--z, px),
+// profondeur au pointeur (--d : quelques pixels au plus).
+type Shape = { k: string; x: number; y: number; w: number; h: number; r?: number; z: number; d: number };
+const MOTIFS: Record<string, Shape[]> = {
+  creation: [
+    { k: 'blue pill', x: 16, y: 16, w: 20, h: 66, z: 20, d: 2 },
+    { k: 'mint disc', x: 46, y: 16, w: 28, h: 28, z: 50, d: 3 },
+    { k: 'orange quarter', x: 46, y: 52, w: 30, h: 30, z: 35, d: 2.5 },
+  ],
+  refonte: [
+    { k: 'dash pill', x: 10, y: 20, w: 20, h: 62, r: -16, z: 0, d: 1 },
+    { k: 'blue pill', x: 38, y: 16, w: 20, h: 66, z: 30, d: 2 },
+    { k: 'mint disc', x: 66, y: 16, w: 22, h: 22, z: 55, d: 3 },
+    { k: 'orange quarter', x: 66, y: 52, w: 24, h: 24, z: 40, d: 2.5 },
+  ],
+  interfaces: [
+    { k: 'blue bar', x: 6, y: 10, w: 16, h: 80, z: 15, d: 1.5 },
+    { k: 'mint panel', x: 28, y: 10, w: 31, h: 36, z: 40, d: 2.5 },
+    { k: 'mint panel', x: 64, y: 10, w: 30, h: 36, z: 40, d: 2.5 },
+    { k: 'line', x: 28, y: 56, w: 46, h: 5, z: 28, d: 2 },
+    { k: 'line short', x: 28, y: 66, w: 30, h: 5, z: 28, d: 2 },
+    { k: 'orange button', x: 64, y: 76, w: 30, h: 14, z: 60, d: 3.5 },
+  ],
+  // la composition de la création, dont une forme, repérée, remonte isolée des autres ; sa place reste marquée au sol, en pointillés
+  audit: [
+    { k: 'blue pill', x: 16, y: 16, w: 20, h: 66, z: 20, d: 2 },
+    { k: 'mint disc', x: 46, y: 16, w: 28, h: 28, z: 35, d: 2 },
+    { k: 'dash quarter', x: 46, y: 52, w: 30, h: 30, z: 0, d: 1 },
+    { k: 'orange quarter rise', x: 46, y: 52, w: 30, h: 30, z: 110, d: 4 },
+  ],
 };
-const dash = bake('dash');
-const pill = bake('pill');
-const disc = bake('disc');
-const quarter = bake('quarter');
-const hasVisual = Astro.slots.has("default");
-const { crumb, kicker, line1, line2, lead, ctaHref, ctaLabel, linkHref, linkLabel, note, wideLead, modern = false } = Astro.props;
+const shapes = MOTIFS[motif] ?? MOTIFS.creation;
 ---
 
-<div class:list={['hero-zone', 'hero-zone--page', modern && 'ph-modern']} data-sticky-watch>
+<div class="hero-zone hero-zone--page ph-modern" data-sticky-watch data-ph>
   <div class="amb" aria-hidden="true">
     <div class="amb-atelier">
       <div class="at-paper"></div>
-      <div class="ph-dash"><img class="at-bake" src={dash.src} width={dash.w} height={dash.h} style={dash.style} alt="" decoding="async" /></div>
-      <div class="at-arch ph-pill"><img class="at-bake" src={pill.src} width={pill.w} height={pill.h} style={pill.style} alt="" decoding="async" /></div>
-      <div class="at-arch-mint ph-disc"><img class="at-bake" src={disc.src} width={disc.w} height={disc.h} style={disc.style} alt="" decoding="async" /></div>
-      <div class="at-orb ph-quarter"><img class="at-bake" src={quarter.src} width={quarter.w} height={quarter.h} style={quarter.style} alt="" decoding="async" /></div>
-      <div class="at-quarter"></div>
-      <div class="at-lift"></div>
-      <div class="at-film"></div>
     </div>
   </div>
-  <div class={`wrap ph-grid${hasVisual ? "" : " ph-grid--solo"}`}>
+  <div class="wrap ph-grid">
+    <!-- le fil d'Ariane, hors du bloc de texte : sur téléphone, l'illustration se place entre lui et le titre -->
+    <nav class="ph-crumbs" aria-label="Fil d’Ariane">
+      <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">{crumb}</span>
+    </nav>
     <div class="ph-copy">
-      <nav class="ph-crumbs" aria-label="Fil d’Ariane">
-        <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">{crumb}</span>
-      </nav>
       <div class="ph-text">
-      <h1>
-        <span class="ph-kicker"><R t={kicker} /></span><span class="visually-hidden">. </span>{' '}
-        <span class="ph-l1"><span class="ph-ink"><R t={line1} /></span></span>{' '}
-        <span class="ph-l2"><span class="ph-ink"><R t={line2} /></span></span>
-      </h1>
-      <p class:list={['ph-lead', wideLead && 'ph-lead--wide']}><R t={lead} /></p>
+        <h1>
+          <span class="ph-l1"><span class="ph-ink"><R t={line1} /></span></span>{' '}
+          <span class="ph-l2"><span class="ph-ink"><R t={line2} /></span></span>
+        </h1>
+        <p class:list={['ph-lead', wideLead && 'ph-lead--wide']}><R t={lead} /></p>
       </div>
       <div class="ph-actions hero-actions">
         <FrostedCTA href={ctaHref} ink>{ctaLabel}</FrostedCTA>
-        {linkHref && linkLabel && <LinkUnder href={linkHref} label={linkLabel} glow arrow={modern} />}
+        {linkHref && linkLabel && <LinkUnder href={linkHref} label={linkLabel} glow arrow />}
       </div>
-      {/* la note est découpée à chaque « · » : sur ordinateur, ses éléments se répartissent sur toute la largeur du chapô */}
-      {note && (
+      {(place || notes.length > 0) && (
         <p class="ph-note">
-          {note.split(' · ').map((part, i) => (
-            <>
-              {i > 0 && <span class="ph-sep" aria-hidden="true">·</span>}
-              <span><R t={part} /></span>
-            </>
-          ))}
+          {place && <span class="ph-place"><R t={place} /></span>}
+          {notes.map((part) => <span><R t={part} /></span>)}
         </p>
       )}
     </div>
-    {hasVisual && (
-      <div class="ph-visual">
-        <slot />
+    <div class:list={['ph-art', `ph-art--${motif}`]} aria-hidden="true">
+      <div class="ph-iso">
+        {shapes.map((s, i) => (
+          <span
+            class:list={['ph-s', ...s.k.split(' ').map((c) => `ph-s--${c}`)]}
+            style={`--x:${s.x}%;--y:${s.y}%;--w:${s.w}%;--h:${s.h}%;--r:${s.r ?? 0}deg;--z:${s.z};--d:${s.d};--i:${i}`}
+          />
+        ))}
       </div>
-    )}
+    </div>
   </div>
 </div>
+
+<script>
+  // Les formes suivent le pointeur, chacune à sa profondeur (--d) : une seule écriture par image, seulement pendant que le pointeur bouge
+  // au-dessus de l'en-tête. Souris seulement, et rien avec « réduire les animations ».
+  const zone = document.querySelector<HTMLElement>('[data-ph]');
+  const art = zone?.querySelector<HTMLElement>('.ph-art');
+  if (zone && art && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    const paint = () => {
+      raf = 0;
+      art.style.setProperty('--px', px.toFixed(3));
+      art.style.setProperty('--py', py.toFixed(3));
+    };
+    zone.addEventListener('pointermove', (e) => {
+      const r = art.getBoundingClientRect();
+      px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 1.2)));
+      py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 1.2)));
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+    zone.addEventListener('pointerleave', () => {
+      px = 0;
+      py = 0;
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+  }
+</script>

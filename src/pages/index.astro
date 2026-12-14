@@ -4,7 +4,6 @@ import { plain } from '../lib/fmt';
 import Tile from '../components/Tile.astro';
 import Hero from '../components/Hero.astro';
 import HeroAmbient from '../components/HeroAmbient.astro';
-import HeroMobileArt from '../components/HeroMobileArt.astro';
 import Manifesto from '../components/Manifesto.astro';
 import ServiceCards from '../components/ServiceCards.astro';
 import ProjectTeaser from '../components/ProjectTeaser.astro';
@@ -55,17 +54,14 @@ const schema = {
 <BaseLayout
   schema={schema}
   title="Antoine Bruneau"
-  description="Conception et réalisation de sites web, conception UX/UI d’interfaces de logiciels métier, refonte et audit. Île-de-France et à distance."
+  description="Concepteur numérique près de Mantes-la-Jolie : création et refonte de sites web, conception UX/UI d’interfaces et de logiciels. Yvelines et à distance."
 >
   {/* Accueil, en alternance clair / sombre : la Hero (clair), les offres (sombre : elles passent par-dessus la Hero, comme le faisait le
       manifeste), l'aperçu du projet (clair), la démarche (sombre), Qui suis-je (clair), puis la FAQ et l'appel final (sombres). */}
   <div class="curtain">
-  <div class="hero-zone hero-zone--atelier neg-on">
+  <div class="hero-zone hero-zone--atelier hero-zone--portrait">
     <HeroAmbient />
-    {/* Le texte de la Hero passe avant l'illustration du téléphone dans le HTML : le navigateur le lit et l'affiche sans attendre les 40 Ko de
-        tracés de l'illustration. L'empilement ne change pas : l'illustration reste derrière le texte (z-index: -1, HeroMobileArt.astro). */}
     <Hero />
-    <HeroMobileArt />
   </div>
 
   <Tile id="services" tone="dark" title="Un site pour votre activité.\nDes interfaces pour vos métiers.">

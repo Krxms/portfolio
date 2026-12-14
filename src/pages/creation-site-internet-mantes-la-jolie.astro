@@ -1,0 +1,150 @@
+---
+// Page locale : la création de site internet pour les entreprises du Mantois (Mantes-la-Jolie, Limay, vallée de la Seine).
+// Une seule page, au contenu propre (pas une page par ville) : ce qui change quand on travaille ensemble ici, les communes, la réalisation,
+// une FAQ locale. Le détail de l'offre reste sur /creation-site-web/, vers laquelle elle renvoie.
+import R from '../components/R.astro';
+import { plain } from '../lib/fmt';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Tile from '../components/Tile.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectTeaser from '../components/ProjectTeaser.astro';
+import Faq from '../components/Faq.astro';
+import FinalCta from '../components/FinalCta.astro';
+import StickyCta from '../components/StickyCta.astro';
+import '../styles/scenes.css';
+import './creation-site-web.css';
+
+const site = 'https://antoinebruneau.fr';
+const url = `${site}/creation-site-internet-mantes-la-jolie/`;
+const description =
+  'Concepteur de sites internet à Guitrancourt, entre Mantes-la-Jolie et Limay : création et refonte de sites pour artisans, commerçants, PME et associations.';
+// Du plus proche au plus large ; les mêmes que l'areaServed du graphe commun (BaseLayout).
+const communes = ['Mantes-la-Jolie', 'Mantes-la-Ville', 'Limay', 'Buchelay', 'Magnanville', 'Guitrancourt', 'Gargenville', 'Issou', 'Porcheville', 'Épône', 'Rosny-sur-Seine', 'Bonnières-sur-Seine', 'Meulan-en-Yvelines', 'Les Mureaux'];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: 'Création de site internet à Mantes-la-Jolie et Limay',
+      serviceType: 'Création de site web',
+      description: 'Conception et réalisation de sites internet pour les entreprises du Mantois : contenus, UX/UI, réalisation, bases du référencement, mise en ligne, et en option la fiche d’établissement Google.',
+      url,
+      inLanguage: 'fr-FR',
+      areaServed: [...communes.map((name) => ({ '@type': 'City', name })), { '@type': 'AdministrativeArea', name: 'Yvelines' }],
+      provider: { '@type': 'ProfessionalService', '@id': `${site}/#service`, name: 'Antoine Bruneau' },
+      isRelatedTo: { '@id': `${site}/creation-site-web/#creation` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${site}/` },
+        { '@type': 'ListItem', position: 2, name: 'Création de site web', item: `${site}/creation-site-web/` },
+        { '@type': 'ListItem', position: 3, name: 'Mantes-la-Jolie et Limay', item: url },
+      ],
+    },
+  ],
+};
+
+const points = [
+  { t: 'Un seul interlocuteur', d: 'Je conçois et je réalise votre site moi-même, du premier échange à la mise en ligne. Vous savez toujours à qui vous parlez.' },
+  { t: 'En visio, ou près de chez vous', d: 'La plupart des échanges se font en visio, au moment qui vous arrange. Si vous êtes dans le Mantois, on peut aussi se rencontrer.' },
+  { t: 'Un site et une fiche Google accordés', d: 'Votre zone, vos services et vos avis présentés de la même façon sur votre site et sur votre fiche d’établissement Google, proposée en option : c’est ce qui aide Google à situer votre activité.' },
+  { t: 'Pour les entreprises du secteur', d: 'Artisans, commerçants, professions libérales, PME et associations de Mantes-la-Jolie, de Limay et de la vallée de la Seine.' },
+];
+const nextOffers = [
+  { t: 'Création de site', d: 'Ce que comprend un site, la démarche, le cadre du devis.', href: '/creation-site-web/' },
+  { t: 'Refonte de site', d: 'Gardez ce qui marche, refaites le reste.', href: '/refonte-site-web/' },
+  { t: 'Audit UX/UI', d: 'Un avis clair sur votre site actuel avant de décider.', href: '/audit-ux-ui/' },
+];
+const faq = [
+  {
+    q: 'Faut-il être à Mantes-la-Jolie pour travailler avec vous ?',
+    a: 'Non. Je suis basé à Guitrancourt, entre Mantes-la-Jolie et Limay, et je travaille avec des entreprises des Yvelines comme de toute la France. La plupart des échanges se font en visio ; dans le Mantois, on peut aussi se rencontrer.',
+  },
+  {
+    q: 'Pouvez-vous vous occuper de ma fiche Google ?',
+    a: 'Oui, en option : création ou mise à jour de votre fiche d’établissement (catégories, zone desservie, services, photos), en accord avec votre site. Elle reste à votre nom. Je ne promets pas de position dans les résultats : je mets en place ce qui aide Google à comprendre votre activité et votre secteur.',
+  },
+  {
+    q: 'Combien de temps faut-il pour un site vitrine ?',
+    a: 'Cela dépend du nombre de pages, des contenus et de la rapidité de vos retours. Le calendrier est fixé avec vous dans le devis, après un premier échange gratuit.',
+  },
+];
+schema['@graph'].push({
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  inLanguage: 'fr-FR',
+  mainEntity: faq.map((item) => ({ '@type': 'Question', name: plain(item.q), acceptedAnswer: { '@type': 'Answer', text: plain(item.a) } })),
+} as any);
+---
+
+<BaseLayout title="Création de site internet à Mantes-la-Jolie et Limay" description={description} schema={schema}>
+  {/* Alternance clair / sombre des pages de service : la Hero (clair), ce qui change ici (sombre, en rideau), la réalisation (clair),
+      puis la FAQ et l'appel final (sombres). */}
+  <div class="curtain">
+    <PageHero
+      modern
+      wideLead
+      crumb="Mantes-la-Jolie et Limay"
+      motif="creation"
+      line1="Un site qui vous ressemble,"
+      line2="conçu près de chez vous."
+      lead={'Basé à Guitrancourt, entre Mantes-la-Jolie et Limay, je conçois et réalise les sites internet des entreprises du Mantois : clairs, rapides, et faits pour être trouvés dans votre secteur.'}
+      ctaHref="/contact/?sujet=site"
+      ctaLabel="Parlons de votre site"
+      linkHref="/projets/le-cuistologue/"
+      linkLabel="Voir une réalisation"
+      note="Premier échange gratuit et sans engagement · En visio ou près de Mantes-la-Jolie"
+    />
+
+    <Tile tone="dark" wide id="mantois" label="Dans le Mantois" title="Un interlocuteur, du premier échange à la mise en ligne.">
+      <div class="cs-follow">
+        <ul class="cs-commit" role="list">
+          {points.map((c) => <li><h3><R t={c.t} /></h3><p><R t={c.d} /></p></li>)}
+        </ul>
+        <div class="cs-start">
+          <p>
+            <strong>Où j’interviens.</strong> {communes.join(', ')}, et tout le département des Yvelines. À distance, partout en France.
+          </p>
+        </div>
+        <div class="cs-next">
+          <p class="cs-next-label">Pour aller plus loin</p>
+          <ul role="list">
+            {
+              nextOffers.map((o) => (
+                <li>
+                  <a href={o.href}>
+                    <strong><R t={o.t} /></strong>
+                    <span><R t={o.d} /></span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </Tile>
+  </div>
+
+  <ProjectTeaser label="Réalisation" caseStudy />
+
+  <div class="dark-zone">
+    <Tile id="faq" tone="dark" title="Avant de vous lancer" sub="Les questions qui reviennent quand on est du coin. Une autre vous vient ? Un message suffit.">
+      <Faq items={faq} />
+    </Tile>
+
+    <FinalCta
+      title="Parlons de votre site."
+      text="Dites-moi ce que fait votre entreprise et ce que votre site doit permettre."
+      label="Parlons de votre site"
+      href="/contact/?sujet=site"
+    />
+  </div>
+  <StickyCta href="/contact/?sujet=site" label="Parlons de votre site" />
+</BaseLayout>
+
+<script>
+  import '../scripts/scenes.js';
+</script>

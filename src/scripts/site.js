@@ -42,12 +42,26 @@ if (!isLow() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &
       anchors: { offset: -96 }, // les liens vers une ancre (#qui-suis-je) glissent aussi, sous l'en-tête
     });
     window.__lenis = lenis;
-    const raf = (time) => {
+    // La boucle ne tourne que pendant une glisse : elle démarre à chaque défilement lancé par Lenis (molette, ancre, scrollTo, qui
+    // passent tous par scrollTo) et s'arrête dès que la position est atteinte. Au repos, plus aucune image n'est calculée pour Lenis.
+    // (le défilement natif, barre de défilement ou clavier, n'a pas besoin de la boucle)
+    let rafId = 0;
+    const loop = (time) => {
+      rafId = 0;
       if (isLow()) return;
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      if (lenis.animate.isRunning) rafId = requestAnimationFrame(loop);
     };
-    requestAnimationFrame(raf);
+    const wake = () => {
+      if (rafId || isLow()) return;
+      lenis.time = 0; // repart sans rattraper le temps passé au repos (sinon la première image sauterait à l'arrivée)
+      rafId = requestAnimationFrame(loop);
+    };
+    const scrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (...args) => {
+      scrollTo(...args);
+      wake();
+    };
 
     // le défilement s'arrête quand la page est verrouillée : menu ouvert
     const sync = () => {

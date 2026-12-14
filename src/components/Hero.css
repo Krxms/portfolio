@@ -348,3 +348,389 @@
     text-wrap: balance;
   }
 }
+
+/* =====================================================================================================================
+   HERO « SIGNATURE » (accueil) : le texte à gauche, le portrait d'Antoine à droite, en carte de collection légèrement inclinée, avec son nom
+   et son métier. Sous les boutons, une ligne de preuve (note Google, extrait d'avis), séparée par un filet. Sur téléphone et tablette, la
+   carte passe en bandeau droit au-dessus du titre.
+   ===================================================================================================================== */
+.hero-zone--portrait .hero {
+  text-align: left;
+  align-items: stretch;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  min-width: 0;
+}
+
+.hero-copy .hero-actions {
+  margin-top: 6px;
+}
+
+/* ----- la preuve ----- */
+.hero-trust {
+  display: flex;
+  align-items: baseline;
+  gap: 14px 28px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(18 32 43 / 0.14);
+  max-width: 720px;
+}
+
+.hero-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: none;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hero-score:hover span:last-child,
+.hero-score:focus-visible span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.hero-stars {
+  color: var(--color-cream-500);
+  letter-spacing: 0.08em;
+}
+
+.hero-quote {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.hero-quote p {
+  font-style: italic;
+  text-wrap: pretty;
+}
+
+.hero-quote footer {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+
+/* ----- le portrait : une carte de collection, dans la matière du site -----
+   Le bloc des boutons : papier grainé de grès (le même que les tuiles), un filet fin, l'ombre dure orange et l'ombre douce. Le nom et le
+   métier en tête, le monogramme à droite, la photo dans une fenêtre aux coins adoucis.
+   Au survol (souris seulement), la carte s'incline vers le pointeur ; une lumière le suit et révèle les mouchetures du site sur la photo,
+   le même geste que sur les boutons. Au repos, rien ne tourne : le script n'écrit que pendant le survol (Hero.astro). */
+.hero-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  --on: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 16px 18px;
+  border: 1px solid rgb(18 32 43 / 0.12);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 40%),
+    var(--tx-stoneware) 0 0 / 512px 512px repeat,
+    var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    4px 4px 0 rgb(var(--cta-orange) / 0.85),
+    0 36px 60px -34px rgb(12 30 60 / 0.45);
+  transform: perspective(1000px) rotate(1.4deg) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.6s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+
+.hero-card.is-live {
+  transition: box-shadow 0.5s var(--ease-out);
+}
+
+/* au survol, l'ombre dure reste orange ; seule l'ombre douce se creuse un peu, la carte se soulève */
+.hero-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    4px 4px 0 rgb(var(--cta-orange) / 0.85),
+    0 40px 64px -34px rgb(12 30 60 / 0.5);
+}
+
+.hc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 48px 0 4px;
+}
+
+.hc-head b {
+  font: 700 1.3rem/1.15 var(--font-title);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.hc-head span {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.hc-mark {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  width: 20px;
+  height: 38px;
+}
+
+.hc-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  isolation: isolate;
+  box-shadow: 0 0 0 1px rgb(18 32 43 / 0.14);
+}
+
+.hc-photo img {
+  position: relative;
+  z-index: -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* la lumière du survol : un halo doux qui suit le pointeur et révèle les mouchetures claires (les mêmes que sur les boutons) */
+.hc-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 45%);
+  mix-blend-mode: soft-light;
+  opacity: var(--on);
+  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 25%, transparent 55%);
+  mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 25%, transparent 55%);
+  transition: opacity 0.5s ease;
+}
+
+/* Le reflet irisé, au survol : les mouchetures de grès de la carte elles-mêmes s'irisent dans la lumière. Le masque (tools/stoneware-glint.mjs)
+   reprend le moucheté du fond, point pour point (même tuile, même taille, même origine) ; la couleur est une nacre très large et douce (rose,
+   pêche, menthe, bleu ciel, lilas, or, en fondus longs), dont on ne voit qu'une ou deux teintes à la fois : elle glisse lentement avec
+   le pointeur, comme un vrai reflet. La lumière vient du pointeur : les points proches brillent, les lointains s'éteignent. Un voile
+   nacré, très léger, teinte le papier et la photo autour du pointeur. Rien n'est chargé avant le premier survol (.was-lit). */
+.hc-holo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--on);
+  transition: opacity 0.6s ease;
+}
+
+.hc-holo::before,
+.hc-holo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    #ec8fbf 0%,
+    #f1b08f 12%,
+    #78d3bb 26%,
+    #78aff0 42%,
+    #a892ee 58%,
+    #e6c264 74%,
+    #ec8fbf 90%,
+    #78d3bb 100%
+  );
+  /* quatre fois la carte : on n'en voit qu'un quart, une ou deux teintes ; le pointeur (la lumière) le fait glisser lentement */
+  background-size: 400% 400%;
+  background-position: calc(15% + var(--mx) * 0.7) calc(25% + var(--my) * 0.5);
+}
+
+/* le voile nacré : très léger, en lumière douce, autour du pointeur */
+.hc-holo::before {
+  mix-blend-mode: soft-light;
+  opacity: 0.2;
+  -webkit-mask-image: radial-gradient(120% 90% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.3) 50%, transparent 85%);
+  mask-image: radial-gradient(120% 90% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.3) 50%, transparent 85%);
+}
+
+/* les mouchetures irisées : la nacre, découpée par le moucheté de grès et par la lumière du pointeur */
+.hc-holo::after {
+  -webkit-mask-image: radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
+  mask-image: radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
+}
+
+.hero-card.was-lit .hc-holo::after {
+  opacity: 0.6;
+  -webkit-mask-image:
+    url('../assets/riso/stoneware-glint.webp'),
+    radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
+  -webkit-mask-size: 512px 512px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    url('../assets/riso/stoneware-glint.webp'),
+    radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
+  mask-size: 512px 512px, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+
+/* Sans le masque (avant le premier survol), la nacre ne doit pas couvrir la carte : les mouchetures n'existent qu'avec lui */
+.hero-card:not(.was-lit) .hc-holo::after {
+  display: none;
+}
+
+/* ----- ordinateur : deux colonnes ----- */
+@media (min-width: 901px) {
+  .hero-zone--atelier.hero-zone--portrait .hero {
+    --hero-h1-size: clamp(2.7rem, 4vw, 4.6rem);
+    display: grid;
+    /* la carte grandit avec l'écran (26 % de la largeur, entre 260 et 420 px) ; le texte prend le reste, et chaque phrase du
+       titre tient sur une ligne */
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 26vw, 420px);
+    align-items: center;
+    column-gap: clamp(40px, 5vw, 96px);
+    translate: none;
+  }
+
+  .hero-zone--portrait .hero-sub {
+    max-width: 44ch;
+  }
+
+  .hero-zone--portrait .hero-card {
+    justify-self: end;
+    width: 100%;
+  }
+}
+
+/* petit ordinateur, tablette en paysage (901 à 1180 px) : un titre un peu plus petit, une carte plus étroite, pour que chaque phrase du titre
+   et le libellé des boutons tiennent sur une ligne */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .hero-zone--atelier.hero-zone--portrait .hero {
+    --hero-h1-size: clamp(2.2rem, 3.7vw, 2.7rem);
+    grid-template-columns: minmax(0, 1fr) clamp(230px, 24vw, 280px);
+    column-gap: 36px;
+  }
+
+  .hero-zone--portrait .hc-head b {
+    font-size: 1.08rem;
+  }
+
+  .hero-zone--portrait .hc-head span {
+    font-size: 0.8rem;
+  }
+}
+
+/* ----- téléphone et tablette : la carte passe en bandeau, au-dessus du titre. Même matière que sur ordinateur (papier de grès, ombre dure
+   orange, nom et métier imprimés en tête ; sans le cartouche, déjà dans l'en-tête), la photo en format paysage recadrée sur le visage. Sans mouvement. ----- */
+@media (max-width: 900px) {
+  .hero-zone--portrait .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 20px;
+  }
+
+  .hero-zone--portrait .hero-card {
+    order: -1;
+    gap: 10px;
+    width: min(100%, 460px);
+    margin-bottom: 30px;
+    padding: 12px 12px 12px;
+    border-radius: 18px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      4px 4px 0 rgb(var(--cta-orange) / 0.85),
+      0 26px 44px -30px rgb(12 30 60 / 0.45);
+    transform: none;
+  }
+
+  .hero-zone--portrait .hc-head {
+    padding: 2px 4px 0;
+  }
+
+  .hero-zone--portrait .hc-head b {
+    font-size: 1.12rem;
+  }
+
+  .hero-zone--portrait .hc-head span {
+    font-size: 0.84rem;
+  }
+
+  /* le logo est déjà dans l'en-tête du site : pas de cartouche sur la carte */
+  .hero-zone--portrait .hc-mark {
+    display: none;
+  }
+
+  .hero-zone--portrait .hc-photo {
+    border-radius: 11px;
+  }
+
+  /* paysage 16:10 : du haut du crâne au col du t-shirt */
+  .hero-zone--portrait .hc-photo img {
+    aspect-ratio: 16 / 10;
+    object-position: 50% 20%;
+  }
+}
+
+/* écran court (petit téléphone) : un bandeau plus bas, pour garder le titre dans le premier écran */
+@media (max-width: 900px) and (max-height: 700px) {
+  .hero-zone--portrait .hero-card {
+    margin-bottom: 22px;
+  }
+
+  .hero-zone--portrait .hc-photo img {
+    aspect-ratio: 16 / 9;
+    object-position: 50% 23%;
+  }
+
+  .hero-zone--portrait .hero-copy {
+    align-items: flex-start;
+  }
+
+  .hero-zone--portrait .hero-sub {
+    text-align: left;
+  }
+
+  .hero-trust {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* ----- entrée : la carte arrive avec le texte ----- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-card,
+  .hero-trust {
+    animation: m-hero-in 0.8s var(--ease-out) backwards;
+  }
+
+  .hero-card {
+    animation-delay: 0.1s;
+  }
+
+  .hero-trust {
+    animation-delay: 0.36s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card {
+    transition: none;
+  }
+}

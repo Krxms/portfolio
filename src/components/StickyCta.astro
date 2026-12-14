@@ -22,6 +22,8 @@ const { href = '/contact/', label = 'Parlons de votre projet' } = Astro.props;
     const inView = new Set<Element>();
     // La Hero reste épinglée derrière les sections (effet rideau) : elle est « à l'écran » tant qu'on n'a pas défilé d'un
     // demi-écran, pas tant qu'elle intersecte la fenêtre.
+    // Un repère invisible couvre la première moitié d'écran de la page : tant qu'il est visible, la Hero l'est aussi. Un observateur
+    // suffit, sans lire la position à chaque événement de défilement (ce qui forçait un recalcul des styles à chaque image).
     let heroShown = scrollY < innerHeight * 0.5;
     const update = () => bar.classList.toggle('is-visible', !heroShown && inView.size === 0);
     const io = new IntersectionObserver(
@@ -32,17 +34,14 @@ const { href = '/contact/', label = 'Parlons de votre projet' } = Astro.props;
       { rootMargin: '0px 0px 96px 0px' },
     );
     watched.forEach((el) => io.observe(el));
-    addEventListener(
-      'scroll',
-      () => {
-        const shown = scrollY < innerHeight * 0.5;
-        if (shown !== heroShown) {
-          heroShown = shown;
-          update();
-        }
-      },
-      { passive: true },
-    );
+    const mark = document.createElement('div');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:50vh;pointer-events:none;visibility:hidden';
+    document.body.prepend(mark);
+    new IntersectionObserver(([e]) => {
+      heroShown = e.isIntersecting;
+      update();
+    }).observe(mark);
     update();
     // accueil : le grain du bouton de l'en-tête apparaît avec le défilement (voir Header.css)
     const hdr = document.querySelector<HTMLElement>('[data-header]');

@@ -125,6 +125,8 @@ if (form && status) {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.ok) {
+        // Mesure d'audience (Consent.astro) : un message envoyé est l'événement clé « generate_lead », compté seulement si le visiteur a accepté.
+        document.dispatchEvent(new CustomEvent('contact:sent', { detail: { type } }));
         form.reset();
         // reset() ne déclenche ni « change » ni « input » : le canevas affiché et son bouton sont remis d'accord avec le formulaire vidé
         syncGuide();

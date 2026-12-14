@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Consent from '../components/Consent.astro';
 import '../styles/textures.css';
 import '../styles/textures-hd.css';
 import '../styles/fonts.css';
@@ -14,9 +15,13 @@ import '../styles/mobile-heads.css';
 import '../styles/perf.css';
 // Les textures de la Hero (béton, mouchetures, grès). Importées en « ?url » : même fichier, même nom (avec empreinte) que dans les CSS.
 import concreteZoom from '../assets/riso/concrete-zoom.webp?url';
-import filmGrain from '../assets/riso/film-grain.webp?url';
 import stoneware from '../assets/riso/stoneware.webp?url';
-import grain from '../assets/riso/grain.webp?url';
+import stoneware2x from '../assets/riso/stoneware@2x.webp?url';
+import paper from '../assets/riso/paper.webp?url';
+import flecks from '../assets/riso/flecks.webp?url';
+import flecks2x from '../assets/riso/flecks@2x.webp?url';
+// Le portrait d'Antoine, donné comme image de la personne dans les données structurées (fiche d'entité des moteurs et des assistants).
+import portrait from '../assets/portrait-cine.webp?url';
 import { lastModified } from '../../tools/lastmod.mjs';
 import { googleReviewsUrl } from '../data/reviews';
 
@@ -43,7 +48,7 @@ const isHome = Astro.url.pathname === '/';
 // (grain-soft, speck) sont, eux, intégrés au CSS en base 64 : ils sont là dès la première image, sans requête. Rien n'est caché en attendant une texture :
 // la page s'affiche dès que le HTML, le CSS et les polices sont là, et la matière s'y pose à son arrivée.
 // Critiques : le papier de la page et le grain de la Hero. Secondaires : les textures des formes, en priorité basse pour ne pas retarder le CSS, les polices ni le texte.
-const lateTextures = [concreteZoom, grain];
+const lateTextures = [concreteZoom];
 // Le filet de chargement (#nav-progress, global.css) et la pose des textures définitives (classe tx-in). Script placé juste après le filet :
 //  Les classes sont posées sur le filet lui-même, pas sur <html> : changer une classe de <html> ferait recalculer les styles de toute la page.
 //  - chargement de la page : le filet ne s'anime qu'une fois l'élément dessiné (requestAnimationFrame), et ne devient visible qu'après un court délai
@@ -62,7 +67,8 @@ addEventListener('load',function(){if(document.querySelector('.er-code'))go();se
 addEventListener('pageshow',function(e){if(e.persisted){clearTimeout(t);b.classList.remove('is-loading','is-done');d.classList.add('tx-in')}});
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return;var u;try{u=new URL(a.href,location.href)}catch(x){return}if(u.origin!==location.origin||(u.pathname===location.pathname&&u.search===location.search)||!/^https?:$/.test(u.protocol))return;start()});
 })();`;
-const pageTitle = isHome ? 'Concepteur numérique, sites et interfaces — Antoine Bruneau' : `${title} — Antoine Bruneau`;
+// Accueil : les termes recherchés (création de site web, UX/UI) et le lieu d'abord, la signature « concepteur numérique » est dans la page.
+const pageTitle = isHome ? 'Création de site web et UX/UI à Mantes-la-Jolie — Antoine Bruneau' : `${title} — Antoine Bruneau`;
 
 // Cloudflare sert les pages en /page/ (avec slash final) : le canonical suit cette forme.
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
@@ -72,11 +78,12 @@ const isError = /^\/(404|erreurs)(\/|$)/.test(Astro.url.pathname);
 
 const siteUrl = 'https://antoinebruneau.fr';
 const ogImage = new URL(image, siteUrl).href;
+// Chaque offre renvoie au nœud Service de sa page (même @id, même nom) : une seule entité par offre, décrite en détail sur sa page.
 const services = [
-  { name: 'Création de site web', description: 'Conception et réalisation d’un site web : organisation des contenus, UX/UI, intégration (WordPress, Webflow ou code sur mesure), bases du référencement et mise en ligne.' },
-  { name: 'Refonte de site web', description: 'Lecture de l’existant, corrections ciblées, refonte partielle ou complète, plan de redirection des anciennes adresses.' },
-  { name: 'Conception d’interfaces et de logiciels', description: 'Conception UX/UI d’interfaces de logiciels métier, de produits SaaS et d’outils internes : parcours, prototypes, conception UI, design system, spécifications. Mission de conception ou renfort UX/UI.' },
-  { name: 'Audit UX/UI', description: 'Revue experte d’un site ou d’une interface, accessibilité comprise avec les WCAG comme référentiel, constats et recommandations classées.' },
+  { id: 'creation-site-web/#creation', name: 'Création de site web', description: 'Conception et réalisation d’un site web : organisation des contenus, UX/UI, intégration (WordPress, Webflow ou code sur mesure), bases du référencement et mise en ligne.' },
+  { id: 'refonte-site-web/#refonte', name: 'Refonte de site web', description: 'Lecture de l’existant, corrections ciblées, refonte partielle ou complète, plan de redirection des anciennes adresses.' },
+  { id: 'interfaces-logiciels/#interfaces', name: 'Conception d’interfaces et de logiciels', description: 'Conception UX/UI d’interfaces de logiciels métier, de produits SaaS et d’outils internes : parcours, prototypes, conception UI, design system, spécifications. Mission de conception ou renfort UX/UI.' },
+  { id: 'audit-ux-ui/#audit', name: 'Audit UX/UI', description: 'Revue experte d’un site ou d’une interface, accessibilité comprise avec les WCAG comme référentiel, constats et recommandations classées.' },
 ];
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -126,9 +133,19 @@ const jsonLd = {
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Services',
-        itemListElement: services.map((s) => ({ '@type': 'Service', name: s.name, description: s.description, provider: { '@id': `${siteUrl}/#service` }, serviceType: s.name })),
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          url: `${siteUrl}/${s.id.split('#')[0]}`,
+          itemOffered: { '@type': 'Service', '@id': `${siteUrl}/${s.id}`, name: s.name, description: s.description, serviceType: s.name, provider: { '@id': `${siteUrl}/#service` } },
+        })),
       },
+      // Centre de la commune (geo.api.gouv.fr), pas l'adresse : situe l'activité pour la recherche locale.
+      geo: { '@type': 'GeoCoordinates', latitude: 49.01, longitude: 1.7775 },
+      // Du plus proche au plus large : le bassin de Mantes et de Limay, l'agglomération (GPS&O), les Yvelines, l'Île-de-France, puis toute la France à distance.
       areaServed: [
+        ...['Mantes-la-Jolie', 'Limay', 'Mantes-la-Ville', 'Guitrancourt', 'Gargenville', 'Issou', 'Porcheville', 'Épône', 'Les Mureaux', 'Meulan-en-Yvelines', 'Bonnières-sur-Seine', 'Rosny-sur-Seine', 'Magnanville', 'Buchelay'].map((name) => ({ '@type': 'City', name })),
+        { '@type': 'AdministrativeArea', name: 'Communauté urbaine Grand Paris Seine & Oise' },
+        { '@type': 'AdministrativeArea', name: 'Yvelines' },
         { '@type': 'AdministrativeArea', name: 'Île-de-France' },
         { '@type': 'Country', name: 'France' },
       ],
@@ -139,7 +156,9 @@ const jsonLd = {
       name: 'Antoine Bruneau',
       jobTitle: 'Concepteur numérique indépendant, UX/UI et développement front-end',
       description: 'Concepteur numérique indépendant depuis 2026. Formé à la Wild Code School (titre professionnel de concepteur UI), designer UX/UI pendant environ deux ans sur un logiciel SaaS de gestion de maintenance. Il conçoit et réalise des sites web et des interfaces de logiciels.',
-      url: siteUrl,
+      url: `${siteUrl}/a-propos/`,
+      mainEntityOfPage: { '@id': `${siteUrl}/a-propos/#page` },
+      image: new URL(portrait, siteUrl).href,
       email: 'contact@antoinebruneau.fr',
       telephone: '+33609111838',
       worksFor: { '@id': `${siteUrl}/#service` },
@@ -213,8 +232,14 @@ if (ownPage) {
     }
     {/* Le papier de la page et le grain de la Hero : préchargés en priorité sur ordinateur. Sur téléphone, ils arrivent avec le CSS, sans passer
         devant le texte et les polices. */}
-    <link rel="preload" href={stoneware} as="image" type="image/webp" fetchpriority="high" media="(min-width: 701px)" />
-    <link rel="preload" href={filmGrain} as="image" type="image/webp" fetchpriority="high" media="(min-width: 701px)" />
+    {/* (le grès existe en deux résolutions, textures-hd.css : chaque écran ne précharge que celle qu'il affichera ; le grain argentique, masqué partout,
+        n'est plus préchargé ; le papier est une petite tuile au grain déjà cuit, tools/bake-paper.mjs) */}
+    <link rel="preload" href={paper} as="image" type="image/webp" fetchpriority="high" />
+    {/* les mouchetures des boutons bleus du premier écran (--flecks, textures.css et cta.css) */}
+    <link rel="preload" href={flecks} as="image" type="image/webp" fetchpriority="high" media="(max-resolution: 1.49dppx)" />
+    <link rel="preload" href={flecks2x} as="image" type="image/webp" fetchpriority="high" media="(min-resolution: 1.5dppx)" />
+    <link rel="preload" href={stoneware} as="image" type="image/webp" fetchpriority="high" media="(min-width: 701px) and (max-resolution: 1.49dppx)" />
+    <link rel="preload" href={stoneware2x} as="image" type="image/webp" fetchpriority="high" media="(min-width: 701px) and (min-resolution: 1.5dppx)" />
     {/* Sur ordinateur, les textures des formes sont préchargées (priorité basse) : elles sont là quand on défile. Sur téléphone, aucune n'est
         préchargée : le CSS les demande quand il en a besoin, et la bande passante du premier écran va au texte et aux polices. */}
     {lateTextures.map((href) => <link rel="preload" href={href} as="image" type="image/webp" fetchpriority="low" media="(min-width: 701px)" />)}
@@ -237,6 +262,7 @@ if (ownPage) {
       <slot />
     </main>
     <Footer />
+    <Consent />
     <script src="../scripts/site.js"></script>
   </body>
 </html>

@@ -1,110 +1,13 @@
 ---
 import './HeroAmbient.css';
 import './HeroAtelier.css';
-import layers from '../assets/layers/hero.json';
-
-// Chaque forme de l'affiche a SON image WebP (tools/bake-layers.mjs), placée dans la boîte de l'élément en pourcentages : la forme garde sa position et sa
-// taille en CSS (HeroAtelier.css) et reste déplaçable. Les formes d'origine (dégradés, ombres, béton) restent dans le CSS, sous html.hero-live et sur téléphone.
-const imgs = import.meta.glob('../assets/layers/hero/*.webp', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
-const bake = (name: keyof typeof layers) => {
-  const m = layers[name];
-  const img = imgs[`../assets/layers/hero/${name}.webp`];
-  return { src: img.src, w: img.width, h: img.height, style: 'ty' in m ? `left:${m.left}%;width:${m.width}%;height:auto;top:0;transform:translateY(${m.ty}%)` : `left:${m.left}%;top:${m.top}%;width:${m.width}%;height:${m.height}%` };
-};
-const archPale = bake('arch-pale');
-const archMint = bake('arch-mint');
-const arch = bake('arch');
-const orb = bake('orb');
-const win = bake('window');
 ---
 
-{/* Fond de la Hero : un papier clair, et à droite la composition « atelier » aux formes du logo (arches, disque orange, fenêtre d'interface en verre), la même
-    langue que les en-têtes des pages de service. Purement décoratif, d'où aria-hidden. La matière et les positions sont dans HeroAtelier.css. */}
+{/* Fond de la Hero de l'accueil : le papier clair, son grain de grès (.at-paper::after, matiere.css) et le grain argentique par-dessus.
+    Plus de composition de formes (arches, disque, fenêtre) : la Hero montre le portrait d'Antoine (Hero.astro). Purement décoratif, d'où aria-hidden. */}
 <div class="amb" data-v="atelier" aria-hidden="true">
   <div class="amb-atelier">
     <div class="at-paper"></div>
-    <div class="at-grid"></div>
-    {/* composition de droite (ordinateur seulement) : deux arches pâles en fond, l'arche bleue grainée, le disque orange qui la chevauche */}
-    <div class="at-arch-pale"><img class="at-bake" src={archPale.src} width={archPale.w} height={archPale.h} style={archPale.style} alt="" decoding="async" /></div>
-    <div class="at-arch-mint"><img class="at-bake" src={archMint.src} width={archMint.w} height={archMint.h} style={archMint.style} alt="" decoding="async" /></div>
-    <div class="at-arch"><img class="at-bake" src={arch.src} width={arch.w} height={arch.h} style={arch.style} alt="" decoding="async" /></div>
-    {/* l'angle d'un volume en béton (deux pans, une bande de fenêtres), dans le haut de l'arche */}
-    <div class="at-building"><i class="b-left"></i><i class="b-right"></i><i class="b-win b-win-l"></i><i class="b-win b-win-r"></i></div>
-    <div class="at-orb"><img class="at-bake" src={orb.src} width={orb.w} height={orb.h} style={orb.style} alt="" decoding="async" /></div>
-    {/* une fenêtre d'interface en verre, posée sur l'arche : un clin d'œil au métier, sans texte ni image réelle */}
-    <div class="at-window">
-      <img class="at-bake" src={win.src} width={win.w} height={win.h} style={win.style} alt="" decoding="async" />
-      <div class="at-win-bar"><i></i><i></i><i></i></div>
-      <div class="at-win-body">
-        <div class="at-win-art"><b></b><u></u></div>
-        <div class="at-win-lines"><s></s><s></s><s></s><s></s><em></em></div>
-      </div>
-    </div>
-    <div class="at-disc"></div>
-    <svg class="at-ring" viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="97" pathLength="1"></circle><g class="at-sat"><circle cx="100" cy="3" r="2.8"></circle></g></svg>
-    <div class="at-quarter"></div>
-    <div class="at-lift"></div>
-    {/* Grain argentique par-dessus toute la composition */}
     <div class="at-film"></div>
   </div>
 </div>
-
-<script>
-  // Parallaxe de la composition au défilement (ordinateur, animations autorisées).
-  //
-  // Les navigateurs qui savent lier une animation au défilement (Chrome, Edge, Safari 26) n'ont besoin d'aucun script : tout est en CSS
-  // (voir HeroAtelier.css) et ce code ne fait rien. Pour les autres (Firefox, Safari plus ancien), on écrit une seule variable sur .amb,
-  // --py (le défilement en pixels, plafonné), que chaque forme lit avec son propre coefficient.
-  const amb = document.querySelector<HTMLElement>('.amb');
-  const nativeScroll = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // PARALLAXE EN PAUSE (voir HeroAtelier.css) : passer à false pour la réactiver
-  const PARALLAX_PAUSED = true;
-
-  if (!PARALLAX_PAUSED && !nativeScroll && !reduceMotion && amb?.parentElement) {
-    const zone = amb.parentElement;
-    const desktop = matchMedia('(min-width: 901px)');
-    const MAX_SCROLL = 700;
-    const EASE = 0.2; // part de l'écart rattrapée à chaque image : la valeur suit le défilement en douceur
-    let current = -1;
-    let target = 0;
-    let frame = 0;
-    let visible = true;
-
-    const tick = () => {
-      frame = 0;
-      if (!desktop.matches) return;
-      if (current < 0) current = target;
-      current += (target - current) * EASE;
-      const settled = Math.abs(target - current) < 0.15;
-      if (settled) current = target;
-      amb.style.setProperty('--py', current.toFixed(1));
-      // la boucle s'arrête dès que la valeur a rejoint sa cible, ou quand la Hero est hors écran
-      if (!settled && visible) frame = requestAnimationFrame(tick);
-    };
-
-    const wake = () => {
-      if (!frame && visible) frame = requestAnimationFrame(tick);
-    };
-
-    const onScroll = () => {
-      target = Math.min(MAX_SCROLL, Math.max(0, scrollY));
-      wake();
-    };
-
-    addEventListener('scroll', onScroll, { passive: true });
-    desktop.addEventListener('change', () => {
-      if (desktop.matches) {
-        onScroll();
-      } else {
-        amb.style.removeProperty('--py');
-        current = -1;
-      }
-    });
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) wake();
-    }).observe(zone);
-    onScroll();
-  }
-</script>

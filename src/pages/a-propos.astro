@@ -27,6 +27,7 @@ const schema: { '@context': string; '@graph': any[] } = {
       inLanguage: 'fr-FR',
       isPartOf: { '@id': `${site}/#website` },
       about: { '@id': `${site}/#person` },
+      mainEntity: { '@id': `${site}/#person` },
     },
     {
       '@type': 'BreadcrumbList',
@@ -50,7 +51,7 @@ const faq = [
   },
   {
     q: 'Où travaillez-vous ?',
-    a: 'En Île-de-France et à distance, partout en France : visio, téléphone et e-mail suffisent à chaque étape.',
+    a: 'Je suis basé à Guitrancourt, près de Mantes-la-Jolie et de Limay (Yvelines). Je travaille dans les Yvelines, en Île-de-France et à distance, partout en France : visio, téléphone et e-mail suffisent à chaque étape.',
   },
 ];
 schema['@graph'].push({
@@ -89,7 +90,7 @@ const principles = [
 ];
 
 // Où je travaille : les mêmes zones que « Qui suis-je » sur l'accueil.
-const zones = ['Île-de-France', 'À distance, partout en France'];
+const zones = ['Mantes-la-Jolie, Limay et Yvelines', 'Île-de-France', 'À distance, partout en France'];
 
 // Un pictogramme par domaine : un trait blanc sur une pastille sombre (même langage que les boutons du site). Décoratifs (aria-hidden).
 const domains = [

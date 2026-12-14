@@ -49,10 +49,9 @@ body {
 /* Fond des sections claires : une crème légère dérivée de la palette, avec un grain très fin. Les tuiles sombres portent leur propre
    dégradé (voir Tile.css). */
 html {
-  background:
-    var(--grain) 0 0 / 160px 160px repeat,
-    var(--paper);
-  background-blend-mode: soft-light, normal;
+  /* le grain est cuit dans la tuile (tools/bake-paper.mjs : grain.webp en lumière douce sur --paper) : même rendu, sans mélange à recalculer
+     à chaque redessin de la page */
+  background: url('../assets/riso/paper.webp') 0 0 / 160px 160px repeat, var(--paper);
 }
 
 img {

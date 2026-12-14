@@ -88,6 +88,14 @@ const commitments = [
 ];
 
 // D'autres portes d'entrée : le nom, puis ce que l'offre apporte, en une phrase.
+// Un constat type du rapport : où, quoi, à quel point, que faire, pour quel effort. Fictif, et annoncé comme tel.
+const sample = [
+  { k: 'Écran', v: 'Page Contact, sur téléphone' },
+  { k: 'Constat', v: 'Le bouton d’envoi n’apparaît qu’après neuf champs, dont quatre facultatifs : de quoi décourager une partie des visiteurs avant l’envoi.' },
+  { k: 'Priorité', v: 'Haute' },
+  { k: 'Recommandation', v: 'Garder les champs utiles à la première réponse, regrouper le reste dans le message, rendre le bouton visible plus tôt.' },
+  { k: 'Effort', v: 'Faible' },
+];
 const nextOffers = [
   { t: 'Refonte de site', d: 'Gardez ce qui marche, refaites le reste.', href: '/refonte-site-web/' },
   { t: 'Création de site', d: 'Repartir d’une page blanche : un nouveau site, construit autour de votre activité.', href: '/creation-site-web/' },
@@ -109,7 +117,7 @@ const faq = [
   },
   {
     q: 'Faut-il être en Île-de-France pour demander un audit ?',
-    a: 'Non. L’audit se fait à distance, avec une restitution en visio. Je travaille en Île-de-France et à distance, partout en France.',
+    a: 'Non. L’audit se fait à distance, avec une restitution en visio. Je suis basé près de Mantes-la-Jolie (Yvelines) et je travaille partout en France.',
   },
   {
     q: 'Quel est le prix ?',
@@ -136,10 +144,10 @@ schema['@graph'].push({
   <PageHero
     modern
     crumb="Audit UX/UI"
-    kicker="Audit UX/UI · Sites et logiciels"
+    motif="audit"
     line1="Voir ce qui freine."
     line2="Savoir quoi changer."
-    lead={'Une analyse de votre site ou de votre logiciel, avec des constats illustrés et des recommandations classées par priorité.'}
+    lead={'Le point de départ avant de corriger ou de refaire : une analyse de votre site ou de votre logiciel, avec des constats illustrés et des recommandations classées par priorité.'}
     ctaHref="/contact/?sujet=audit"
     ctaLabel="Demander un audit"
     linkHref="#livrable"
@@ -257,12 +265,19 @@ schema['@graph'].push({
 
   {/* Ce que vous recevez : dans la zone sombre de bas de page, comme « Un cadre clair » sur les autres pages de service */}
   <div class="dark-zone">
-  <Tile wide id="livrable" tone="dark" title="Ce que vous recevez." sub="Des constats concrets et un ordre de priorité.">
+  <Tile wide id="livrable" tone="dark" title="Ce que contient le rapport." sub="Des constats illustrés, classés par priorité. La durée est fixée dans le devis, selon le périmètre.">
       {/* tout ce qui suit le sous-titre apparaît d'un seul bloc, en fondu, quand ses mots arrivent vers la fin (scenes.js) */}
       <div class="cs-follow">
         <ul class="cs-commit" role="list">
           {commitments.map((c) => <li><h3><R t={c.t} /></h3><p><R t={c.d} /></p></li>)}
         </ul>
+        {/* un constat type, tel qu'il apparaît dans le rapport ; inventé pour l'exemple et présenté comme tel */}
+        <figure class="cs-sample">
+          <figcaption>Exemple de constat <span>· fictif</span></figcaption>
+          <dl>
+            {sample.map((r) => <div><dt>{r.k}</dt><dd><R t={r.v} /></dd></div>)}
+          </dl>
+        </figure>
         {/* la méthode et ses limites : une revue experte, ce qu'elle examine, ce qu'elle ne remplace pas, et ce qui peut suivre */}
         <div class="cs-start cs-limits">
           <h3>Une revue experte, et ce qu’elle ne remplace pas.</h3>

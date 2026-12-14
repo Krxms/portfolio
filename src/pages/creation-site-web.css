@@ -1953,3 +1953,56 @@
     content: none;
   }
 }
+
+/* ---------- Audit : un constat type du rapport, sous les engagements ---------- */
+.cs-sample {
+  margin: clamp(32px, 4.6vw, 56px) 0 0;
+  padding: clamp(20px, 2.6vw, 32px);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.cs-sample figcaption {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffc79b;
+}
+
+.cs-sample figcaption span {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.cs-sample dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.cs-sample dl > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) 1fr;
+  gap: var(--space-4);
+}
+
+.cs-sample dt {
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.cs-sample dd {
+  margin: 0;
+  max-width: 70ch;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.92);
+}
+
+@media (max-width: 700px) {
+  .cs-sample dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

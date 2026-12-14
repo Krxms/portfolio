@@ -17,7 +17,7 @@ import './creation-site-web.css';
 
 const site = 'https://antoinebruneau.fr';
 const description =
-  'Refonte de site web : lecture de l’existant, corrections ciblées, refonte partielle ou complète, plan de redirection pour limiter les risques SEO.';
+  'Refonte de site internet près de Mantes-la-Jolie : lecture de l’existant, refonte partielle ou complète, redirections pour garder votre référencement.';
 
 const schema: { '@context': string; '@graph': Array<Record<string, unknown>> } = {
   '@context': 'https://schema.org',
@@ -31,7 +31,7 @@ const schema: { '@context': string; '@graph': Array<Record<string, unknown>> } =
         'Lecture de l’existant, corrections ciblées, refonte partielle ou complète, reprise des contenus et plan de redirection des anciennes adresses.',
       url: `${site}/refonte-site-web/`,
       inLanguage: 'fr-FR',
-      areaServed: { '@type': 'Country', name: 'France' },
+      areaServed: [{ '@type': 'City', name: 'Mantes-la-Jolie' }, { '@type': 'City', name: 'Limay' }, { '@type': 'AdministrativeArea', name: 'Yvelines' }, { '@type': 'AdministrativeArea', name: 'Île-de-France' }, { '@type': 'Country', name: 'France' }],
       provider: { '@type': 'ProfessionalService', '@id': `${site}/#service`, name: 'Antoine Bruneau' },
     },
     {
@@ -106,14 +106,15 @@ schema['@graph'].push({
 });
 ---
 
-<BaseLayout title="Refonte de site web, sans repartir de zéro" description={description} schema={schema}>
+<BaseLayout title="Refonte de site internet, Yvelines et à distance" description={description} schema={schema}>
   {/* Alternance clair / sombre, comme la page Création : la Hero (clair), les signes (sombre, qui passe par-dessus la Hero : le rideau),
       l'ampleur (clair), la démarche (sombre), le Cuistologue (clair), puis le cadre, la FAQ et l'appel final (sombres). */}
   <div class="curtain">
   <PageHero
     modern
     crumb="Refonte de site"
-    kicker="Refonte de site · Indépendants, PME"
+    place="Yvelines et à distance"
+    motif="refonte"
     line1="Gardez ce qui marche,"
     line2="refaites le reste."
     lead={'Je pars de votre site actuel pour identifier ce qui mérite d’être conservé, corrigé ou repensé.'}

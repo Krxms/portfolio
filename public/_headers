@@ -11,8 +11,10 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Les polices sont des fichiers, pas des pages : Google les explorait et les listait « explorées, non indexées » dans la Search Console.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
 
 /videos/*
   Cache-Control: public, max-age=604800

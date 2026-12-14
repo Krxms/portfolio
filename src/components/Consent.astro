@@ -1,0 +1,107 @@
+---
+// Mesure d'audience (Google Analytics 4) soumise au consentement, selon les recommandations de la CNIL :
+//  - rien n'est chargé ni déposé avant un « Accepter » explicite ; « Refuser » est aussi visible et aussi simple ;
+//  - le choix est gardé 6 mois (localStorage), puis redemandé ; « Gérer les cookies » (pied de page) rouvre le bandeau à tout moment ;
+//  - un refus après acceptation efface les cookies _ga ;
+//  - signaux Google et personnalisation publicitaire désactivés : la mesure sert à comprendre le site, rien d'autre.
+// Événements clés envoyés (si accepté) : contact_click (téléphone, e-mail, lien vers le formulaire) et generate_lead (message envoyé).
+import './Consent.css';
+---
+
+<div class="consent" id="consent" role="region" aria-label="Mesure d’audience" hidden>
+  <p class="consent-text">
+    Mesure d’audience (Google Analytics), seulement avec votre accord.{' '}<a href="/cookies/">En savoir plus</a>
+  </p>
+  <div class="consent-actions">
+    <button type="button" class="consent-btn" data-consent="denied">Refuser</button>
+    <button type="button" class="consent-btn" data-consent="granted">Accepter</button>
+  </div>
+</div>
+
+<script>
+  const ID = 'G-7M15T7ZM44';
+  const KEY = 'consent-analytics';
+  const MAX_AGE = 182 * 24 * 3600 * 1000; // 6 mois
+  // Production seulement : en local ou sur un aperçu, le bandeau fonctionne mais rien n'est envoyé.
+  const live = location.hostname === 'antoinebruneau.fr';
+  const box = document.getElementById('consent');
+
+  type Choice = { v: 'granted' | 'denied'; t: number };
+  const read = (): Choice | null => {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return c && Date.now() - c.t < MAX_AGE ? c : null;
+    } catch {
+      return null;
+    }
+  };
+
+  let loaded = false;
+  const w = window as any;
+  function load() {
+    if (loaded || !live) return;
+    loaded = true;
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () {
+      w.dataLayer.push(arguments);
+    };
+    w.gtag('js', new Date());
+    w.gtag('config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
+    document.head.appendChild(s);
+  }
+
+  function clearCookies() {
+    const host = location.hostname.replace(/^www\./, '');
+    for (const part of document.cookie.split(';')) {
+      const name = part.split('=')[0].trim();
+      if (!/^_ga($|_)|^_gid$|^_gat/.test(name)) continue;
+      for (const domain of ['', `; domain=${location.hostname}`, `; domain=.${host}`]) document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+    }
+  }
+
+  function choose(v: Choice['v']) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v, t: Date.now() }));
+    } catch {}
+    box?.setAttribute('hidden', '');
+    if (v === 'granted') load();
+    else if (loaded) {
+      // Refus après acceptation : la mesure s'arrête tout de suite, sans attendre un rechargement.
+      w[`ga-disable-${ID}`] = true;
+      clearCookies();
+    } else clearCookies();
+  }
+
+  const saved = read();
+  if (saved?.v === 'granted') load();
+  else if (!saved) box?.removeAttribute('hidden');
+
+  box?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-consent]');
+    if (b) choose(b.dataset.consent as Choice['v']);
+  });
+  // « Gérer les cookies » : rouvre le bandeau, le focus sur le premier bouton.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('[data-consent-open]');
+    if (!a) return;
+    e.preventDefault();
+    box?.removeAttribute('hidden');
+    box?.querySelector<HTMLButtonElement>('.consent-btn')?.focus();
+  });
+
+  // Événements clés (envoyés seulement si la mesure est chargée).
+  const send = (name: string, params: Record<string, string>) => loaded && w.gtag?.('event', name, params);
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    const type = href.startsWith('tel:') ? 'telephone' : href.startsWith('mailto:') ? 'email' : /^\/contact\/?(\?|$)/.test(href) ? 'formulaire' : '';
+    if (!type) return;
+    const zone = a.closest('header') ? 'entete' : a.closest('footer') ? 'pied_de_page' : (a.closest('section[id], section[class]') as HTMLElement | null)?.id || 'page';
+    send('contact_click', { type_contact: type, emplacement: zone });
+  });
+  document.addEventListener('contact:sent', (e) => send('generate_lead', { sujet: (e as CustomEvent).detail?.type || 'non_precise' }));
+</script>

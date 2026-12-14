@@ -596,7 +596,7 @@
    (classe .css-scroll posée par scenes.js ; pour revenir à l'ancien calcul : CSS_SCROLL à false en tête de scenes.js). */
 @property --cta-p {
   syntax: '<number>';
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
@@ -607,7 +607,9 @@
 }
 
 @supports (animation-timeline: scroll()) {
-  .css-scroll body:has(.hero) .site-header {
+  /* l'animation est posée sur le calque du grain lui-même, seul à lire --cta-p (non héritée) : avant, elle tournait sur tout l'en-tête
+     et chaque image du début de défilement recalculait les styles de tous ses éléments */
+  .css-scroll body:has(.hero) .site-header .header-nav .btn-primary::before {
     animation-name: cta-grain;
     animation-timing-function: linear;
     animation-fill-mode: both;

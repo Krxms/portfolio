@@ -16,7 +16,7 @@ import './creation-site-web.css';
 
 const site = 'https://antoinebruneau.fr';
 const description =
-  'Création de site web pour indépendants, artisans, PME et associations : organisation des contenus, UX/UI, réalisation, bases du référencement et mise en ligne.';
+  'Création de site internet près de Mantes-la-Jolie et Limay, pour indépendants, artisans, PME et associations : contenus, UX/UI, réalisation, mise en ligne.';
 
 const schema = {
   '@context': 'https://schema.org',
@@ -30,7 +30,7 @@ const schema = {
         'Conception et réalisation d’un site web : organisation des contenus, UX/UI, intégration (WordPress, Webflow ou code sur mesure), bases du référencement et mise en ligne.',
       url: `${site}/creation-site-web/`,
       inLanguage: 'fr-FR',
-      areaServed: { '@type': 'Country', name: 'France' },
+      areaServed: [{ '@type': 'City', name: 'Mantes-la-Jolie' }, { '@type': 'City', name: 'Limay' }, { '@type': 'AdministrativeArea', name: 'Yvelines' }, { '@type': 'AdministrativeArea', name: 'Île-de-France' }, { '@type': 'Country', name: 'France' }],
       provider: { '@type': 'ProfessionalService', '@id': `${site}/#service`, name: 'Antoine Bruneau' },
     },
     {
@@ -75,6 +75,7 @@ const commitments = [
 // D'autres portes d'entrée : le nom, puis ce que l'offre apporte, en une phrase.
 const nextOffers = [
   { t: 'Refonte de site', d: 'Gardez ce qui marche, refaites le reste.', href: '/refonte-site-web/' },
+  { t: 'Dans le Mantois', d: 'Mantes-la-Jolie, Limay et alentours : en visio ou en rendez-vous, et votre fiche Google en option.', href: '/creation-site-internet-mantes-la-jolie/' },
   { t: 'Audit UX/UI', d: 'Pas sûr de votre point de départ ? Un avis clair avant de décider. 50 % de l’audit est déduit si le projet suit dans les 3 mois.', href: '/audit-ux-ui/' },
 ];
 const faq = [
@@ -108,7 +109,7 @@ schema['@graph'].push({
 });
 ---
 
-<BaseLayout title="Création de site web professionnel" description={description} schema={schema}>
+<BaseLayout title="Création de site internet dans les Yvelines" description={description} schema={schema}>
   {/* Alternance clair / sombre, comme l'accueil : la Hero (clair), ce que vous recevez (sombre, qui passe par-dessus la Hero : le rideau),
       vous gardez la main (clair), la démarche (sombre), le Cuistologue (clair), puis le cadre, la FAQ et l'appel final (sombres). */}
   <div class="curtain">
@@ -116,7 +117,8 @@ schema['@graph'].push({
     modern
     wideLead
     crumb="Création de site"
-    kicker="Création de site · Indépendants, PME"
+    place="Mantes-la-Jolie, Yvelines"
+    motif="creation"
     line1="Un site qui explique"
     line2="ce que vous faites."
     lead={'Je conçois et réalise votre site, de l’organisation des contenus à la mise en ligne, pour que vos clients comprennent votre offre dès la première page.'}

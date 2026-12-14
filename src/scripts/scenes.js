@@ -89,7 +89,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     { sel: '.proofs', start: 1.02, end: 0.42, stagger: true, css: true },
     { sel: '.proc-wrap[data-scene]', start: 1.04, end: 0.6, stagger: true, in: '.proc' },
     { sel: '.proc-after', start: 1.04, end: 0.85 },
-    { sel: '.about', start: 0.98, end: 0.42 },
+    // (la scène « .about » est retirée : elle écrivait trois variables sur toute la section à chaque image, et aucune règle ne les lisait)
   ];
 
   // Une seule logique d'apparition, sur tous les écrans : les titres et les textes se jouent UNE fois, quand ils entrent dans l'écran (classe .is-in,
@@ -212,11 +212,21 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const y = scrollY;
     let moving = false;
 
-    scenes.forEach((s) => {
-      // une scène minutée déjà lancée va toujours jusqu'au bout, même si on la fait sortir de l'écran : sinon la note restait figée à mi-course
-      if (!s.vis && !(s.timed && s.t0 !== null && s.p !== 1)) return;
-      const r = (s.ref || s.el).getBoundingClientRect();
+    // 1) Lectures d'abord : toutes les positions sont mesurées avant d'écrire la moindre variable. Lire une position juste après une
+    //    écriture oblige le navigateur à recalculer la mise en page sur-le-champ (une fois par scène, à chaque image).
+    const live = scenes.filter((s) => s.vis || (s.timed && s.t0 !== null && s.p !== 1));
+    const rects = live.map((s) => (s.ref || s.el).getBoundingClientRect());
+    const h = hero && heroText ? hero.offsetHeight || vh : 0;
+    const nowCovered = h ? y > h + 60 : false;
+    const edge = h && veil && !nowCovered ? veil.getBoundingClientRect().top : null;
+    const actsBehind = edge === null ? null : heroActs.map((a) => a.getBoundingClientRect().bottom > edge - 2);
+    const max = root.scrollHeight - vh;
+
+    // 2) Écritures ensuite
+    live.forEach((s, i) => {
+      const r = rects[i];
       // scène minutée : elle part une fois, à l'arrivée de l'élément dans l'écran, et se joue à son propre rythme (--e va de 0 à 1 avec le temps)
+      // (une scène minutée déjà lancée va toujours jusqu'au bout, même si on la fait sortir de l'écran : sinon la note restait figée à mi-course)
       if (s.timed) {
         if (s.t0 === null && r.top < vh * s.trigger) {
           s.t0 = now;
@@ -249,18 +259,27 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           s.p = tp;
         }
       }
+      // une valeur inchangée n'est pas réécrite (pas de recalcul des styles pour rien)
+      const ev = s.e.toFixed(4);
+      const pv = s.p.toFixed(4);
       if (s.only) {
-        s.el.style.setProperty(s.only, s.e.toFixed(4));
+        if (ev !== s.lastE) s.el.style.setProperty(s.only, ev);
+        s.lastE = ev;
         return;
       }
-      s.el.style.setProperty('--e', s.e.toFixed(4));
-      s.el.style.setProperty('--ee', ease(s.e).toFixed(4));
-      s.el.style.setProperty('--p', s.p.toFixed(4));
+      if (ev !== s.lastE) {
+        s.el.style.setProperty('--e', ev);
+        s.el.style.setProperty('--ee', ease(s.e).toFixed(4));
+        s.lastE = ev;
+      }
+      if (pv !== s.lastP) {
+        s.el.style.setProperty('--p', pv);
+        s.lastP = pv;
+      }
     });
 
     // rideau : la Hero reste en place, les sections montent par-dessus (seulement sur l'accueil : les en-têtes des pages de service n'ont pas de .hero)
-    if (hero && heroText) {
-      const h = hero.offsetHeight || vh;
+    if (h) {
       const target = clamp(y / h);
       if (hpByScript) {
         if (hp === null) hp = target;
@@ -277,23 +296,19 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           if (!heroText.classList.contains('hero')) hero.style.setProperty('--hp', hpv);
         }
       }
-      const nowCovered = y > h + 60;
       if (nowCovered !== covered) {
         covered = nowCovered;
         hero.classList.toggle('is-covered', covered);
       }
       // les boutons de la Hero que la section suivante (les offres) commence à recouvrir s'effacent et cessent d'être une cible (clic, focus clavier) :
       // un bouton entièrement visible répond, un bouton à moitié caché n'est plus présenté comme utilisable
-      if (veil && !covered) {
-        const edge = veil.getBoundingClientRect().top;
-        heroActs.forEach((a) => {
-          const behind = a.getBoundingClientRect().bottom > edge - 2;
-          if (behind !== a.classList.contains('is-behind')) a.classList.toggle('is-behind', behind);
+      if (actsBehind) {
+        heroActs.forEach((a, i) => {
+          if (actsBehind[i] !== a.classList.contains('is-behind')) a.classList.toggle('is-behind', actsBehind[i]);
         });
       }
     }
 
-    const max = root.scrollHeight - vh;
     const pv = max > 0 ? clamp(y / max).toFixed(4) : '0';
     if (!cssScroll && pv !== lastPage) {
       lastPage = pv;

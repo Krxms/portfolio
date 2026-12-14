@@ -1299,3 +1299,14 @@
     --g: 60px;
   }
 }
+
+/* Pause des scènes hors de l'écran. Les règles « animation: … infinite » ci-dessus remettent l'état à « en marche » (même spécificité,
+   déclarées après la pause) : sans cette règle, les 21 animations des scènes tournaient en permanence, même hors de l'écran, et
+   occupaient le fil principal (mouvements sur des éléments SVG, recalculés à chaque image). Plus spécifique et placée en dernier, elle
+   l'emporte : les scènes ne bougent que lorsque la liste des étapes est à l'écran (data-play, posé par Manifesto.astro). */
+@media (prefers-reduced-motion: no-preference) {
+  .steps:not([data-play]) :is(.iso *, .proof-float, .link-light),
+  .steps:not([data-play]) .proof-art::before {
+    animation-play-state: paused;
+  }
+}

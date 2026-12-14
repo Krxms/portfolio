@@ -1,18 +1,27 @@
-/* Variante « page de service » de la zone hero. La structure vient de Hero.css et la matière de HeroAtelier.css (papier grené, arches et
-   disque en béton) : ici, seulement la hauteur, le texte aligné à gauche et la position, plus sobre, des formes. */
-.hero-zone--page {
-  min-height: clamp(540px, 74svh, 720px);
-  justify-content: center;
-  padding-top: calc(var(--header-h) + clamp(16px, 3vw, 40px));
-  padding-bottom: clamp(48px, 6vw, 88px);
+/* En-tête des pages de service : une zone plus courte que la Hero de l'accueil (elle suit son contenu), le texte à gauche, une petite
+   composition à droite (ordinateur). Le langage est celui de l'accueil : titre Bricolage 800 en dégradé, boutons « Bauhaus + grès », papier grené.
+   Plus de surtitre : le fil d'Ariane, dont la page en cours est plus marquée, en tient lieu. Le rideau et le fondu au défilement sont dans
+   scenes.css (--hp, écrit par scenes.js). */
+.hero-zone.hero-zone--page {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  justify-content: flex-start;
+  padding-top: calc(var(--header-h) + clamp(20px, 4svh, 48px));
+  padding-bottom: clamp(56px, 10svh, 112px);
 }
 
-/* ---------- le texte ---------- */
+.hero-zone--page .amb {
+  overflow: clip;
+}
+
+/* ---------- la grille : le texte, puis la composition ---------- */
 .ph-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(36px, 5vw, 88px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   align-items: center;
+  column-gap: clamp(32px, 5vw, 96px);
   /* mêmes bords que le texte de la Hero de l'accueil */
   width: min(calc(100% - 2 * var(--edge, 24px)), 1280px);
   max-width: none;
@@ -20,36 +29,36 @@
   padding-inline: 0;
 }
 
-.ph-grid--solo {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.ph-grid--solo .ph-copy {
-  max-width: min(100%, 780px);
-}
-
 .ph-copy {
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
+  gap: 22px;
+  min-width: 0;
   text-align: left;
 }
 
 .ph-text {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 
+/* ---------- le fil d'Ariane : il situe la page (la page en cours en encre, plus marquée) ---------- */
 .ph-crumbs {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  font-size: 12.5px;
-  letter-spacing: 0.01em;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 28px;
+  font-size: 14px;
   color: var(--muted);
 }
 
-/* le séparateur s'efface : le fil d'Ariane situe la page, il ne doit pas concurrencer le titre */
 .ph-crumbs > span[aria-hidden] {
   opacity: 0.45;
 }
@@ -69,468 +78,404 @@
 }
 
 .ph-crumbs [aria-current] {
-  color: var(--ink-soft);
-  font-weight: 500;
-}
-
-/* Le mot-clé de la page (création de site web) vit dans le h1 sous forme de surtitre. Comme la ligne de rôle de l'accueil, il est
-   précédé d'une barre orange : une forme de plus de la composition. */
-.ph-copy h1 {
-  font-family: var(--font-title);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.021em;
-}
-
-.ph-kicker {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
-  font-family: var(--font-body);
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
+  font-weight: 600;
   color: var(--ink);
 }
 
-.ph-kicker::before {
-  content: '';
-  flex: none;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #ee8532;
+/* ---------- le titre, le chapô ---------- */
+.ph-copy h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  line-height: 1;
 }
 
 .ph-l1,
 .ph-l2 {
   display: block;
   font-size: var(--h1-size);
-}
-
-.ph-l1 {
-  color: var(--ink);
-}
-
-.ph-l2 {
-  color: var(--signal);
-}
-
-/* Un saut de ligne écrit « \n » dans le chapô (prop lead de PageHero.astro, à écrire lead={'Première phrase.\nSeconde phrase.'}) devient un
-   retour à la ligne : chaque phrase peut ainsi commencer sur sa propre ligne. Même règle que le texte des cartes de l'accueil (white-space: pre-line). */
-.ph-lead {
-  /* 36 caractères de large : la note de dessous reprend cette largeur */
-  --ph-text-w: calc(24.34 * clamp(1.1rem, 1.9vw, 1.3rem));
-  max-width: min(100%, calc(24.34 * clamp(1.1rem, 1.9vw, 1.3rem)));
-  font-size: clamp(1.1rem, 1.9vw, 1.3rem);
-  line-height: 1.55;
-  white-space: pre-line;
-  color: var(--ink);
-}
-
-.ph-lead--wide {
-  max-width: min(100%, 31em);
-  text-wrap: balance;
-}
-
-.ph-actions {
-  justify-content: flex-start;
-}
-
-.ph-note {
-  /* Groupe compact : largeur du contenu (jamais étirée sur le conteneur), espacement constant entre les mentions et leurs séparateurs.
-     Avant, sur ordinateur, la largeur du chapô et justify-content: space-between écartaient les mentions aux deux bouts. */
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  gap: 4px 12px;
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-
-.ph-note > span {
-  white-space: nowrap;
-}
-
-/* téléphone : une mention longue (« 50 % de l'audit déduit… ») doit pouvoir passer à la ligne, sinon elle élargit la page au-delà d'un écran de 320 px */
-@media (max-width: 700px) {
-  .ph-note > span {
-    white-space: normal;
-  }
-}
-
-/* ordinateur : la hauteur de la zone est la même sur toutes les pages de service ; le fil d'Ariane remonte un peu, le titre et ce qui le suit
-   gagnent de l'air */
-@media (min-width: 901px) {
-  .hero-zone--page {
-    /* la hauteur suit celle de l'écran (plafonnée à 880 px) : le texte et les boutons restent dans le premier écran */
-    min-height: clamp(620px, 100svh, 880px);
-    /* le texte part toujours du même point : le fil d'Ariane, le titre et le reste sont à la même hauteur sur toutes les pages de service */
-    justify-content: flex-start;
-    padding-top: calc(var(--header-h) + clamp(4px, 3.6svh - 4px, 43px));
-    padding-bottom: clamp(24px, 4.4svh, 64px);
-  }
-
-  .ph-copy {
-    gap: clamp(12px, 2.8svh, 24px);
-  }
-
-  .ph-crumbs {
-    translate: 0 -14px;
-    margin-bottom: clamp(4px, 2svh, 18px);
-  }
-}
-
-.ph-visual {
-  min-width: 0;
-}
-
-/* ---------- l'illustration de droite (ordinateur) ----------
-   Une composition propre aux pages de service, différente de l'affiche de l'accueil : une gélule bleue penchée et son double en
-   pointillés, un disque menthe, un quart de disque orange ancré en bas à droite. La matière (béton, mouchetures, trame) est celle de
-   HeroAtelier.css. Tailles et positions horizontales suivent la largeur de l'écran (vw), les positions verticales la hauteur de la zone. */
-@media (min-width: 901px) {
-  .hero-zone--page .ph-pill,
-  .hero-zone--page .ph-dash,
-  .hero-zone--page .ph-disc,
-  .hero-zone--page .ph-quarter {
-    display: block;
-    position: absolute;
-  }
-
-  /* le voile de lisibilité se centre sur le texte */
-  .hero-zone--page .at-lift {
-    background: radial-gradient(ellipse 38% 60% at 24% 52%, rgb(248 250 252 / 0.72), rgb(248 250 252 / 0) 100%);
-  }
-
-  .hero-zone--page .at-quarter {
-    display: none;
-  }
-
-  /* la gélule bleue, penchée */
-  .hero-zone--page .ph-pill {
-    right: 15vw;
-    top: calc(var(--header-h) + 7%);
-    width: 11vw;
-    height: 28vw;
-    border-radius: 999px;
-    rotate: 10deg;
-  }
-
-  /* son tracé en pointillés, décalé : le site avant qu'il soit construit */
-  .hero-zone--page .ph-dash {
-    right: 12.4vw;
-    top: calc(var(--header-h) + 7% + 2.6vw);
-    width: 11vw;
-    height: 28vw;
-    border: 1.5px dashed rgb(31 69 214 / 0.5);
-    border-radius: 999px;
-    rotate: 10deg;
-  }
-
-  /* le disque menthe, au pied de la gélule */
-  .hero-zone--page .ph-disc {
-    right: 28vw;
-    top: calc(var(--header-h) + 36%);
-    width: 8vw;
-    aspect-ratio: 1;
-    border-radius: 50%;
-  }
-
-  /* le quart de disque orange, collé au coin bas droit (il ne suit pas le défilement : il reste ancré) */
-  .hero-zone--page .ph-quarter {
-    --k: 0;
-    right: 0;
-    bottom: 0;
-    width: 15vw;
-    aspect-ratio: 1;
-    border-radius: 100% 0 0 0;
-  }
-}
-
-/* ---------- tablette et mobile ----------
-   La même composition que sur ordinateur (gélule bleue penchée et son tracé en pointillés, disque menthe, quart de disque orange), en bande
-   compacte sous les boutons : le texte garde toute la largeur (ses lignes varient d'une page à l'autre, rien ne doit passer dessous), et la
-   bande reste dans le premier écran. Tailles et positions suivent la largeur de l'écran (vw). Le quart de cercle pâle à courbes de niveau de
-   la Hero de l'accueil est remplacé par ces formes. */
-@media (max-width: 900px) {
-  .ph-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-zone--page {
-    min-height: 0;
-    padding-top: calc(var(--header-h) + 8px);
-    padding-bottom: calc(36vw + 8px);
-  }
-
-  /* un texte plus serré : l'entête tient dans le premier écran, boutons compris */
-  .ph-copy {
-    gap: 16px;
-  }
-
-  .ph-kicker {
-    margin-bottom: 10px;
-  }
-
-  .ph-l1,
-  .ph-l2 {
-  }
-
-  .ph-lead {
-    max-width: none;
-    font-size: 1.02rem;
-    line-height: 1.5;
-  }
-
-  .hero-zone--page .at-quarter {
-    display: none;
-  }
-
-  .hero-zone--page .ph-pill,
-  .hero-zone--page .ph-dash,
-  .hero-zone--page .ph-disc,
-  .hero-zone--page .ph-quarter {
-    display: block;
-    position: absolute;
-  }
-
-  .hero-zone--page .ph-pill {
-    right: 23vw;
-    bottom: 8vw;
-    width: 12vw;
-    height: 30vw;
-    border-radius: 999px;
-    rotate: 10deg;
-  }
-
-  .hero-zone--page .ph-dash {
-    right: 20.6vw;
-    bottom: 5.4vw;
-    width: 12vw;
-    height: 30vw;
-    border: 1.5px dashed rgb(31 69 214 / 0.5);
-    border-radius: 999px;
-    rotate: 10deg;
-  }
-
-  .hero-zone--page .ph-disc {
-    right: 42vw;
-    bottom: 6vw;
-    width: 10vw;
-    aspect-ratio: 1;
-    border-radius: 50%;
-  }
-
-  .hero-zone--page .ph-quarter {
-    --k: 0;
-    right: 0;
-    bottom: 0;
-    width: 22vw;
-    aspect-ratio: 1;
-    border-radius: 100% 0 0 0;
-  }
-
-  /* le texte reste aligné à gauche : les boutons aussi, sur toute la largeur de la colonne */
-  .ph-actions {
-    align-self: stretch;
-    width: 100%;
-  }
-}
-
-/* sur téléphone, les deux actions s'empilent, pleine largeur, sur TOUTES les pages de service : avant, elles se partageaient une ligne quand
-   les libellés étaient assez courts (Création) et s'empilaient sinon (Refonte, Audit), selon la longueur des mots. Même disposition que la Hero de l'accueil. */
-@media (max-width: 560px) {
-  .hero-zone--page .ph-actions {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .hero-zone--page .ph-actions > * {
-    width: 100%;
-    min-height: 50px;
-    padding-inline: 14px;
-    font-size: 15px;
-  }
-}
-
-/* Le disque orange n'est plus coupé en bas : au lieu du quart de disque d'origine (collé au coin bas droit), un demi-disque, de même rayon et au même
-   endroit (son centre est le coin bas droit de l'en-tête) : la moitié haute reste dans l'en-tête, la moitié basse se pose sur le crème de la page. Le fond de
-   l'en-tête (.amb) ne découpe donc que sur les côtés (overflow-x), pas en bas, et la zone passe au-dessus de la section suivante. */
-.hero-zone--page {
-  position: relative;
-  z-index: 2;
-}
-
-.hero-zone--page .amb {
-  overflow-x: clip;
-  overflow-y: visible;
-  contain: none;
-}
-
-@media (min-width: 901px) {
-  .hero-zone--page .ph-quarter {
-    right: 0;
-    bottom: -15vw;
-    width: 15vw;
-    height: 30vw;
-    aspect-ratio: auto;
-    border-radius: 100% 0 0 100% / 50% 0 0 50%;
-  }
-}
-
-@media (max-width: 900px) {
-  .hero-zone--page .ph-quarter {
-    right: 0;
-    bottom: -22vw;
-    width: 22vw;
-    height: 44vw;
-    aspect-ratio: auto;
-    border-radius: 100% 0 0 100% / 50% 0 0 50%;
-  }
-}
-
-/* Les formes de l'en-tête en images (ordinateur) : une image WebP par forme (tools/bake-layers.mjs, .at-bake défini dans HeroAtelier.css). L'élément garde sa
-   position et sa taille (règles ci-dessus), l'image se place dans sa boîte. Les définitions d'origine restent en place pour le téléphone et pour html.hero-live. */
-@media (min-width: 901px) {
-  html:not(.hero-live) .hero-zone--page :is(.ph-dash, .ph-pill, .ph-disc, .ph-quarter) {
-    background: none !important;
-    box-shadow: none !important;
-    border: 0 !important;
-    transform: none !important;
-  }
-
-  html:not(.hero-live) .hero-zone--page :is(.ph-dash, .ph-pill, .ph-disc, .ph-quarter)::before,
-  html:not(.hero-live) .hero-zone--page :is(.ph-dash, .ph-pill, .ph-disc, .ph-quarter)::after {
-    display: none !important;
-  }
-
-  html:not(.hero-live) .hero-zone--page .at-bake {
-    display: block;
-  }
-}
-
-/* Téléphone : les entêtes des pages de service n'ont pas d'illustration pour le moment (formes du logo masquées ; elles restent dans le code, pour les
-   rétablir retirer ce bloc). */
-@media (max-width: 700px) {
-  .hero-zone--page :is(.ph-dash, .ph-pill, .ph-disc, .ph-quarter, .at-quarter) {
-    display: none !important;
-  }
-
-  /* Sans illustration, l'entête a une hauteur à elle (86 % de l'écran, au plus 700 px), comme la Hero de l'accueil, et son texte s'y centre : à l'arrivée, le
-     texte de l'entête est entier à l'écran et le titre de la section suivante est sous le pli, il apparaît au défilement. */
-  .hero-zone.hero-zone--page:not(.ah) {
-    min-height: min(86svh, 700px);
-    justify-content: center;
-    padding-top: calc(var(--header-h) + 52px); /* place du fil d'Ariane, posé en absolu juste dessous */
-    padding-bottom: clamp(40px, 10vw, 64px);
-  }
-
-  /* le fil d'Ariane remonte sous l'en-tête du site, à part : le reste du texte se centre dans la zone */
-  .hero-zone.hero-zone--page:not(.ah) .ph-crumbs {
-    position: absolute;
-    left: var(--edge, 24px);
-    top: calc(var(--header-h) + 16px);
-    margin: 0;
-  }
-
-  /* Le sous-titre prend la largeur du titre : le bloc titre + sous-titre (.ph-text) s'ajuste à la plus longue ligne du titre, le sous-titre (largeur
-     nulle, étiré à 100 %) ne l'élargit pas. Les boutons et la réassurance, hors de ce bloc, occupent toute la largeur de la page, comme ceux de la Hero
-     de l'accueil : mêmes boutons, même taille sur tous les entêtes. */
-  .hero-zone.hero-zone--page:not(.ah) .ph-text {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: fit-content;
-    max-width: calc(100% + 16px);
-    margin-right: -16px;
-  }
-
-  .hero-zone.hero-zone--page:not(.ah) .ph-lead {
-    width: 0;
-    min-width: calc(100% - 16px);
-    max-width: none;
-  }
-
-  .hero-zone.hero-zone--page:not(.ah) .ph-copy {
-    align-items: stretch;
-  }
-
-  /* le rythme vertical du texte : le surtitre remonte et s'écarte du titre, le sous-titre prend de l'air sous le titre, les boutons et la réassurance
-     descendent sous le texte */
-  .hero-zone.hero-zone--page:not(.ah) .ph-kicker {
-    margin-bottom: 18px;
-    translate: 0 -12px;
-  }
-
-  .hero-zone.hero-zone--page:not(.ah) .ph-lead {
-    margin-top: 14px;
-  }
-
-  .hero-zone.hero-zone--page:not(.ah) .ph-actions {
-    margin-top: 28px;
-  }
-
-  /* la réassurance est centrée sous les boutons */
-  .hero-zone.hero-zone--page:not(.ah) .ph-note {
-    justify-content: center;
-    text-align: center;
-  }
-}
-
-/* =====================================================================================================================
-   PAGES DE SERVICE, TRAITEMENT DE L'ACCUEIL (prop « modern » : classe .ph-modern). Page Création d'abord, modèle des autres pages.
-   - le titre en dégradé, Bricolage Grotesque 800, comme « Vos clients comprennent. / Vos équipes avancent. » ;
-   - le lien secondaire : un bouton sur ordinateur, un lien léger avec sa flèche sur téléphone ; le texte ne change pas de couleur au survol ;
-   - le fondu au défilement : voir scenes.css (le texte s'estompe pendant que la section suivante monte par-dessus).
-   Préfixe « html » : passe devant mobile-heads.css.
-   ===================================================================================================================== */
-html .hero-zone--page.ph-modern .ph-copy h1 :is(.ph-l1, .ph-l2) {
   font-weight: 800;
   letter-spacing: -0.012em;
   word-spacing: 0.04em;
 }
 
-html .hero-zone--page.ph-modern .ph-ink {
+.ph-ink {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
 
-html .hero-zone--page.ph-modern .ph-l1 .ph-ink {
+.ph-l1 .ph-ink {
   background-image: linear-gradient(100deg, var(--ink) 0%, #1b2a6b 48%, #2747c4 100%);
 }
 
-html .hero-zone--page.ph-modern .ph-l2 .ph-ink {
+.ph-l2 .ph-ink {
   background-image: linear-gradient(100deg, #1f2fa6 0%, #2552d6 55%, #2f7fd8 100%);
 }
 
-html .hero-zone--page.ph-modern .ph-actions > .link-under:is(:hover, :focus-visible) .link-under-text {
+.ph-lead {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.55;
+  white-space: pre-line;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.ph-lead--wide {
+  max-width: 38em;
+}
+
+.ph-actions {
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.ph-actions .link-under-text {
   color: inherit;
 }
 
-@media (min-width: 701px) {
-  html .hero-zone--page.ph-modern .ph-actions .link-under-arrow {
-    display: none;
+/* ---------- la note : le lieu, puis les mentions ; chacune porte sa pastille (aucun séparateur ne reste seul en bout ou en début de ligne) ---------- */
+.ph-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.ph-note > span::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: rgb(var(--cta-orange));
+  vertical-align: middle;
+  translate: 0 -1px;
+}
+
+.ph-note > .ph-place {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------- la composition (ordinateur) : vue éclatée, en isométrie ----------
+   Un plan invisible (.ph-iso) vu en vraie isométrie (rotateX 54,74°, rotateZ -45°, sans perspective) ; les formes y sont placées en
+   pourcentages (PageHero.astro) et flottent chacune à sa hauteur (--z).
+   Le rendu des volumes, comme un rendu 3D soigné : la face du dessus éclairée du haut (un dégradé doux et un biseau clair sur l'arête
+   éclairée), une tranche épaisse qui s'assombrit vers le bas (une ombre pleine empilée pas à pas, de plus en plus sombre), et au sol deux
+   ombres : une ombre de contact nette et une ombre d'ambiance large et diffuse. La gélule bleue a la tranche orange : l'ombre dure des
+   boutons, en volume.
+   À l'arrivée, la composition apparaît en fondu et les formes descendent se poser, lentement, l'une après l'autre (--drop) ; dans l'audit,
+   la forme repérée remonte au contraire, isolée des autres. Ensuite, elles suivent le pointeur de quelques pixels (--d, --px/--py écrits par
+   le script pendant le survol). Pas d'opacité sur les formes elles-mêmes : elle aplatirait la 3D. */
+@property --drop {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.ph-art {
+  --px: 0;
+  --py: 0;
+  /* échelle des hauteurs (--z) : 1 sur ordinateur, moins sur téléphone où la composition est plus petite */
+  --zk: 1;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: relative;
+  /* la composition déborde un peu de sa boîte (à droite, dans la marge) : elle prend de la place sans serrer le titre */
+  width: clamp(300px, 34vw, 540px);
+  aspect-ratio: 1 / 0.86;
+  margin-right: clamp(-48px, -2.5vw, -16px);
+}
+
+.ph-iso {
+  position: absolute;
+  left: 10%;
+  top: 50%;
+  width: 80%;
+  aspect-ratio: 1;
+  margin-top: -33%;
+  transform-style: preserve-3d;
+  transform: rotateX(54.74deg) rotateZ(-45deg);
+}
+
+.ph-s {
+  --drop: 0;
+  --edge: rgb(12 30 60 / 0.25);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  rotate: var(--r);
+  translate: calc(var(--px) * var(--d) * 1px) calc(var(--py) * var(--d) * 1px) calc((var(--z) + var(--drop)) * var(--zk) * 1px);
+  transition: translate 1.4s var(--ease-out);
+}
+
+/* les ombres au sol : la forme, redescendue au niveau du plan ; ::after nette (contact), ::before large et diffuse (ambiance) */
+.ph-s::before,
+.ph-s::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ph-s::after {
+  background: rgb(12 24 60 / 0.26);
+  filter: blur(calc(2px + var(--z) * 0.05px));
+  transform: translateZ(calc((var(--z) + var(--drop)) * var(--zk) * -1px)) translate(-3px, 3px);
+  opacity: calc(1 - var(--z) * 0.006);
+}
+
+.ph-s::before {
+  background: rgb(12 24 60 / 0.16);
+  filter: blur(calc(14px + var(--z) * 0.14px));
+  transform: translateZ(calc((var(--z) + var(--drop)) * var(--zk) * -1px)) translate(-8px, 8px) scale(1.08);
+}
+
+/* les matières, avec la lumière du dessus (dégradé doux, plus clair vers l'arête éclairée) */
+.ph-s--blue {
+  --edge: rgb(var(--cta-orange));
+  background:
+    linear-gradient(45deg, rgb(0 0 20 / 0.22), rgb(0 0 0 / 0) 45%, rgb(255 255 255 / 0.2)),
+    linear-gradient(rgb(19 36 124 / 0.55), rgb(19 36 124 / 0.55)),
+    var(--flecks) 0 0 / 512px 512px repeat,
+    var(--cta-blue);
+}
+
+.ph-s--mint {
+  --edge: #79b1a4;
+  background:
+    linear-gradient(45deg, rgb(10 60 50 / 0.16), rgb(0 0 0 / 0) 45%, rgb(255 255 255 / 0.35)),
+    var(--cta-mint);
+}
+
+.ph-s--orange {
+  --edge: #c25e1c;
+  background:
+    linear-gradient(45deg, rgb(110 40 0 / 0.18), rgb(0 0 0 / 0) 45%, rgb(255 255 255 / 0.28)),
+    rgb(var(--cta-orange));
+}
+
+/* le volume : un biseau clair sur l'arête éclairée, une ombre fine sur l'arête opposée, puis la tranche qui s'assombrit vers le bas */
+.ph-s:is(.ph-s--blue, .ph-s--mint, .ph-s--orange) {
+  box-shadow:
+    inset -1.5px 1.5px 0 rgb(255 255 255 / 0.4),
+    inset 1px -1px 0 rgb(0 0 0 / 0.1),
+    -1.03px 1.03px 0 color-mix(in oklab, var(--edge), #0b1430 7%),
+    -2.05px 2.05px 0 color-mix(in oklab, var(--edge), #0b1430 9%),
+    -3.08px 3.08px 0 color-mix(in oklab, var(--edge), #0b1430 12%),
+    -4.10px 4.10px 0 color-mix(in oklab, var(--edge), #0b1430 14%),
+    -5.13px 5.13px 0 color-mix(in oklab, var(--edge), #0b1430 17%),
+    -6.15px 6.15px 0 color-mix(in oklab, var(--edge), #0b1430 20%),
+    -7.18px 7.18px 0 color-mix(in oklab, var(--edge), #0b1430 22%),
+    -8.20px 8.20px 0 color-mix(in oklab, var(--edge), #0b1430 25%),
+    -9.23px 9.23px 0 color-mix(in oklab, var(--edge), #0b1430 27%),
+    -10.25px 10.25px 0 color-mix(in oklab, var(--edge), #0b1430 30%),
+    -11.28px 11.28px 0 color-mix(in oklab, var(--edge), #0b1430 33%),
+    -12.30px 12.30px 0 color-mix(in oklab, var(--edge), #0b1430 35%);
+}
+
+/* une place vide au sol, en pointillés (l'ancienne place dans la refonte, la place laissée par la forme repérée dans l'audit), sans ombre */
+.ph-s--dash {
+  border: 2px dashed rgb(31 69 214 / 0.45);
+  border-radius: 999px;
+}
+
+.ph-s--dash::before,
+.ph-s--dash::after {
+  content: none;
+}
+
+/* les formes du logo et de l'écran */
+.ph-s--pill {
+  border-radius: 999px;
+}
+
+.ph-s--disc {
+  border-radius: 50%;
+}
+
+.ph-s--quarter {
+  border-radius: 100% 0 0 0;
+}
+
+.ph-s--bar,
+.ph-s--panel {
+  border-radius: 12px;
+}
+
+.ph-s--button {
+  border-radius: 8px;
+}
+
+/* les lignes de texte de l'écran : des traits d'encre pâle, presque à plat */
+.ph-s--line {
+  border-radius: 999px;
+  background: rgb(18 32 43 / 0.2);
+}
+
+.ph-s--line::before {
+  content: none;
+}
+
+.ph-s--line::after {
+  opacity: 0.3;
+}
+
+@keyframes ph-art-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ph-in {
+  from {
+    --drop: 70;
+  }
+}
+
+/* la forme repérée (audit) : elle part de sa place, au sol, et remonte */
+@keyframes ph-rise {
+  from {
+    --drop: -100;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ph-art {
+    animation: ph-art-in 1.2s ease-out backwards;
+    animation-delay: 0.1s;
+  }
+
+  .ph-s {
+    animation: ph-in 1.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(0.15s + var(--i) * 0.13s);
+  }
+
+  .ph-s--rise {
+    animation-name: ph-rise;
+    animation-duration: 2.2s;
+    animation-delay: calc(0.6s + var(--i) * 0.13s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-s {
+    transition: none;
+  }
+}
+
+/* ---------- tablette et téléphone : le texte seul, pleine largeur ---------- */
+/* Tablette et téléphone : l'en-tête occupe le premier écran, comme la Hero de l'accueil. Le fil d'Ariane en haut ; dessous, la composition
+   isométrique (compacte) ouvre l'en-tête, puis le titre, le chapô, les boutons et la note ; l'ensemble se centre dans la place qui reste. */
+@media (max-width: 900px) {
+  .hero-zone.hero-zone--page {
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + 14px);
+    padding-bottom: clamp(32px, 7svh, 64px);
+  }
+
+  .ph-grid {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ph-crumbs {
+    margin-bottom: auto;
+  }
+
+  .ph-copy {
+    order: 2;
+    margin-bottom: auto;
+  }
+
+  .ph-art {
+    --zk: 0.5;
+    order: 1;
+    align-self: center;
+    /* sur un écran court (petit téléphone), la composition rétrécit pour laisser la place au texte */
+    width: min(100%, 380px, 44svh);
+    aspect-ratio: 1 / 0.6;
+    margin: 18px 0 20px;
+  }
+
+  .ph-iso {
+    left: 19%;
+    width: 62%;
+    margin-top: -24%;
   }
 }
 
 @media (max-width: 700px) {
-  /* l'approche des en-têtes mobiles (mobile-heads.css) : la plus longue ligne (« Un site qui explique ») tient dans la colonne */
-  html .hero-zone--page.ph-modern .ph-copy h1 :is(.ph-l1, .ph-l2) {
-    letter-spacing: -0.035em;
-    word-spacing: 0;
+  .hero-zone.hero-zone--page {
+    --h1-size: clamp(1.7rem, 9.2vw, 2.7rem);
+    padding-top: calc(var(--header-h) + 12px);
+    padding-bottom: clamp(28px, 6svh, 48px);
   }
 
-  /* « Voir une réalisation » : un lien léger, souligné, avec sa flèche (sans rond), sous le bouton principal, comme sur l'accueil */
-  html .hero-zone--page.ph-modern .ph-actions > .link-under:is(*, :hover, :focus-visible, :active) {
+  .ph-copy {
+    gap: 20px;
+  }
+
+  /* le titre et le chapô respirent : plus d'écart entre eux, un interlignage plus ouvert */
+  .ph-text {
+    gap: 18px;
+  }
+
+  .ph-crumbs {
+    margin-bottom: auto;
+    font-size: 12.5px;
+  }
+
+  .ph-l1,
+  .ph-l2 {
+    letter-spacing: -0.035em;
+    word-spacing: 0;
+    text-wrap: pretty;
+  }
+
+  /* le titre peut déborder de 10 px à droite (« Gardez ce qui marche, » tient ainsi sur une ligne), jamais au-delà de l'écran */
+  .ph-copy h1 {
+    margin-right: -10px;
+    max-width: calc(100vw - var(--edge, 20px));
+  }
+
+  .ph-lead {
+    max-width: 36ch;
+    font-size: 1.02rem;
+    line-height: 1.62;
+  }
+
+  .ph-actions {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  /* la note : les mentions côte à côte, sur une ou deux lignes */
+  .ph-note {
+    gap: 4px 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .ph-note > span {
+    white-space: nowrap;
+  }
+
+  /* le lien secondaire : un lien léger, avec sa flèche, sous le bouton principal (comme sur l'accueil) */
+  html .hero-zone--page .ph-actions > .link-under:is(*, :hover, :focus-visible, :active) {
     align-self: flex-start;
     width: auto;
     min-height: 44px;
@@ -548,11 +493,11 @@ html .hero-zone--page.ph-modern .ph-actions > .link-under:is(:hover, :focus-visi
     translate: none;
   }
 
-  html .hero-zone--page.ph-modern .ph-actions > .link-under:is(*, [data-glow])::after {
+  html .hero-zone--page .ph-actions > .link-under:is(*, [data-glow])::after {
     content: none;
   }
 
-  html .hero-zone--page.ph-modern .ph-actions > .link-under .link-under-arrow {
+  html .hero-zone--page .ph-actions > .link-under .link-under-arrow {
     width: auto;
     height: auto;
     border: 0;
@@ -561,81 +506,37 @@ html .hero-zone--page.ph-modern .ph-actions > .link-under:is(:hover, :focus-visi
     box-shadow: none;
   }
 
-  html .hero-zone--page.ph-modern .ph-actions > .link-under .link-under-arrow svg {
+  html .hero-zone--page .ph-actions > .link-under .link-under-arrow svg {
     width: 18px;
     height: 18px;
   }
+}
 
-  html .hero-zone--page.ph-modern .ph-actions > .link-under:is(:hover, :focus-visible) .link-under-arrow {
-    background: none;
-    box-shadow: none;
-    color: inherit;
-    transform: translateX(3px);
-  }
-
-  /* le surtitre, long sur une seule ligne, ne doit pas élargir le bloc du titre (largeur ajustée au contenu) au-delà de l'écran : sa contribution est
-     plafonnée à la colonne, il passe à la ligne */
-  html .hero-zone--page.ph-modern .ph-kicker {
-    max-width: calc(100vw - 2 * var(--edge, 20px));
-  }
-
-  /* même chose pour le titre : une ligne longue (« pour ceux qui les utilisent. ») passe à la ligne au bord de l'écran, sans élargir la page ; il garde
-     les 10 px de marge droite où il peut déborder (mobile-heads.css) */
-  html .hero-zone--page.ph-modern .ph-copy h1 {
-    max-width: calc(100vw - var(--edge, 20px));
-  }
-
-  /* la réassurance, à gauche (le texte et les boutons le sont) */
-  html .hero-zone.hero-zone--page.ph-modern .ph-note {
-    justify-content: flex-start;
-    text-align: left;
+@media (min-width: 701px) {
+  html .hero-zone--page .ph-actions .link-under-arrow {
+    display: none;
   }
 }
 
-/* ---------- En-têtes des pages de service (.ph-modern) : la hauteur de la Hero de l'accueil ----------
-   La zone fait la hauteur de l'écran ; le fil d'Ariane reste en haut, à sa hauteur (posé à part), et le bloc du texte (surtitre, titre, chapô, boutons,
-   réassurance) se centre dans la place qui reste : il descend, au lieu d'être collé sous le fil d'Ariane. Surtitre : une approche plus serrée (il doit
-   tenir sur une ligne), une puce orange plus petite. */
-@media (min-width: 901px) {
-  html .hero-zone.hero-zone--page.ph-modern {
-    min-height: max(620px, 100svh);
-    justify-content: center;
-    padding-top: calc(var(--header-h) + 56px);
-    padding-bottom: clamp(40px, 6svh, 72px);
-  }
-
-  html .hero-zone--page.ph-modern .ph-crumbs {
-    position: absolute;
-    /* le bord gauche du texte (la colonne .ph-grid est centrée, 1280 px au plus) */
-    left: calc((100% - min(100% - 2 * var(--edge, 24px), 1280px)) / 2);
-    top: calc(var(--header-h) + clamp(4px, 3.6svh - 4px, 43px) - 14px);
-    margin: 0;
-    translate: none;
-  }
-
-  html .hero-zone--page.ph-modern .ph-grid {
-    position: static;
+/* téléphone : les deux actions s'empilent, pleine largeur (comme sur la Hero de l'accueil) */
+/* très petit écran : une mention longue peut passer à la ligne */
+@media (max-width: 360px) {
+  .ph-note > span {
+    white-space: normal;
   }
 }
 
-html .hero-zone--page.ph-modern .ph-kicker::before {
-  width: 8px;
-  height: 8px;
-}
-
-@media (max-width: 700px) {
-  html .hero-zone.hero-zone--page.ph-modern {
-    min-height: 100svh;
+@media (max-width: 560px) {
+  .hero-zone--page .ph-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
   }
 
-  /* une approche plus serrée : le surtitre tient sur une ligne (à 390 px) quand son texte est court */
-  html .hero-zone--page.ph-modern .ph-kicker {
-    letter-spacing: 0.03em;
-  }
-
-  html .hero-zone--page.ph-modern .ph-kicker::before {
-    width: 7px;
-    height: 7px;
-    margin-right: 8px;
+  .hero-zone--page .ph-actions > .frosted-cta {
+    width: 100%;
+    min-height: 50px;
+    padding-inline: 14px;
+    font-size: 15px;
   }
 }
