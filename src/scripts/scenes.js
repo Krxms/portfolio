@@ -196,6 +196,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // navigateur sait jouer animation-timeline (une plage fixe en svh ne correspondrait pas)
   const hpByScript = !cssScroll || (heroText && !heroText.classList.contains('hero'));
   let lastHp = '';
+  let lastHx = -1;
   let lastPage = '';
   let covered = false;
   let ticking = false;
@@ -280,7 +281,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
     // rideau : la Hero reste en place, les sections montent par-dessus (seulement sur l'accueil : les en-têtes des pages de service n'ont pas de .hero)
     if (h) {
-      const target = clamp(y / h);
+      // la Hero plus haute que l'écran (téléphone) : le rideau ne commence qu'à l'entrée de la section suivante dans l'écran, après hx pixels
+      const hx = Math.max(0, Math.round(h - vh));
+      if (hx !== lastHx) {
+        lastHx = hx;
+        root.style.setProperty('--hx', hx + 'px');
+      }
+      const target = clamp((y - hx) / Math.min(h, vh));
       if (hpByScript) {
         if (hp === null) hp = target;
         else {

@@ -20,7 +20,9 @@
 
 .has-scenes .curtain > .hero-zone {
   position: sticky;
-  top: 0;
+  /* une Hero plus haute que l'écran (téléphone) défile d'abord normalement jusqu'à son bas, puis se fige : --hx est ce qu'elle dépasse de
+     l'écran (scenes.js). Avec top: 0, elle restait figée dès le haut et son bas (la preuve, l'avis) n'était jamais visible. */
+  top: calc(-1 * var(--hx, 0px));
   z-index: 0;
 }
 
@@ -401,7 +403,8 @@
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: scroll(root block);
-    animation-range: 0 min(100svh, 980px);
+    /* --hx : ce que la Hero dépasse de l'écran (scenes.js). Le recul ne part qu'au moment où la section suivante entre dans l'écran. */
+    animation-range: var(--hx, 0px) calc(var(--hx, 0px) + min(100svh, 980px));
     will-change: transform, opacity;
   }
 
@@ -426,7 +429,7 @@
 @media (max-width: 560px) {
   @supports (animation-timeline: scroll()) {
     .css-scroll .hero {
-      animation-range: 0 min(70svh, 560px);
+      animation-range: var(--hx, 0px) calc(var(--hx, 0px) + min(70svh, 560px));
     }
   }
 }
@@ -528,7 +531,9 @@
   .css-scroll .hero-zone--atelier :is(.hero, .hm-art) {
     animation: hero-fade linear both;
     animation-timeline: scroll(root block);
-    animation-range: 0 92svh;
+    /* le fondu part quand la section bleue entre dans l'écran (après --hx, ce que la Hero dépasse de l'écran, mesuré par scenes.js), pas dès
+       le premier pixel : sur téléphone, la Hero est plus haute que l'écran et le texte s'effaçait avant que le bleu n'arrive */
+    animation-range: var(--hx, 0px) calc(var(--hx, 0px) + 92svh);
   }
 }
 

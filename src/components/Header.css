@@ -399,9 +399,9 @@
     display: none;
   }
 
-  /* pas de bascule de libellé au toucher */
-  .header-nav .nav-links a:hover .nl-a,
-  .header-nav .nav-links a:focus-visible .nl-a {
+  /* pas de bascule de libellé au toucher. Même spécificité que la règle de survol de l'ordinateur (plus haut), sinon elle gagnait : au toucher
+     d'un lien, le survol restait collé, le libellé montait de sa hauteur et s'effaçait (sa copie en gras est masquée ici), le lien sautait. */
+  .header-nav .nav-links a:not(.btn):not([aria-current]):is(:hover, :focus-visible) .nl-a {
     opacity: 1;
     transform: none;
   }
