@@ -141,13 +141,13 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       const { px, py, on } = cur;
       const s = card.style;
       if (deck && small.matches) {
-        // téléphone : un mouvement très léger. La carte entière penche de 2° au plus, la photo glisse de 2 px dans sa fenêtre, et l'ombre dure, le liseré et la
+        // téléphone : un mouvement très léger. La carte entière penche de 1° au plus, la photo glisse d'un pixel dans sa fenêtre, et l'ombre dure, le liseré et la
         // brillance suivent la lumière, comme sur ordinateur (les mêmes calculs, plus bas, sur la figure pour les reflets de la photo)
         const d = deck.style;
-        d.setProperty('--rx', `${((0.5 - py) * 4).toFixed(2)}deg`);
-        d.setProperty('--ry', `${((px - 0.5) * 4).toFixed(2)}deg`);
-        d.setProperty('--tx', `${((px - 0.5) * 4).toFixed(2)}px`);
-        d.setProperty('--ty', `${((py - 0.5) * 4).toFixed(2)}px`);
+        d.setProperty('--rx', `${((0.5 - py) * 2).toFixed(2)}deg`);
+        d.setProperty('--ry', `${((px - 0.5) * 2).toFixed(2)}deg`);
+        d.setProperty('--tx', `${((px - 0.5) * 2).toFixed(2)}px`);
+        d.setProperty('--ty', `${((py - 0.5) * 2).toFixed(2)}px`);
         d.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
         d.setProperty('--my', `${(py * 100).toFixed(1)}%`);
         d.setProperty('--on', Math.max(0, Math.min(1, on)).toFixed(3));

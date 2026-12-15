@@ -1045,6 +1045,32 @@
   }
 }
 
+/* tablette en portrait (iPad) et grand téléphone couché : la carte garde sa largeur (460 px au plus) et se centre ; les boutons et l'avis
+   la suivent dans la même colonne, centrée, les deux boutons l'un sous l'autre sur toute sa largeur */
+@media (min-width: 561px) and (max-width: 900px) {
+  .hero-zone.hero-zone--portrait .hero {
+    justify-items: center;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-more {
+    justify-self: center;
+    width: var(--card-w);
+  }
+
+  .hero-zone.hero-zone--portrait .hero-actions {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    align-self: stretch;
+    width: 100%;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-actions > :is(.frosted-cta, .link-under) {
+    justify-self: stretch;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
 /* téléphone : la carte presque pleine largeur (14 px du bord de l'écran), le texte qui suit garde la marge de la page */
 @media (max-width: 560px) {
   .hero-zone.hero-zone--portrait .hero {
@@ -1122,6 +1148,13 @@
     padding: 0 16px 22px;
     font-size: 1rem;
     line-height: 1.5;
+  }
+
+  /* Les reflets du papier de la figure (grain nacré, mouchetures, brillance) ne couvraient que le haut de la carte (le nom et la photo) :
+     pendant le geste, leur bord dessinait une ombre entre la photo et le titre. Sur téléphone, la brillance du papier est celle de la
+     carte entière (.hero-deck::before) ; la photo garde ses propres reflets, découpés par sa fenêtre. */
+  .hero-zone--portrait .hero-card > :is(.hc-holo, .hc-glare) {
+    display: none;
   }
 
   /* la photo glisse un peu à l'inverse de l'inclinaison dans sa fenêtre : la profondeur (--tx, --ty, écrits sur la carte) */
