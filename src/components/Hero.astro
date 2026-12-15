@@ -106,8 +106,8 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
   // suit. Les valeurs ne sont pas posées d'un coup : chacune suit sa cible par un ressort amorti (raideur, amortissement), ce qui donne
   // l'inertie d'un objet tenu en main ; à la sortie, la carte revient à plat par le même ressort. Le calcul ne tourne que tant qu'une
   // valeur bouge encore, puis s'arrête. Ni sur écran tactile, ni sur téléphone ou tablette, ni avec les animations réduites.
-  // Sur téléphone et tablette, c'est le mouvement de l'appareil qui pilote le même ressort : la carte glisse de quelques pixels
-  // (parallaxe) et le reflet s'allume tant que l'appareil bouge, puis s'éteint quand il se stabilise (voir onTilt).
+  // Sur téléphone, c'est le mouvement de l'appareil qui pilote le même ressort : la carte penche de quelques degrés, la photo glisse
+  // dans sa fenêtre (parallaxe) et le reflet s'allume tant que l'appareil bouge, puis s'éteint quand il se stabilise (voir onTilt).
   const card = document.querySelector<HTMLElement>('[data-holo]');
   const hero = card?.closest<HTMLElement>('.hero');
   const small = matchMedia('(max-width: 900px)');
@@ -255,18 +255,29 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
         inView = en.isIntersecting;
         listen(inView && small.matches);
       }).observe(hero);
-      // iPhone et iPad : Safari n'envoie rien sans autorisation, et ne la demande qu'après un geste. Si aucune mesure n'est arrivée,
-      // on la demande quand on touche la carte (ailleurs, Android notamment, le capteur répond sans rien demander).
+      // iPhone : Safari n'envoie rien sans autorisation, et ne la demande qu'à la suite d'un geste sur la page. On la demande donc au
+      // premier toucher, où qu'il soit (attendre un toucher sur la carte, personne ne le devinait). Un toucher qui fait défiler ne compte
+      // pas toujours comme un geste : la demande est retentée au toucher suivant, jusqu'à une réponse (accordée ou refusée).
+      // Ailleurs (Android notamment), le capteur répond sans rien demander.
       const ask = (DeviceOrientationEvent as any).requestPermission;
       if (typeof ask === 'function') {
-        card.addEventListener(
-          'click',
-          () => {
-            if (felt) return;
-            ask.call(DeviceOrientationEvent).catch(() => {});
-          },
-          { once: true },
-        );
+        let asking = false;
+        const stop = () => {
+          removeEventListener('touchend', askOnce);
+          removeEventListener('click', askOnce);
+        };
+        const askOnce = () => {
+          if (felt) return stop();
+          if (asking || !small.matches) return;
+          asking = true;
+          ask
+            .call(DeviceOrientationEvent)
+            .then(stop)
+            .catch(() => {})
+            .finally(() => (asking = false));
+        };
+        addEventListener('touchend', askOnce, { passive: true });
+        addEventListener('click', askOnce);
       }
     }
   }
