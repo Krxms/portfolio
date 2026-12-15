@@ -1,5 +1,6 @@
 ---
 import R from '../components/R.astro';
+import LvScale from '../components/LvScale.astro';
 import SceneArt from '../components/SceneArt.astro';
 import { plain } from '../lib/fmt';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -236,6 +237,8 @@ schema['@graph'].push({
         <h2 id="quand-title">Quand un audit est <em>utile</em>.</h2>
       </header>
       <div class="cs-lv-panel panel-blue panel-blue--riso cs-cases">
+        {/* Mobile : la réglette des autres pages, sans bouts : trois situations, pas une échelle (LvScale.astro) */}
+        <LvScale names={cases.map((c) => c.t)} />
         <ol class="cs-lv-list" role="list">
           {
             cases.map((c, i) => (

@@ -348,3 +348,21 @@ html .ah + .tile {
     opacity: 0.8;
   }
 }
+
+/* Tablette en portrait : la photo est au-dessus du texte, centrée ; le nom, le titre, le chapô et les zones se centrent sous elle (comme les
+   en-têtes des pages de service, PageHero.css). Le téléphone garde le texte à gauche. */
+@media (min-width: 561px) and (max-width: 900px) {
+  .ah-crumbs {
+    justify-content: center;
+  }
+
+  .ah-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .ah-kicker,
+  .ah-zones {
+    justify-content: center;
+  }
+}

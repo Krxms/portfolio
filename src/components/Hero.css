@@ -607,7 +607,8 @@
    2. Les mouchetures : les points de grès du papier (tools/stoneware-glint.mjs) s'irisent, plus vifs que le grain.
    3. La brillance : un halo blanc doux qui suit le pointeur, teinté d'un voile nacré très léger, plus franc vers les bords (--hyp).
    Rien n'est chargé ni peint avant le premier survol (.was-lit) ; au repos, --on vaut 0 et le script ne tourne plus. */
-.hero-card {
+.hero-card,
+.hero-deck {
   --nacre: linear-gradient(
     125deg,
     #7fa6ff 0%,
@@ -669,6 +670,11 @@
 /* 1 et 2, sur le papier de la carte */
 .hc-holo {
   z-index: 2;
+}
+
+/* la même nacre, étendue à toute la carte sur téléphone (Hero.astro) : rien sur ordinateur, où la carte n'est pas une boîte */
+.deck-holo {
+  display: none;
 }
 
 /* le grain nacré du papier */
@@ -892,7 +898,7 @@
     box-shadow:
       var(--sx) var(--sy) 0 rgb(var(--cta-orange) / 0.85),
       calc(var(--sx) - 4px) calc(26px + var(--on) * 6px) 44px -30px rgb(12 30 60 / calc(0.45 + var(--on) * 0.07));
-    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transform: translateY(var(--fy, 0px)) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
   }
 
   /* le liseré : le même que sur ordinateur (voir .hero-card::after) */
@@ -1155,6 +1161,21 @@
      carte entière (.hero-deck::before) ; la photo garde ses propres reflets, découpés par sa fenêtre. */
   .hero-zone--portrait .hero-card > :is(.hc-holo, .hc-glare) {
     display: none;
+  }
+
+  /* Le reflet de la photo s'étend à toute la carte : le grain nacré et les mouchetures irisées passent sur tout le papier (nom, photo, titre,
+     chapô), sous la brillance et le liseré. La texture de grès du papier reste dessous. */
+  .hero-zone--portrait .hero-deck.was-lit > .deck-holo {
+    display: block;
+  }
+
+  /* sur le papier clair, la nacre se lit moins que sur le mur sombre de la photo : un peu plus franche ici qu'au survol d'ordinateur */
+  .hero-zone--portrait .deck-holo::before {
+    opacity: 0.5;
+  }
+
+  .hero-zone--portrait .deck-holo::after {
+    opacity: 0.75;
   }
 
   /* la photo glisse un peu à l'inverse de l'inclinaison dans sa fenêtre : la profondeur (--tx, --ty, écrits sur la carte) */

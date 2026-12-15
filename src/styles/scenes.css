@@ -592,12 +592,12 @@
   }
 }
 
-/* ---------- Accueil sur téléphone : défilement naturel ----------
-   Le rideau (la Hero figée, les offres qui montent par-dessus) reste sur ordinateur. Sur téléphone, il déroutait : la page semblait
-   échapper au doigt pendant qu'on lisait encore la carte. La Hero défile donc comme le reste, sans fondu ni recul, et les offres
-   arrivent dessous. */
+/* ---------- Téléphone et tablette : défilement naturel, sur toutes les pages ----------
+   Le rideau (l'en-tête figé, la section suivante qui monte par-dessus) reste sur ordinateur. Sur téléphone, il déroutait : la page semblait
+   échapper au doigt pendant qu'on lisait encore l'en-tête. L'en-tête (Hero de l'accueil, en-têtes des pages de service) défile donc comme
+   le reste, sans fondu ni recul, et la section suivante arrive dessous. */
 @media (max-width: 900px) {
-  .has-scenes .curtain > .hero-zone--atelier {
+  .has-scenes .curtain > .hero-zone {
     position: relative;
     top: auto;
   }
@@ -608,14 +608,19 @@
     opacity: 1;
   }
 
-  .has-scenes .hero-zone--atelier .hero > * {
+  .has-scenes .curtain > .hero-zone--page.ph-modern :is(.ph-copy, .ph-art) {
+    opacity: 1;
+  }
+
+  .has-scenes .curtain > .hero-zone .hero > * {
     scale: none;
     translate: none;
     opacity: 1;
     will-change: auto;
   }
 
-  .has-scenes .curtain > #services.tile--dark {
+  /* plus rien ne passe derrière la section qui suit l'en-tête : son verre dépoli ne floutait que du vide */
+  .has-scenes .curtain > :is(.hero-zone + .tile--dark, .hero-zone + script + .tile--dark) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

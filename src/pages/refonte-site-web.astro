@@ -4,6 +4,7 @@ import SceneArt from '../components/SceneArt.astro';
 import { plain } from '../lib/fmt';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Tile from '../components/Tile.astro';
+import LvScale from '../components/LvScale.astro';
 import PageHero from '../components/PageHero.astro';
 import Manifesto from '../components/Manifesto.astro';
 import ProjectTeaser from '../components/ProjectTeaser.astro';
@@ -198,10 +199,12 @@ schema['@graph'].push({
 
   <Tile id="ampleur" wide title="Vous choisissez l’ampleur." sub="On ne refait que ce qui le mérite. Le niveau d’intervention se décide après la lecture de votre site, pas avant.">
     {/* Ordinateur : un panneau bleu, trois lignes. Mobile : chaque ligne devient une carte bleue, dans un carrousel latéral (même composant que la page Création). */}
-    <div class="cs-lv-panel panel-blue panel-blue--riso">
+    <div class="cs-lv-panel cs-lv-panel--scaled panel-blue panel-blue--riso">
       <div class="cs-lv-axis" aria-hidden="true">
         <div class="cs-lv-axis-track"><span>Je touche peu</span><i></i><span>Je reconstruis tout</span></div>
       </div>
+      {/* Mobile : la réglette de la page Création, aux deux bouts de l'axe (LvScale.astro) */}
+      <LvScale names={scopes.map((l) => l.name)} ends={['Je touche peu', 'Je reconstruis tout']} />
       <ol class="cs-lv-list" role="list">
         {
           scopes.map((l) => (

@@ -82,6 +82,8 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       <span class="hc-holo" aria-hidden="true"></span>
       <span class="hc-glare" aria-hidden="true"></span>
     </figure>
+    {/* téléphone : le reflet nacré de la photo, étendu à toute la carte (le grain nacré du papier et les mouchetures irisées) ; rien sur ordinateur */}
+    <span class="hc-holo deck-holo" aria-hidden="true"></span>
   </div>
 
   <div class="hero-more">
@@ -141,13 +143,16 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       const { px, py, on } = cur;
       const s = card.style;
       if (deck && small.matches) {
-        // téléphone : un mouvement très léger. La carte entière penche de 1° au plus, la photo glisse d'un pixel dans sa fenêtre, et l'ombre dure, le liseré et la
-        // brillance suivent la lumière, comme sur ordinateur (les mêmes calculs, plus bas, sur la figure pour les reflets de la photo)
+        // téléphone : le flottement (voir plus bas). La carte entière penche de 1° au plus, la photo glisse d'un pixel dans sa fenêtre ;
+        // l'ombre dure, le liseré, la brillance et la nacre de toute la carte suivent la lumière, comme sur ordinateur (les mêmes calculs,
+        // plus bas, sur la figure pour les reflets de la photo)
         const d = deck.style;
-        d.setProperty('--rx', `${((0.5 - py) * 2).toFixed(2)}deg`);
-        d.setProperty('--ry', `${((px - 0.5) * 2).toFixed(2)}deg`);
+        d.setProperty('--rx', `${((0.5 - py) * 2).toFixed(3)}deg`);
+        d.setProperty('--ry', `${((px - 0.5) * 2).toFixed(3)}deg`);
         d.setProperty('--tx', `${((px - 0.5) * 2).toFixed(2)}px`);
         d.setProperty('--ty', `${((py - 0.5) * 2).toFixed(2)}px`);
+        d.setProperty('--bx', `${(37 + px * 26).toFixed(1)}%`);
+        d.setProperty('--by', `${(33 + py * 34).toFixed(1)}%`);
         d.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
         d.setProperty('--my', `${(py * 100).toFixed(1)}%`);
         d.setProperty('--on', Math.max(0, Math.min(1, on)).toFixed(3));
@@ -218,6 +223,54 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       run();
     });
 
+    // ----- téléphone et tablette : le flottement -----
+    // Un mouvement lent, doux et continu, sans capteur ni autorisation : la carte flotte (elle monte et descend de 3px), penche à peine
+    // (moins d'un degré) et la lumière glisse sur elle en boucle, sur des cycles de 7 à 13 secondes qui ne tombent jamais ensemble : le
+    // mouvement ne se répète pas à l'identique. Il démarre en fondu, et reprend là où il s'était arrêté. Seulement tant que la Hero est à
+    // l'écran et la page visible, jamais avec les animations réduites.
+    if (deck && hero && !calm.matches) {
+      const TAU = Math.PI * 2;
+      let inView = false;
+      let raf = 0;
+      let t = 0;
+      let amp = 0;
+      let prev = 0;
+      const frame = (now: number) => {
+        const dt = Math.min(0.05, (now - prev) / 1000);
+        prev = now;
+        t += dt;
+        amp = Math.min(1, amp + dt / 2);
+        const a = amp * amp * (3 - 2 * amp);
+        cur.px = 0.5 + a * (0.4 * Math.sin((TAU * t) / 13) + 0.06 * Math.sin((TAU * t) / 5.3));
+        cur.py = 0.5 + a * 0.32 * Math.sin((TAU * t) / 9.7 + 1.1);
+        cur.on = a * (0.45 + 0.25 * Math.sin((TAU * t) / 11.3 + 0.6));
+        deck.style.setProperty('--fy', `${(-a * 3 * Math.sin((TAU * t) / 7)).toFixed(2)}px`);
+        paint();
+        raf = requestAnimationFrame(frame);
+      };
+      const run = () => {
+        const go = inView && small.matches && !document.hidden;
+        if (go && !raf) {
+          card.classList.add('was-lit');
+          deck.classList.add('was-lit');
+          prev = performance.now();
+          raf = requestAnimationFrame(frame);
+        } else if (!go && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      };
+      new IntersectionObserver(([en]) => {
+        inView = en.isIntersecting;
+        run();
+      }).observe(hero);
+      document.addEventListener('visibilitychange', run);
+      small.addEventListener('change', run);
+    }
+
+    /* Mis de côté le 15/12/2026 : la carte qui suivait le mouvement du téléphone (capteur d'orientation), remplacée par le flottement
+       ci-dessus. Gardé ici pour y revenir.
+
     // ----- téléphone et tablette : le mouvement de l'appareil -----
     // La référence (la façon dont le téléphone est tenu) suit lentement l'angle réel : seuls les mouvements comptent. La carte
     // penche donc vers le geste puis revient au centre quand la main se stabilise, et le reflet ne brille que pendant le geste.
@@ -281,5 +334,6 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
         addEventListener('click', askOnce);
       }
     }
+    */
   }
 </script>

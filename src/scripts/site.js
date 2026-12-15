@@ -92,3 +92,97 @@ if (!isLow() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &
   addEventListener('resize', fit);
   addEventListener('load', fit);
 })();
+
+// Réglette commune des niveaux (mobile, page Création) : le curseur suit le défilement du carrousel qui la suit (--p, de 0 à 1, la première
+// et la dernière carte étant centrées aux deux bouts) et le cran de la carte centrée est marqué (aria-current). Elle se manie aussi : chaque
+// cran amène sa carte au centre, et le curseur se fait glisser au pouce, les cartes défilant au même rythme ; au lâcher, la carte la plus
+// proche vient se centrer.
+(() => {
+  document.querySelectorAll('[data-lv-scale]').forEach((scale) => {
+    const list = scale.nextElementSibling;
+    const track = scale.querySelector('.cs-lv-scale-track');
+    if (!list || !track) return;
+    const cards = [...list.querySelectorAll(':scope > li')];
+    const stops = [...scale.querySelectorAll('.cs-lv-scale-stop')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    const span = () => list.scrollWidth - list.clientWidth;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const max = span();
+      const p = max > 0 ? clamp01(list.scrollLeft / max) : 0;
+      track.style.setProperty('--p', p.toFixed(4));
+      const at = Math.round(p * (stops.length - 1));
+      stops.forEach((b, i) => (i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    };
+    const goTo = (i) => {
+      const c = cards[i];
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      const box = list.getBoundingClientRect();
+      const delta = r.left + r.width / 2 - (box.left + list.clientWidth / 2);
+      list.scrollTo({ left: list.scrollLeft + delta, behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    const pAt = (x) => {
+      const r = track.getBoundingClientRect();
+      return clamp01((x - r.left) / r.width);
+    };
+    list.addEventListener('scroll', () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    addEventListener('resize', update);
+
+    // le glissé : au-delà de 4px de mouvement horizontal, la réglette prend la main sur le carrousel (aimantation coupée le temps du geste)
+    let drag = null;
+    let swallowClick = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      drag = { id: e.pointerId, x: e.clientX, moved: false };
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.x) < 4) return;
+        drag.moved = true;
+        try {
+          track.setPointerCapture(e.pointerId);
+        } catch {
+          /* pointeur déjà relâché */
+        }
+        list.style.scrollSnapType = 'none';
+        list.style.scrollBehavior = 'auto';
+        scale.classList.add('is-drag');
+      }
+      list.scrollLeft = pAt(e.clientX) * span();
+    });
+    const release = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { moved } = drag;
+      drag = null;
+      if (moved) {
+        swallowClick = true;
+        setTimeout(() => (swallowClick = false), 0);
+        scale.classList.remove('is-drag');
+        list.style.scrollSnapType = '';
+        list.style.scrollBehavior = '';
+        goTo(Math.round(pAt(e.clientX) * (cards.length - 1)));
+      } else if (e.type === 'pointerup' && !e.target.closest('.cs-lv-scale-stop')) {
+        // un toucher sur la rainure, entre deux crans : la carte la plus proche
+        goTo(Math.round(pAt(e.clientX) * (cards.length - 1)));
+      }
+    };
+    track.addEventListener('pointerup', release);
+    track.addEventListener('pointercancel', release);
+    stops.forEach((b, i) =>
+      b.addEventListener('click', (e) => {
+        if (swallowClick) return e.preventDefault();
+        goTo(i);
+      }),
+    );
+    update();
+  });
+})();

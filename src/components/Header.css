@@ -439,12 +439,13 @@
     background: rgb(255 255 255 / 0.06);
   }
 
-  /* bouton principal : le verre clair des panneaux sombres, ferré à droite */
+  /* bouton principal : le verre clair des panneaux sombres. Les deux actions vont de part en part de la feuille (sur tablette, calées à
+     droite sur 380px, elles laissaient un vide à gauche) : elles ferment la feuille comme un socle, sous les liens. */
   .header-nav .btn {
-    align-self: flex-end;
+    align-self: stretch;
     justify-content: center;
     box-sizing: border-box;
-    width: min(100%, 380px);
+    width: 100%;
     min-height: 56px;
     margin: clamp(14px, 3.2svh, 48px) 0 0;
     padding: 0 24px;
@@ -474,8 +475,8 @@
 
   .nav-direct {
     display: flex;
-    width: min(100%, 380px);
-    align-self: flex-end;
+    width: 100%;
+    align-self: stretch;
     margin: clamp(8px, 1.4svh, 12px) 0 0;
   }
 

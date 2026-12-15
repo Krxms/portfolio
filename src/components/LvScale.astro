@@ -1,0 +1,20 @@
+---
+/* La réglette des carrousels de cartes bleues (téléphone) : une rainure creusée dans le papier, une pastille qui suit la carte centrée et se
+   fait glisser au pouce, un cran par carte (site.js). À placer juste avant le <ol class="cs-lv-list"> qu'elle pilote. Rien sur ordinateur.
+   `names` : le nom de chaque carte (nom accessible des crans). `ends` : les deux bouts, lus en haut de la réglette ; sans `ends`, la réglette
+   ne porte que ses crans (des situations qui ne forment pas une échelle). Styles : creation-site-web.css, « La réglette commune ». */
+interface Props {
+  names: string[];
+  ends?: [string, string];
+}
+const { names, ends } = Astro.props;
+const last = Math.max(1, names.length - 1);
+---
+
+<div class:list={['cs-lv-scale', { 'cs-lv-scale--bare': !ends }]} data-lv-scale>
+  {ends && <div class="cs-lv-scale-ends" aria-hidden="true"><span>{ends[0]}</span><span>{ends[1]}</span></div>}
+  <div class="cs-lv-scale-track">
+    <i class="cs-lv-scale-cur" aria-hidden="true"></i>
+    {names.map((n, i) => <button type="button" class="cs-lv-scale-stop" data-i={i} aria-label={`Afficher « ${n} »`} style={`--at: ${i / last}`} />)}
+  </div>
+</div>

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import R from '../components/R.astro';
 import { plain } from '../lib/fmt';
 import Tile from '../components/Tile.astro';
+import LvScale from '../components/LvScale.astro';
 import PageHero from '../components/PageHero.astro';
 import Faq from '../components/Faq.astro';
 import LinkUnder from '../components/LinkUnder.astro';
@@ -216,6 +217,8 @@ schema['@graph'].push({
       Création et Refonte : en haut, une affiche dont la fenêtre illustre la formule (un livrable, une équipe), sans jauge. */}
   <Tile id="collaboration" wide title="Deux façons de travailler ensemble." sub="Les modalités sont définies avec vous avant de commencer.">
     <div class="cs-lv-panel panel-blue panel-blue--riso il-modes">
+      {/* Mobile : la réglette des pages Création et Refonte ; deux formules, deux crans, chacun sous son nom (LvScale.astro) */}
+      <LvScale names={modes.map((l) => l.name)} ends={['Une mission', 'Dans votre équipe']} />
       <ol class="cs-lv-list" role="list">
         {
           modes.map((l, i) => (

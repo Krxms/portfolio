@@ -188,19 +188,19 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   position: relative;
-  /* la composition déborde un peu de sa boîte (à droite, dans la marge) : elle prend de la place sans serrer le titre */
-  width: clamp(300px, 34vw, 540px);
+  /* la composition occupe toute sa colonne, centrée entre le texte et le bord droit, et ses formes remplissent presque toute la boîte
+     (.ph-iso) ; le titre garde le même nombre de lignes qu'avant, et plus rien ne déborde dans la marge */
+  width: clamp(320px, 38vw, 600px);
   aspect-ratio: 1 / 0.86;
-  margin-right: clamp(-48px, -2.5vw, -16px);
 }
 
 .ph-iso {
   position: absolute;
-  left: 10%;
+  left: 3%;
   top: 50%;
-  width: 80%;
+  width: 94%;
   aspect-ratio: 1;
-  margin-top: -33%;
+  margin-top: -39%;
   transform-style: preserve-3d;
   transform: rotateX(54.74deg) rotateZ(-45deg);
 }
@@ -406,15 +406,15 @@
     order: 1;
     align-self: center;
     /* sur un écran court (petit téléphone), la composition rétrécit pour laisser la place au texte */
-    width: min(100%, 380px, 44svh);
-    aspect-ratio: 1 / 0.6;
+    width: min(100%, 480px, 48svh);
+    aspect-ratio: 1 / 0.62;
     margin: 18px 0 20px;
   }
 
   .ph-iso {
-    left: 19%;
-    width: 62%;
-    margin-top: -24%;
+    left: 9%;
+    width: 82%;
+    margin-top: -32%;
   }
 }
 
@@ -538,5 +538,23 @@
     min-height: 50px;
     padding-inline: 14px;
     font-size: 15px;
+  }
+}
+
+/* Tablette en portrait (iPad, iPad Air) : la composition est au-dessus du texte, centrée ; le texte, les boutons et les mentions se centrent
+   aussi sous elle, comme la Hero de l'accueil, au lieu de rester calés à gauche avec un grand vide à droite. Le téléphone garde le texte à gauche. */
+@media (min-width: 561px) and (max-width: 900px) {
+  .ph-crumbs {
+    justify-content: center;
+  }
+
+  .ph-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .ph-actions,
+  .ph-note {
+    justify-content: center;
   }
 }

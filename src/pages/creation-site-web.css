@@ -1385,6 +1385,180 @@
   }
 }
 
+/* La réglette commune (mobile) : rien sur ordinateur, où chaque ligne garde sa jauge */
+.cs-lv-scale {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  /* Une réglette au-dessus des cartes (LvScale.astro, sur les quatre pages de service). Le curseur glisse d'un cran à l'autre avec le
+     défilement (--p, de 0 à 1, écrit par site.js) ; chaque cran est un bouton qui amène sa carte au centre. Là où les cartes portent une
+     jauge (Création, Refonte : panneau .cs-lv-panel--scaled), elle remplace l'axe et l'affiche de chaque carte ; ailleurs (Interfaces,
+     Audit), l'affiche illustre la carte et reste. */
+  .cs-lv-panel--scaled .cs-lv-axis {
+    display: none;
+  }
+
+  .cs-lv-scale {
+    display: block;
+    width: min(80vw, 330px);
+    margin: 0 auto var(--space-3);
+  }
+
+  .cs-lv-scale-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--signal-deep);
+  }
+
+  .cs-lv-scale-ends span:first-child {
+    color: #b4520c;
+  }
+
+  /* La piste est une rainure creusée dans le papier, teintée de l'orange (ma part) au bleu (la vôtre). Le curseur est une pastille du même
+     papier, en relief doux, creusée au centre comme une touche qu'on presse du pouce ; un fin cercle orange rappelle les boutons. Il suit le
+     défilement des cartes, et on peut le faire glisser au pouce : les cartes défilent au même rythme (site.js). Marges de 15px : la
+     pastille tient entière aux deux bouts. */
+  .cs-lv-scale-track {
+    --p: 0;
+    position: relative;
+    height: 48px;
+    margin-inline: 15px;
+    touch-action: pan-y;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .cs-lv-scale.is-drag .cs-lv-scale-track {
+    cursor: grabbing;
+  }
+
+  .cs-lv-scale-track::before {
+    content: '';
+    position: absolute;
+    left: -15px;
+    right: -15px;
+    top: 50%;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 999px;
+    /* creusée dans la matière : ombre portée à l'intérieur par le bord haut gauche, reflet sur le fond côté bas droit, et sur le papier
+       autour, une lèvre claire en bas et une ombre douce en haut (la lumière vient d'en haut à gauche, comme pour la pastille) */
+    background:
+      linear-gradient(180deg, rgb(60 50 35 / 0.1), rgb(60 50 35 / 0) 55%),
+      linear-gradient(90deg, rgb(238 133 50 / 0.36), rgb(26 60 191 / 0.22));
+    box-shadow:
+      inset 2px 3px 5px rgb(80 68 45 / 0.38),
+      inset 1px 1px 1px rgb(80 68 45 / 0.18),
+      inset -2px -2px 4px rgb(255 255 255 / 0.75),
+      1px 2px 2px rgb(255 255 255 / 0.95),
+      -1px -1px 2px rgb(90 78 55 / 0.14);
+  }
+
+  /* un cran : un petit point clair au fond de la rainure, dans une zone de toucher de 44px */
+  .cs-lv-scale-stop {
+    position: absolute;
+    top: 2px;
+    left: calc(var(--at) * 100%);
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0 -22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cs-lv-scale-stop::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.95);
+    box-shadow: 0 0 0 1px rgb(80 70 50 / 0.12);
+  }
+
+  .cs-lv-scale-stop:focus-visible {
+    outline: 3px solid var(--signal-deep);
+    outline-offset: -6px;
+  }
+
+  /* la pastille : relief doux (lumière en haut à gauche, ombre en bas à droite, comme la rainure) */
+  .cs-lv-scale-cur {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: calc(var(--p) * 100%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: linear-gradient(145deg, #fffefa, #e7e4d8);
+    box-shadow:
+      4px 4px 9px rgb(90 78 55 / 0.3),
+      -3px -3px 7px rgb(255 255 255 / 0.95),
+      inset 0 0 0 1px rgb(255 255 255 / 0.6);
+    pointer-events: none;
+    transition: scale 0.25s var(--ease-out, ease-out);
+  }
+
+  /* le creux du centre, cerclé d'orange */
+  .cs-lv-scale-cur::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #e8e5da, #fcfbf6);
+    box-shadow:
+      inset 2px 2px 3px rgb(90 78 55 / 0.32),
+      inset -1px -1px 2px rgb(255 255 255 / 0.95),
+      0 0 0 1.5px rgb(238 133 50 / 0.85);
+    transition: box-shadow 0.25s var(--ease-out, ease-out);
+  }
+
+  /* pendant le glissé, la pastille s'enfonce un peu sous le pouce */
+  .cs-lv-scale.is-drag .cs-lv-scale-cur {
+    scale: 0.94;
+  }
+
+  .cs-lv-scale.is-drag .cs-lv-scale-cur::before {
+    box-shadow:
+      inset 3px 3px 5px rgb(90 78 55 / 0.42),
+      inset -1px -1px 2px rgb(255 255 255 / 0.95),
+      0 0 0 1.5px rgb(238 133 50);
+  }
+
+  /* l'affiche du haut de chaque carte disparaît ; sa jauge reste lue par les lecteurs d'écran (« Ce qui change : … ») */
+  .cs-lv-panel--scaled .cs-lv-gauge {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .cs-lv-panel--scaled .cs-lv-main {
+    margin-top: 18px;
+  }
+
+  /* sans bouts (des situations, pas une échelle), la réglette est un peu plus courte : un repère de défilement */
+  .cs-lv-scale--bare {
+    width: min(56vw, 220px);
+  }
+}
+
 @media (max-width: 600px) {
   .cs-commit {
     grid-template-columns: 1fr;
