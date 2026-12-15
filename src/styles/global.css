@@ -10,6 +10,14 @@ html {
   overflow-x: hidden;
 }
 
+/* clip coupe le débordement horizontal de la même façon que hidden, sans faire de la page un conteneur de défilement : sur iPhone,
+   hidden sur html peut empêcher de tirer la page vers le bas pour la recharger. hidden reste pour les navigateurs sans clip. */
+@supports (overflow-x: clip) {
+  html {
+    overflow-x: clip;
+  }
+}
+
 @media (max-width: 700px) {
   html {
     scroll-padding-top: 90px;
