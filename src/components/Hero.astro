@@ -23,14 +23,68 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
 ---
 
 <section class="hero wrap" data-sticky-watch>
-  <div class="hero-copy">
-    <h1>
-      <span class="hero-l1"><span class="hero-ink">Vos clients comprennent.</span></span>{' '}
-      <span class="hero-l2"><span class="hero-ink">Vos équipes avancent.</span></span>
-    </h1>
-    <p class="hero-sub">
-      Je conçois des sites web qui rendent votre offre claire et des interfaces métier qui simplifient le travail au quotidien.
-    </p>
+  {/* La carte (le titre, le chapô et la figure) et, dessous, les boutons et la preuve. Sur ordinateur, .hero-deck s'efface de la mise en
+      page (display: contents) : le texte est à gauche, la figure à droite. Sur téléphone, c'est la carte elle-même, une seule boîte qui
+      penche d'un bloc avec l'appareil (Hero.css). */}
+  <div class="hero-deck" data-deck>
+    <div class="hero-copy">
+      <h1>
+        <span class="hero-l1"><span class="hero-ink">Vos clients comprennent.</span></span>{' '}
+        <span class="hero-l2"><span class="hero-ink">Vos équipes avancent.</span></span>
+      </h1>
+      <p class="hero-sub">
+        Je conçois des sites web qui rendent votre offre claire et des interfaces métier qui simplifient le travail au quotidien.
+      </p>
+    </div>
+
+    {/* La carte de collection, dans la matière du site : papier grainé de grès au lustre bleu acier, ombre dure orange des boutons. En tête,
+        le nom et le cartouche du logo ; la photo dans sa fenêtre ; dessous, le métier et quatre repères utiles (lieu, délai de réponse, devis,
+        interlocuteur), repris du bloc de contact. Sur téléphone et tablette, le métier remonte sous le nom et les repères laissent la place
+        au titre (Hero.css). Au survol, une lumière suit le pointeur et révèle les mouchetures, comme sur les boutons. */}
+    <figure class="hero-card" data-holo>
+      <figcaption class="hc-head">
+        <b>Antoine Bruneau</b>
+      </figcaption>
+      <!-- le cartouche du logo seul (A, B dans la gélule bleue), sans fond ni pastille -->
+      <svg class="hc-mark" viewBox="30 12 40 76" width="20" height="38" aria-hidden="true"><rect x="31.89" y="13.56" width="36.21" height="72.87" rx="18.11" fill="none" stroke="#19287c" stroke-width="3.13"/><g fill="#19287c"><path transform="translate(40.02 46.87) scale(0.02537 -0.02537)" d="M30 0L282 740L487 740L739 0L577 0L530 145L240 145L192 0ZM283 279L487 279L385 588Z"/><path transform="translate(41.17 72.35) scale(0.02537 -0.02537)" d="M68 0L68 740L410 740Q482 740 531.5 715Q581 690 607 648.5Q633 607 633 557Q633 508 615 475.5Q597 443 571.5 423.5Q546 404 522 397L522 389Q549 383 582 363Q615 343 639 306Q663 269 663 210Q663 158 638.5 110Q614 62 559.5 31Q505 0 418 0ZM384 611L222 611L222 439L384 439Q436 439 460 464Q484 489 484 525Q484 560 460 585.5Q436 611 384 611ZM396 321L222 321L222 129L396 129Q455 129 481.5 157.5Q508 186 508 226Q508 265 481.5 293Q455 321 396 321Z"/></g></svg>
+      {
+        google.length > 0 && (
+          <a class="hc-score" href={googleReviewsUrl || '#avis'} aria-label={`Note Google : ${avgLabel} sur 5`} {...(googleReviewsUrl ? { target: '_blank', rel: 'noopener' } : {})}>
+            <span aria-hidden="true">★</span>
+            {avgLabel}
+          </a>
+        )
+      }
+      <div class="hc-photo">
+        <img
+          src={portrait.src}
+          srcset={portrait.srcset}
+          sizes={portrait.sizes}
+          width={portrait.width}
+          height={portrait.height}
+          alt="Antoine Bruneau, concepteur numérique"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span class="hc-foil" aria-hidden="true"></span>
+        <span class="hc-glare" aria-hidden="true"></span>
+      </div>
+      <div class="hc-foot">
+        <p class="hc-role">Concepteur numérique indépendant</p>
+        <ul class="hc-facts" role="list">
+          <li>Mantes-la-Jolie · Yvelines, Île-de-France, à distance</li>
+          <li>Réponse sous deux jours ouvrés</li>
+          <li>Devis gratuit et détaillé</li>
+          <li>Un seul interlocuteur, de la conception au développement</li>
+        </ul>
+      </div>
+      <span class="hc-holo" aria-hidden="true"></span>
+      <span class="hc-glare" aria-hidden="true"></span>
+    </figure>
+  </div>
+
+  <div class="hero-more">
     <div class="hero-actions">
       <FrostedCTA href="/contact/" ink>Parlons de votre projet</FrostedCTA>
       <LinkUnder href="/projets/le-cuistologue/" label="Voir une réalisation" glow arrow />
@@ -53,52 +107,6 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       )
     }
   </div>
-
-  {/* La carte de collection, dans la matière du site : papier grainé de grès au lustre bleu acier, ombre dure orange des boutons. En tête,
-      le nom et le cartouche du logo ; la photo dans sa fenêtre ; dessous, le métier et quatre repères utiles (lieu, délai de réponse, devis,
-      interlocuteur), repris du bloc de contact. Sur téléphone et tablette, le métier remonte sous le nom et les repères laissent la place
-      au titre (Hero.css). Au survol, une lumière suit le pointeur et révèle les mouchetures, comme sur les boutons. */}
-  <figure class="hero-card" data-holo>
-    <figcaption class="hc-head">
-      <b>Antoine Bruneau</b>
-    </figcaption>
-    <!-- le cartouche du logo seul (A, B dans la gélule bleue), sans fond ni pastille -->
-    <svg class="hc-mark" viewBox="30 12 40 76" width="20" height="38" aria-hidden="true"><rect x="31.89" y="13.56" width="36.21" height="72.87" rx="18.11" fill="none" stroke="#19287c" stroke-width="3.13"/><g fill="#19287c"><path transform="translate(40.02 46.87) scale(0.02537 -0.02537)" d="M30 0L282 740L487 740L739 0L577 0L530 145L240 145L192 0ZM283 279L487 279L385 588Z"/><path transform="translate(41.17 72.35) scale(0.02537 -0.02537)" d="M68 0L68 740L410 740Q482 740 531.5 715Q581 690 607 648.5Q633 607 633 557Q633 508 615 475.5Q597 443 571.5 423.5Q546 404 522 397L522 389Q549 383 582 363Q615 343 639 306Q663 269 663 210Q663 158 638.5 110Q614 62 559.5 31Q505 0 418 0ZM384 611L222 611L222 439L384 439Q436 439 460 464Q484 489 484 525Q484 560 460 585.5Q436 611 384 611ZM396 321L222 321L222 129L396 129Q455 129 481.5 157.5Q508 186 508 226Q508 265 481.5 293Q455 321 396 321Z"/></g></svg>
-    {
-      google.length > 0 && (
-        <a class="hc-score" href={googleReviewsUrl || '#avis'} aria-label={`Note Google : ${avgLabel} sur 5`} {...(googleReviewsUrl ? { target: '_blank', rel: 'noopener' } : {})}>
-          <span aria-hidden="true">★</span>
-          {avgLabel}
-        </a>
-      )
-    }
-    <div class="hc-photo">
-      <img
-        src={portrait.src}
-        srcset={portrait.srcset}
-        sizes={portrait.sizes}
-        width={portrait.width}
-        height={portrait.height}
-        alt="Antoine Bruneau, concepteur numérique"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      />
-      <span class="hc-foil" aria-hidden="true"></span>
-      <span class="hc-glare" aria-hidden="true"></span>
-    </div>
-    <div class="hc-foot">
-      <p class="hc-role">Concepteur numérique indépendant</p>
-      <ul class="hc-facts" role="list">
-        <li>Mantes-la-Jolie · Yvelines, Île-de-France, à distance</li>
-        <li>Réponse sous deux jours ouvrés</li>
-        <li>Devis gratuit et détaillé</li>
-        <li>Un seul interlocuteur, de la conception au développement</li>
-      </ul>
-    </div>
-    <span class="hc-holo" aria-hidden="true"></span>
-    <span class="hc-glare" aria-hidden="true"></span>
-  </figure>
 </section>
 
 <script>
@@ -110,6 +118,8 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
   // dans sa fenêtre (parallaxe) et le reflet s'allume tant que l'appareil bouge, puis s'éteint quand il se stabilise (voir onTilt).
   const card = document.querySelector<HTMLElement>('[data-holo]');
   const hero = card?.closest<HTMLElement>('.hero');
+  // téléphone : la carte entière (titre et chapô compris), qui penche d'un bloc
+  const deck = hero?.querySelector<HTMLElement>('[data-deck]');
   const small = matchMedia('(max-width: 900px)');
   const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,26 +132,33 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
     // un ressort lent et amorti juste assez pour ne pas rebondir : la carte rejoint le pointeur en un peu plus d'une demi-seconde,
     // l'allumage du reflet est plus lent encore. Raideur et amortissement sont donnés pour une image à 60 Hz (voir step).
     const k: Record<Key, [number, number]> = { px: [0.009, 0.81], py: [0.009, 0.81], on: [0.0056, 0.85] };
+    // au téléphone, la carte suit la main de plus près (un quart de seconde environ) : c'est l'appareil qu'on bouge, pas un pointeur
+    const kPhone: Record<Key, [number, number]> = { px: [0.05, 0.7], py: [0.05, 0.7], on: [0.025, 0.78] };
     let raf = 0;
     let last = 0;
 
     const paint = () => {
       const { px, py, on } = cur;
       const s = card.style;
-      if (hero && small.matches) {
-        // téléphone : la carte penche de 5° au plus (sur la Hero, que lisent le papier, le titre et le chapô), la photo glisse de 5 px
-        // dans sa fenêtre, et la brillance du papier suit l'inclinaison
-        const h = hero.style;
-        h.setProperty('--rx', `${((0.5 - py) * 10).toFixed(2)}deg`);
-        h.setProperty('--ry', `${((px - 0.5) * 10).toFixed(2)}deg`);
-        h.setProperty('--tx', `${((px - 0.5) * 10).toFixed(2)}px`);
-        h.setProperty('--ty', `${((py - 0.5) * 10).toFixed(2)}px`);
-        h.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-        h.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-        h.setProperty('--on', Math.max(0, Math.min(1, on)).toFixed(3));
+      if (deck && small.matches) {
+        // téléphone : la carte entière penche de 7° au plus, la photo glisse de 6 px dans sa fenêtre, et l'ombre dure, le liseré et la
+        // brillance suivent la lumière, comme sur ordinateur (les mêmes calculs, plus bas, sur la figure pour les reflets de la photo)
+        const d = deck.style;
+        d.setProperty('--rx', `${((0.5 - py) * 14).toFixed(2)}deg`);
+        d.setProperty('--ry', `${((px - 0.5) * 14).toFixed(2)}deg`);
+        d.setProperty('--tx', `${((px - 0.5) * 12).toFixed(2)}px`);
+        d.setProperty('--ty', `${((py - 0.5) * 12).toFixed(2)}px`);
+        d.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        d.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        d.setProperty('--on', Math.max(0, Math.min(1, on)).toFixed(3));
+        d.setProperty('--sx', `${(4 + (0.5 - px) * 8 * on).toFixed(2)}px`);
+        d.setProperty('--sy', `${(4 + (0.5 - py) * 8 * on).toFixed(2)}px`);
+        const ex = (0.5 - px) * on;
+        const ey = (0.5 - py) * on + 0.25 * (1 - on);
+        d.setProperty('--edge-a', `${((Math.atan2(ex, -ey) * 180) / Math.PI).toFixed(1)}deg`);
       }
-      // inclinaison : 6° au plus dans chaque sens à la souris, 5° au téléphone (la même valeur que le reste de la carte, sur la Hero)
-      const tilt = small.matches ? 10 : 12;
+      // inclinaison : 6° au plus dans chaque sens à la souris (au téléphone, la figure ne penche pas seule : c'est la carte entière)
+      const tilt = 12;
       s.setProperty('--rx', `${((0.5 - py) * tilt).toFixed(2)}deg`);
       s.setProperty('--ry', `${((px - 0.5) * tilt).toFixed(2)}deg`);
       s.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
@@ -166,7 +183,7 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       last = now;
       let moving = false;
       for (const key of Object.keys(cur) as Key[]) {
-        const [stiff, damp] = k[key];
+        const [stiff, damp] = (small.matches ? kPhone : k)[key];
         vel[key] = vel[key] * Math.pow(damp, dt) + (target[key] - cur[key]) * stiff * dt;
         cur[key] += vel[key] * dt;
         if (Math.abs(vel[key]) > 0.0005 || Math.abs(target[key] - cur[key]) > 0.0005) moving = true;
@@ -232,22 +249,6 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
         ref = null;
       }
     };
-    // le centre de la carte entière, dans le repère de chacun de ses éléments (offsetLeft/Top ignorent les transformations en cours), autour duquel la carte penche
-    const parts = hero ? ([card, hero.querySelector('h1'), hero.querySelector('.hero-sub')].filter(Boolean) as HTMLElement[]) : [];
-    const measure = () => {
-      if (!small.matches || !parts.length) return;
-      const box = parts.map((el) => [el.offsetLeft, el.offsetTop, el.offsetLeft + el.offsetWidth, el.offsetTop + el.offsetHeight]);
-      const cx = (Math.min(...box.map((b) => b[0])) + Math.max(...box.map((b) => b[2]))) / 2;
-      const cy = (Math.min(...box.map((b) => b[1])) + Math.max(...box.map((b) => b[3]))) / 2;
-      parts.forEach((el, i) => {
-        el.style.setProperty('--o-x', `${(cx - box[i][0]).toFixed(1)}px`);
-        el.style.setProperty('--o-y', `${(cy - box[i][1]).toFixed(1)}px`);
-      });
-    };
-    if (hero) {
-      measure();
-      new ResizeObserver(measure).observe(hero);
-    }
     if (hero && 'DeviceOrientationEvent' in window && !calm.matches) {
       // le capteur n'est écouté que tant que la Hero est à l'écran
       let inView = false;
