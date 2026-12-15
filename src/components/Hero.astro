@@ -7,10 +7,10 @@ import { responsive } from '../lib/responsive';
 import { reviews, googleReviewsUrl } from '../data/reviews';
 
 /* Hero de l'accueil, « signature » : le texte à gauche, et à droite le portrait d'Antoine en carte de collection (nom et métier imprimés
-   dessous, reflet irisé au survol). Le lieu n'est plus affiché ici : il vit dans le titre de la page, la description, les données
+   dessous, reflet irisé au survol). Sur téléphone et tablette, le titre passe dans la carte, sous la photo (Hero.css). Le lieu n'est plus affiché ici : il vit dans le titre de la page, la description, les données
    structurées, le pied de page et la page locale.
    Sous les boutons, une seule ligne de preuve : la note Google et un extrait exact d'un avis réel (src/data/reviews.ts). */
-const portrait = await responsive(portraitSrc, [120, 360, 520, 720, 960], '(min-width: 901px) min(30vw, 390px), min(calc(100vw - 64px), 436px)');
+const portrait = await responsive(portraitSrc, [120, 360, 520, 720, 960], '(min-width: 901px) min(30vw, 390px), min(calc(100vw - 52px), 436px)');
 
 const google = reviews.filter((r) => r.source === 'Google');
 const avg = google.length ? google.reduce((s, r) => s + r.rating, 0) / google.length : 0;
@@ -25,8 +25,8 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
 <section class="hero wrap" data-sticky-watch>
   <div class="hero-copy">
     <h1>
-      <span class="hero-l1">Vos clients comprennent.</span>{' '}
-      <span class="hero-l2">Vos équipes avancent.</span>
+      <span class="hero-l1"><span class="hero-ink">Vos clients comprennent.</span></span>{' '}
+      <span class="hero-l2"><span class="hero-ink">Vos équipes avancent.</span></span>
     </h1>
     <p class="hero-sub">
       Je conçois des sites web qui rendent votre offre claire et des interfaces métier qui simplifient le travail au quotidien.
@@ -54,12 +54,13 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
     }
   </div>
 
-  {/* La carte de collection, dans la matière du site : papier grainé de grès, ombre dure orange des boutons, le nom et le métier en tête, la photo
-      dans sa fenêtre. Au survol, une lumière suit le pointeur et révèle les mouchetures, comme sur les boutons. */}
+  {/* La carte de collection, dans la matière du site : papier grainé de grès au lustre bleu acier, ombre dure orange des boutons. En tête,
+      le nom et le cartouche du logo ; la photo dans sa fenêtre ; dessous, le métier et quatre repères utiles (lieu, délai de réponse, devis,
+      interlocuteur), repris du bloc de contact. Sur téléphone et tablette, le métier remonte sous le nom et les repères laissent la place
+      au titre (Hero.css). Au survol, une lumière suit le pointeur et révèle les mouchetures, comme sur les boutons. */}
   <figure class="hero-card" data-holo>
     <figcaption class="hc-head">
       <b>Antoine Bruneau</b>
-      <span>Concepteur numérique indépendant</span>
     </figcaption>
     <!-- le cartouche du logo seul (A, B dans la gélule bleue), sans fond ni pastille -->
     <svg class="hc-mark" viewBox="30 12 40 76" width="20" height="38" aria-hidden="true"><rect x="31.89" y="13.56" width="36.21" height="72.87" rx="18.11" fill="none" stroke="#19287c" stroke-width="3.13"/><g fill="#19287c"><path transform="translate(40.02 46.87) scale(0.02537 -0.02537)" d="M30 0L282 740L487 740L739 0L577 0L530 145L240 145L192 0ZM283 279L487 279L385 588Z"/><path transform="translate(41.17 72.35) scale(0.02537 -0.02537)" d="M68 0L68 740L410 740Q482 740 531.5 715Q581 690 607 648.5Q633 607 633 557Q633 508 615 475.5Q597 443 571.5 423.5Q546 404 522 397L522 389Q549 383 582 363Q615 343 639 306Q663 269 663 210Q663 158 638.5 110Q614 62 559.5 31Q505 0 418 0ZM384 611L222 611L222 439L384 439Q436 439 460 464Q484 489 484 525Q484 560 460 585.5Q436 611 384 611ZM396 321L222 321L222 129L396 129Q455 129 481.5 157.5Q508 186 508 226Q508 265 481.5 293Q455 321 396 321Z"/></g></svg>
@@ -75,52 +76,104 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
         fetchpriority="high"
         decoding="async"
       />
-      <span class="hc-light" aria-hidden="true"></span>
+      <span class="hc-foil" aria-hidden="true"></span>
+      <span class="hc-glare" aria-hidden="true"></span>
+    </div>
+    <div class="hc-foot">
+      <p class="hc-role">Concepteur numérique indépendant</p>
+      <ul class="hc-facts" role="list">
+        <li>Mantes-la-Jolie · Yvelines, Île-de-France, à distance</li>
+        <li>Réponse sous deux jours ouvrés</li>
+        <li>Devis gratuit et détaillé</li>
+        <li>Un seul interlocuteur, de la conception au développement</li>
+      </ul>
     </div>
     <span class="hc-holo" aria-hidden="true"></span>
+    <span class="hc-glare" aria-hidden="true"></span>
   </figure>
 </section>
 
 <script>
-  // Carte de collection : au survol à la souris, la carte s'incline vers le pointeur et le reflet suit. Une seule écriture par image,
-  // seulement pendant le survol ; rien ne tourne au repos. Ni sur écran tactile, ni avec les animations réduites.
+  // Carte de collection : au survol à la souris, la carte s'incline vers le pointeur (sans grossir) et le reflet holographique (Hero.css)
+  // suit. Les valeurs ne sont pas posées d'un coup : chacune suit sa cible par un ressort amorti (raideur, amortissement), ce qui donne
+  // l'inertie d'un objet tenu en main ; à la sortie, la carte revient à plat par le même ressort. Le calcul ne tourne que tant qu'une
+  // valeur bouge encore, puis s'arrête. Ni sur écran tactile, ni sur téléphone ou tablette, ni avec les animations réduites.
   const card = document.querySelector<HTMLElement>('[data-holo]');
   const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   if (card) {
+    type Key = 'px' | 'py' | 'on';
+    const rest: Record<Key, number> = { px: 0.5, py: 0.5, on: 0 };
+    const cur = { ...rest };
+    const vel: Record<Key, number> = { px: 0, py: 0, on: 0 };
+    const target = { ...rest };
+    // un ressort lent et amorti juste assez pour ne pas rebondir : la carte rejoint le pointeur en un peu plus d'une demi-seconde,
+    // l'allumage du reflet est plus lent encore. Raideur et amortissement sont donnés pour une image à 60 Hz (voir step).
+    const k: Record<Key, [number, number]> = { px: [0.009, 0.81], py: [0.009, 0.81], on: [0.0056, 0.85] };
     let raf = 0;
-    let px = 0.5;
-    let py = 0.5;
+    let last = 0;
+
     const paint = () => {
-      raf = 0;
-      card.style.setProperty('--rx', `${((0.5 - py) * 8).toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${((px - 0.5) * 9).toFixed(2)}deg`);
-      card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      const { px, py, on } = cur;
+      const s = card.style;
+      // inclinaison : 6° au plus dans chaque sens
+      s.setProperty('--rx', `${((0.5 - py) * 12).toFixed(2)}deg`);
+      s.setProperty('--ry', `${((px - 0.5) * 12).toFixed(2)}deg`);
+      s.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      s.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      // le film glisse moins que le pointeur (37 à 63 %) : il défile comme un reflet, sans sauter
+      s.setProperty('--bx', `${(37 + px * 26).toFixed(1)}%`);
+      s.setProperty('--by', `${(33 + py * 34).toFixed(1)}%`);
+      s.setProperty('--hyp', Math.min(1, Math.hypot(px - 0.5, py - 0.5) * 2).toFixed(3));
+      s.setProperty('--on', Math.max(0, Math.min(1, on)).toFixed(3));
+      // l'ombre dure (l'épaisseur) s'écarte du côté opposé au pointeur, de 1 à 7 px
+      s.setProperty('--sx', `${(4 + (0.5 - px) * 6 * on).toFixed(2)}px`);
+      s.setProperty('--sy', `${(4 + (0.5 - py) * 6 * on).toFixed(2)}px`);
+      // le liseré prend la lumière du côté du pointeur ; au repos, elle vient du haut
+      const dx = (0.5 - px) * on;
+      const dy = (0.5 - py) * on + 0.25 * (1 - on);
+      s.setProperty('--edge-a', `${((Math.atan2(dx, -dy) * 180) / Math.PI).toFixed(1)}deg`);
     };
+
+    const step = (now: number) => {
+      // le pas suit le temps réel : la même vitesse sur un écran à 60, 120 ou 144 Hz (et pas de saut après un onglet en arrière-plan)
+      const dt = last ? Math.min(3, (now - last) / (1000 / 60)) : 1;
+      last = now;
+      let moving = false;
+      for (const key of Object.keys(cur) as Key[]) {
+        const [stiff, damp] = k[key];
+        vel[key] = vel[key] * Math.pow(damp, dt) + (target[key] - cur[key]) * stiff * dt;
+        cur[key] += vel[key] * dt;
+        if (Math.abs(vel[key]) > 0.0005 || Math.abs(target[key] - cur[key]) > 0.0005) moving = true;
+        else cur[key] = target[key];
+      }
+      paint();
+      raf = moving ? requestAnimationFrame(step) : 0;
+      if (!raf) last = 0;
+    };
+    const run = () => {
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+
     card.addEventListener('pointerenter', () => {
       if (!fine.matches || calm.matches) return;
-      card.style.setProperty('--on', '1');
-      // le masque des reflets (une image) ne se charge qu'au premier survol, puis reste : le reflet s'éteint en fondu, sans clignoter
+      // les textures du reflet (le masque des paillettes) ne se chargent qu'au premier survol, puis restent
       card.classList.add('was-lit');
-      // l'inclinaison suit le pointeur sans délai une fois la carte « prise » (la transition ne sert qu'à l'entrée et à la sortie)
-      setTimeout(() => card.classList.add('is-live'), 180);
+      target.on = 1;
+      run();
     });
     card.addEventListener('pointermove', (e) => {
       if (!fine.matches || calm.matches) return;
       const r = card.getBoundingClientRect();
-      px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-      py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      if (!raf) raf = requestAnimationFrame(paint);
+      target.px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      target.py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      run();
     });
     card.addEventListener('pointerleave', () => {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
-      card.classList.remove('is-live');
-      card.style.setProperty('--on', '0');
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
-      // la lumière reste où le pointeur l'a laissée pendant qu'elle s'éteint (--mx, --my inchangés)
+      target.px = rest.px;
+      target.py = rest.py;
+      target.on = 0;
+      run();
     });
   }
 </script>

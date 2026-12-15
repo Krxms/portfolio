@@ -206,7 +206,6 @@ main:focus {
   .frosted-cta,
   .link-under,
   .card,
-  .card-art,
   .glass,
   .cta-panel,
   .portrait,
@@ -343,8 +342,8 @@ html {
   }
 
   html:not(.tx-in) :is(.at-arch-pale, .at-arch-mint, .at-arch, .at-orb, .at-disc, .at-quarter, .at-win-art)::before,
-  html:not(.tx-in) :is(.concrete, .xp-layer, .site-footer, .xp, .card-art, .cs-lv-gauge)::after,
-  html:not(.tx-in) :is(.xp, .xp-tail, .site-footer, .card-art, .cs-lv-gauge)::before {
+  html:not(.tx-in) :is(.concrete, .xp-layer, .site-footer, .xp, .cs-lv-gauge)::after,
+  html:not(.tx-in) :is(.xp, .xp-tail, .site-footer, .cs-lv-gauge)::before {
     background-image: none;
   }
 

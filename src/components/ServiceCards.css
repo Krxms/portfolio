@@ -1,6 +1,6 @@
 /* Les cartes des domaines (deux aujourd'hui : .cards--two), chacune avec ses liens en bas.
-   Chaque carte : un verre clair, et en haut une petite affiche bâtie avec les formes du logo (disque, arche, quart de disque) sur un
-   aplat de la palette du site (bleu klein, menthe, orange), avec la même fenêtre d'interface que la Hero. */
+   Chaque carte : un verre clair, un surtitre marqué d'une pastille de couleur (orange pour les sites, bleu pour les logiciels), le titre,
+   le texte et les liens. Pas d'illustration : le texte et les liens suffisent à choisir. */
 .cards {
   list-style: none;
   margin: 0;
@@ -16,7 +16,7 @@
   display: flex;
   flex-direction: column;
   --card-pad: 10px;
-  padding: var(--card-pad) var(--card-pad) clamp(26px, 3vw, 34px);
+  padding: clamp(24px, 2.6vw, 32px) var(--card-pad) clamp(26px, 3vw, 34px);
   border-radius: var(--radius-xl);
   background: rgb(255 255 255 / 0.84);
   color: var(--ink);
@@ -30,68 +30,30 @@
     0 26px 44px -30px rgb(18 32 43 / 0.5);
 }
 
-.card > :not(.card-art) {
+.card > * {
   padding-inline: clamp(14px, 1.8vw, 22px);
-}
-
-/* ---------- l'affiche ---------- */
-/* Les trois affiches parlent la même langue que le reste de l'accueil : un aplat de la palette (bleu klein, menthe, orange), du béton,
-   les formes du logo (arche, disque, quart de disque) derrière, et la même fenêtre d'interface (trois points, une vignette papier
-   avec un quart de disque bleu et un disque orange, des lignes, une pastille bleue à l'ombre orange) que dans la Hero, la vue éclatée
-   et le projet. Seule change l'histoire : un site qui se construit, un avant et un après, une loupe qui hiérarchise. Les mesures sont
-   en cqw (la largeur de l'affiche). */
-.card-art {
-  container-type: inline-size;
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 333 / 233;
-  margin-bottom: clamp(18px, 2vw, 26px);
-  /* emboîtement : rayon de la carte − padding de la carte */
-  border-radius: max(var(--radius-xs), calc(var(--radius-xl) - var(--card-pad, 10px)));
-  overflow: hidden;
-  background: var(--art-bg);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.7);
-}
-
-/* le béton (même intensité que partout : --concrete) et un grain fin par-dessus */
-.card-art::before,
-.card-art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.card-art::before {
-  z-index: 6;
-  background: url('../assets/riso/concrete-zoom.webp') 50% 50% / cover no-repeat;
-  mix-blend-mode: soft-light;
-  opacity: var(--concrete, 0.3);
-}
-
-.card-art::after {
-  z-index: 7;
-  background: var(--grain-soft) 0 0 / 160px 160px repeat;
-  mix-blend-mode: soft-light;
-  opacity: 0.55;
-}
-
-/* L'illustration est un SVG en quatre calques (fond, formes, fenêtre, avant-plan) : voir src/assets/cards. Les calques bougent
-   un peu différemment au défilement (scenes.css), d'où la profondeur. */
-.art-svg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 /* ---------- le texte ---------- */
 .card-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 14px;
   font-weight: 600;
   color: var(--signal-deep);
+}
+
+.card-kicker::before {
+  content: '';
+  width: 12px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-klein-600);
+}
+
+.card--warm .card-kicker::before {
+  background: #ee8532;
 }
 
 .card-title {
@@ -134,6 +96,9 @@
 
 .route {
   --lu-fill: #ee8532;
+  /* la couleur du libellé et la lueur du rond au survol (orange par défaut) */
+  --route-ink: #b4520c;
+  --route-glow: rgb(255 150 60 / 0.5);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -161,29 +126,37 @@
 
 /* le survol n'existe qu'avec une souris : sur écran tactile, « :hover » reste collé après un appui et laisse la rangée orange */
 .route:focus-visible {
-  color: #b4520c;
+  color: var(--route-ink);
 }
 
 .route:focus-visible .route-arrow {
   background-size: 100% 100%;
   border-color: var(--lu-fill);
-  box-shadow: 0 0 18px -4px rgb(255 150 60 / 0.5);
+  box-shadow: 0 0 18px -4px var(--route-glow);
   color: var(--paper);
   transform: translateX(4px);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .route:hover {
-    color: #b4520c;
+    color: var(--route-ink);
   }
 
   .route:hover .route-arrow {
     background-size: 100% 100%;
     border-color: var(--lu-fill);
-    box-shadow: 0 0 18px -4px rgb(255 150 60 / 0.5);
+    box-shadow: 0 0 18px -4px var(--route-glow);
     color: var(--paper);
     transform: translateX(4px);
   }
+}
+
+/* chaque carte garde la couleur de sa pastille au survol de ses liens : orange pour « Sites web », bleu de la charte pour
+   « Interfaces et logiciels » */
+.card--blue .route {
+  --lu-fill: var(--signal);
+  --route-ink: var(--signal-deep);
+  --route-glow: rgb(20 80 154 / 0.4);
 }
 
 /* sur écran tactile : un simple retour à l'appui */
@@ -265,11 +238,6 @@
     transform: none;
   }
 
-  /* l'illustration est rognée (preserveAspectRatio « slice ») : un cadre bas, la carte reste courte */
-  .card-art {
-    aspect-ratio: 333 / 118;
-    margin-bottom: 14px;
-  }
 
   .card-title {
     font-size: 1.5rem;
@@ -324,28 +292,6 @@
 /* ---------- Variante « compact » : cartes de navigation contextuelle (bas des études de cas) ----------
    Sans illustration : une catégorie, un titre court, une phrase, les pages où l'on va. Un petit repère de couleur (celui de l'affiche de
    l'accueil) garde l'identité de chaque domaine. */
-.cards--compact .card {
-  padding-top: clamp(24px, 2.6vw, 32px);
-}
-
-.cards--compact .card-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.cards--compact .card-kicker::before {
-  content: '';
-  width: 12px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-klein-600);
-}
-
-.cards--compact .card--warm .card-kicker::before {
-  background: #ee8532;
-}
-
 .cards--compact .card-title {
   font-size: clamp(1.45rem, 2.2vw, 1.8rem);
 }
@@ -401,10 +347,6 @@
     0 30px 44px -30px rgb(2 8 30 / 0.6);
 }
 
-#services .card-art {
-  aspect-ratio: 333 / 150;
-}
-
 /* Téléphone : un carrousel latéral, comme les cartes de la page Création (chaque carte s'arrête au centre, celles des côtés pivotent un peu :
    scenes.css et scenes.js, « carrousels »). */
 @media (max-width: 700px) {
@@ -434,10 +376,6 @@
   #services .card {
     flex: 0 0 min(80vw, 330px);
     scroll-snap-align: center;
-  }
-
-  #services .card-art {
-    aspect-ratio: 333 / 112;
   }
 }
 

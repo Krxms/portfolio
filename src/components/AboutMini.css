@@ -15,10 +15,10 @@
 .portrait img {
   width: 100%;
   height: auto;
-  /* cadrage un peu plus bas : la photo descend sur les épaules (elles dépassent davantage dans le cadre) */
+  /* la photo au bureau : le visage est en haut à gauche, le cadrage garde le haut et le côté gauche */
   aspect-ratio: 10 / 10.5;
   object-fit: cover;
-  object-position: 50% 4%;
+  object-position: 30% 0%;
 }
 
 .about-copy {
@@ -183,7 +183,7 @@
 
   .portrait img {
     aspect-ratio: 10 / 9.4;
-    object-position: 50% 6%;
+    object-position: 30% 0%;
   }
 
   .about-grid {
@@ -326,4 +326,20 @@
   .about--light .about-grid {
     row-gap: 32px;
   }
+}
+
+/* La photo au bureau (le visage en haut à gauche, le clavier en bas) : l'arche coupait le crâne dans sa courbe. Ici, le cadre est un rectangle
+   aux coins adoucis (le rayon des cartes), et le léger agrandissement du défilement (scenes.css) part du visage au lieu du centre. */
+html .about .portrait,
+html .about .portrait-frame,
+html .about .portrait img {
+  border-radius: var(--radius-xl);
+}
+
+.about .portrait-frame {
+  clip-path: inset(0 round var(--radius-xl));
+}
+
+.has-scenes .about .portrait-frame img {
+  transform-origin: 25% 15%;
 }

@@ -25,11 +25,6 @@ html .card {
     0 34px 44px -30px rgb(18 32 43 / 0.45);
 }
 
-/* emboîtement : le rayon de la carte moins son padding (--card-pad, 10 px) */
-html .card-art {
-  border-radius: max(var(--radius-xs), calc(var(--radius-xl) - var(--card-pad, 10px)));
-}
-
 /* Qui suis-je : le portrait dans une arche */
 html .portrait,
 html .portrait-frame,

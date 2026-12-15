@@ -4,6 +4,8 @@
 // (ombres vers le bleu-vert, hautes lumières légèrement chaudes), grain de film pondéré par la luminance
 // (plus présent dans les tons moyens), vignettage discret.
 // Usage : node tools/portrait-cine.mjs <photo source>   →   src/assets/portrait-cine.webp
+// Depuis décembre 2026, portrait-cine.webp (1200 × 1600) et portrait-cine-hero.webp (960 × 1280) viennent d'une photo déjà étalonnée, à
+// grain plus léger, simplement réduite : relancer ce script remettrait le grain appuyé de la version précédente.
 import sharp from 'sharp';
 
 const SRC = process.argv[2];

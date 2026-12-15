@@ -366,7 +366,7 @@ html .rv-links .link-under.rv-write[data-glow]::after,
 html .hero-actions .link-under[data-glow]::after,
 html .cta-final .cta-panel .frosted-cta[data-glow]::after {
   background:
-    radial-gradient(130px circle at var(--mx, 50%) var(--my, 0%), rgb(238 133 50 / 0.3), rgb(238 133 50 / 0) 100%),
+    radial-gradient(130px circle at var(--mx, 50%) var(--my, 0%), rgb(238 133 50 / 0.21), rgb(238 133 50 / 0) 100%),
     var(--tx-stoneware) 0 0 / 512px 512px repeat,
     var(--tx-stoneware) 190px 130px / 400px 400px repeat,
     var(--tx-stoneware) 90px 60px / 320px 320px repeat;
@@ -414,13 +414,13 @@ html .cta-final .cta-panel .frosted-cta[data-glow]::after {
     background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 55%), var(--paper);
   }
 
-  /* le halo : un cercle de 120 px (c'est la seule source de grain du bouton au survol) */
+  /* le halo : un cercle de 120 px (c'est la seule source de grain du bouton au survol), d'un orange léger */
   html .card-links .link-under[data-glow]::after,
   html .rv-links .link-under.rv-write[data-glow]::after,
   html .hero-actions .link-under[data-glow]::after,
   html .cta-final .cta-panel .frosted-cta[data-glow]::after {
     background:
-      radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), rgb(238 133 50 / 0.26), rgb(238 133 50 / 0) 100%),
+      radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), rgb(238 133 50 / 0.18), rgb(238 133 50 / 0) 100%),
       var(--tx-stoneware) 0 0 / 512px 512px repeat,
       var(--tx-stoneware) 190px 130px / 400px 400px repeat,
       var(--tx-stoneware) 90px 60px / 320px 320px repeat,

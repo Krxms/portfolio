@@ -580,7 +580,7 @@
 
 .sc-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: clamp(14px, 2vw, 28px);
   padding: 18px clamp(4px, 1vw, 12px);
@@ -611,25 +611,6 @@
   .sc-row:hover::before {
     opacity: 1;
   }
-}
-
-/* une petite forme en béton coloré par ligne */
-.sc-glyph {
-  display: block;
-  width: 46px;
-  height: 46px;
-}
-
-.sc-glyph--disc {
-  border-radius: 50%;
-  background: linear-gradient(150deg, #ff9a58, #f2733c 60%, #e0602a);
-}
-
-.sc-glyph--arch {
-  width: 38px;
-  margin-inline: 4px;
-  border-radius: 999px 999px 0 0;
-  background: linear-gradient(172deg, #5b88f8 0%, #2147d4 55%, #13247c 100%);
 }
 
 .sc-row-main {
@@ -775,18 +756,18 @@
   }
 
   .sc-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 8px;
   }
 
   .sc-row .sc-state {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
     justify-self: start;
   }
 
   .sc-row .sc-go {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1 / 3;
   }
 }

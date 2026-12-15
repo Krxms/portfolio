@@ -422,52 +422,89 @@
 }
 
 /* ----- le portrait : une carte de collection, dans la matière du site -----
-   Le bloc des boutons : papier grainé de grès (le même que les tuiles), un filet fin, l'ombre dure orange et l'ombre douce. Le nom et le
-   métier en tête, le monogramme à droite, la photo dans une fenêtre aux coins adoucis.
+   Le bloc des boutons : papier grainé de grès (le même que les tuiles), un filet fin, l'ombre dure orange et l'ombre douce. Le nom et
+   le monogramme en tête, la photo dans une fenêtre aux coins adoucis, le métier et les repères dessous.
    Au survol (souris seulement), la carte s'incline vers le pointeur ; une lumière le suit et révèle les mouchetures du site sur la photo,
    le même geste que sur les boutons. Au repos, rien ne tourne : le script n'écrit que pendant le survol (Hero.astro). */
+/* Le lustre de la carte : un bleu acier tiré du bleu Klein de la charte (klein-300 à klein-600), en bandes douces et obliques comme sur
+   un métal brossé, posé sur le papier de grès. Partagé par la carte (ordinateur) et par son papier (le ::before de la Hero, téléphone). */
+.hero-zone--portrait {
+  --hc-paper:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 40%),
+    linear-gradient(
+      115deg,
+      rgb(56 107 235 / 0.1) 0%,
+      rgb(255 255 255 / 0) 28%,
+      rgb(140 168 246 / 0.2) 50%,
+      rgb(255 255 255 / 0.08) 62%,
+      rgb(31 69 214 / 0.1) 100%
+    ),
+    var(--tx-stoneware) 0 0 / 512px 512px repeat,
+    linear-gradient(rgb(220 229 253 / 0.35), rgb(220 229 253 / 0.35)),
+    var(--paper);
+}
+
 .hero-card {
   --rx: 0deg;
   --ry: 0deg;
   --mx: 50%;
   --my: 50%;
+  --bx: 50%;
+  --by: 50%;
+  --hyp: 0;
   --on: 0;
+  --sx: 4px;
+  --sy: 4px;
+  --edge-a: 180deg;
   position: relative;
   isolation: isolate;
   display: grid;
   gap: 14px;
   margin: 0;
   padding: 16px 16px 18px;
-  border: 1px solid rgb(18 32 43 / 0.12);
+  /* le bord visible est le liseré du ::after, qui suit la lumière : la bordure elle-même reste transparente */
+  border: 1px solid transparent;
   border-radius: 22px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 40%),
-    var(--tx-stoneware) 0 0 / 512px 512px repeat,
-    var(--paper);
+  background: var(--hc-paper);
+  /* L'ombre dure orange (l'épaisseur de la carte) et l'ombre douce suivent l'inclinaison : --sx, --sy sont écrits par le script, l'ombre
+     s'écarte du côté opposé au pointeur (la lumière), et l'ombre douce se creuse un peu pendant le survol (--on). */
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    4px 4px 0 rgb(var(--cta-orange) / 0.85),
-    0 36px 60px -34px rgb(12 30 60 / 0.45);
-  transform: perspective(1000px) rotate(1.4deg) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.6s var(--ease-out), box-shadow 0.5s var(--ease-out);
+    var(--sx) var(--sy) 0 rgb(var(--cta-orange) / 0.85),
+    calc(var(--sx) - 4px) calc(36px + var(--on) * 6px) calc(60px + var(--on) * 6px) -34px rgb(12 30 60 / calc(0.45 + var(--on) * 0.07));
+  /* l'inclinaison et les ombres sont écrites par le ressort du script (Hero.astro), image par image : pas de transition CSS */
+  transform: perspective(900px) rotate(1.4deg) rotateX(var(--rx)) rotateY(var(--ry));
 }
 
-.hero-card.is-live {
-  transition: box-shadow 0.5s var(--ease-out);
-}
-
-/* au survol, l'ombre dure reste orange ; seule l'ombre douce se creuse un peu, la carte se soulève */
-.hero-card:hover {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    4px 4px 0 rgb(var(--cta-orange) / 0.85),
-    0 40px 64px -34px rgb(12 30 60 / 0.5);
+/* Le liseré de la carte : un filet de 1 px qui prend la lumière du côté du pointeur (blanc vif), s'assombrit à l'opposé et y laisse
+   passer un reflet de nacre bleutée. Au repos, la lumière vient du haut (--edge-a : 180deg), comme l'ancien filet clair. L'angle est écrit
+   par le script ; le filet est découpé dans un fond plein (masque : la boîte moins son contenu). */
+.hero-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 4;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--edge-a),
+    rgb(255 255 255 / calc(0.8 + var(--on) * 0.2)) 0%,
+    rgb(255 255 255 / 0.25) 30%,
+    rgb(18 32 43 / 0.14) 58%,
+    rgb(18 32 43 / 0.16) 78%,
+    rgb(124 156 240 / calc(0.25 + var(--on) * 0.3)) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
 .hc-head {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
+  min-height: 38px;
   padding: 2px 48px 0 4px;
 }
 
@@ -477,15 +514,9 @@
   color: var(--ink);
 }
 
-.hc-head span {
-  font-size: 0.9rem;
-  line-height: 1.35;
-  color: var(--ink-soft);
-}
-
 .hc-mark {
   position: absolute;
-  top: 18px;
+  top: 17px;
   right: 20px;
   width: 20px;
   height: 38px;
@@ -504,112 +535,236 @@
   z-index: -1;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 5;
+  /* cadrage serré, comme sur téléphone : de la tête au haut du torse */
+  aspect-ratio: 10 / 9;
   object-fit: cover;
-  object-position: 50% 30%;
+  object-position: 50% 24%;
 }
 
-/* la lumière du survol : un halo doux qui suit le pointeur et révèle les mouchetures claires (les mêmes que sur les boutons) */
-.hc-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 45%);
-  mix-blend-mode: soft-light;
-  opacity: var(--on);
-  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 25%, transparent 55%);
-  mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 25%, transparent 55%);
-  transition: opacity 0.5s ease;
+/* sous la photo : le métier, puis quatre repères (lieu, délai, devis, interlocuteur), chacun précédé d'un point orange */
+.hc-foot {
+  padding: 0 4px;
 }
 
-/* Le reflet irisé, au survol : les mouchetures de grès de la carte elles-mêmes s'irisent dans la lumière. Le masque (tools/stoneware-glint.mjs)
-   reprend le moucheté du fond, point pour point (même tuile, même taille, même origine) ; la couleur est une nacre très large et douce (rose,
-   pêche, menthe, bleu ciel, lilas, or, en fondus longs), dont on ne voit qu'une ou deux teintes à la fois : elle glisse lentement avec
-   le pointeur, comme un vrai reflet. La lumière vient du pointeur : les points proches brillent, les lointains s'éteignent. Un voile
-   nacré, très léger, teinte le papier et la photo autour du pointeur. Rien n'est chargé avant le premier survol (.was-lit). */
-.hc-holo {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: var(--on);
-  transition: opacity 0.6s ease;
+.hc-role {
+  margin: 0;
+  font: 600 1rem/1.3 var(--font-title);
+  color: var(--ink);
 }
 
-.hc-holo::before,
-.hc-holo::after {
+.hc-facts {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid rgb(18 32 43 / 0.12);
+}
+
+.hc-facts li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.hc-facts li::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    120deg,
-    #ec8fbf 0%,
-    #f1b08f 12%,
-    #78d3bb 26%,
-    #78aff0 42%,
-    #a892ee 58%,
-    #e6c264 74%,
-    #ec8fbf 90%,
-    #78d3bb 100%
+  left: 1px;
+  top: 0.5em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(var(--cta-orange));
+}
+
+/* ----- le reflet nacré, au survol à la souris -----
+   Une nacre de bleus de la charte (bleu Klein clair, azur, menthe, lilas, une pointe de rose), en fondus très larges : on n'en voit qu'une
+   ou deux teintes à la fois, qui glissent lentement avec le pointeur. Elle n'est jamais posée en aplat : elle passe par la matière.
+   Les couches sont pilotées par le ressort du script (Hero.astro) : --mx, --my (le pointeur sur la carte, en %), --bx, --by (la position
+   de la nacre, qui glisse moins vite que le pointeur), --hyp (la distance au centre, de 0 à 1) et --on (l'allumage, de 0 à 1).
+   1. Le grain nacré, sur la photo et sur le papier : la nacre découpée par un grain fin (tools/foil-grain.mjs), comme un film gaufré
+      sous la lumière, seulement autour du pointeur. Sur la photo, en « color-dodge » : elle s'allume sur les zones sombres (le mur)
+      et s'efface presque sur le visage. Sur le papier clair, en « hard-light », atténué.
+   2. Les mouchetures : les points de grès du papier (tools/stoneware-glint.mjs) s'irisent, plus vifs que le grain.
+   3. La brillance : un halo blanc doux qui suit le pointeur, teinté d'un voile nacré très léger, plus franc vers les bords (--hyp).
+   Rien n'est chargé ni peint avant le premier survol (.was-lit) ; au repos, --on vaut 0 et le script ne tourne plus. */
+.hero-card {
+  --nacre: linear-gradient(
+    125deg,
+    #7fa6ff 0%,
+    #9fe0ff 14%,
+    #8ee6cf 28%,
+    #b9a8ff 42%,
+    #ffc2e3 52%,
+    #9cc2ff 64%,
+    #7be0d4 78%,
+    #a99cff 90%,
+    #7fa6ff 100%
   );
-  /* quatre fois la carte : on n'en voit qu'un quart, une ou deux teintes ; le pointeur (la lumière) le fait glisser lentement */
-  background-size: 400% 400%;
-  background-position: calc(15% + var(--mx) * 0.7) calc(25% + var(--my) * 0.5);
+  --grain: url('../assets/riso/foil-grain.webp');
 }
 
-/* le voile nacré : très léger, en lumière douce, autour du pointeur */
-.hc-holo::before {
-  mix-blend-mode: soft-light;
-  opacity: 0.2;
-  -webkit-mask-image: radial-gradient(120% 90% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.3) 50%, transparent 85%);
-  mask-image: radial-gradient(120% 90% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.3) 50%, transparent 85%);
-}
-
-/* les mouchetures irisées : la nacre, découpée par le moucheté de grès et par la lumière du pointeur */
+.hc-foil,
+.hc-glare,
+.hc-holo,
+.hc-holo::before,
 .hc-holo::after {
-  -webkit-mask-image: radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
-  mask-image: radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
 }
 
-.hero-card.was-lit .hc-holo::after {
-  opacity: 0.6;
+.hc-foil,
+.hc-glare,
+.hc-holo {
+  opacity: var(--on);
+}
+
+.hero-card:not(.was-lit) :is(.hc-foil, .hc-glare, .hc-holo) {
+  display: none;
+}
+
+/* 1. le grain nacré de la photo : le grain, la lumière du pointeur, et le visage épargné (trois masques multipliés) */
+.hc-foil {
+  background: var(--nacre) var(--bx) var(--by) / 220% 220%;
+  mix-blend-mode: color-dodge;
+  filter: brightness(0.75) saturate(1.5);
+  opacity: calc(var(--on) * 0.5);
+  -webkit-mask-image:
+    var(--grain),
+    radial-gradient(85% 70% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 40%, rgb(0 0 0 / 0.12) 100%),
+    radial-gradient(30% 36% at 50% 46%, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 0.35) 55%, #000 100%);
+  -webkit-mask-size: 256px 256px, 100% 100%, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat, no-repeat;
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    var(--grain),
+    radial-gradient(85% 70% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 40%, rgb(0 0 0 / 0.12) 100%),
+    radial-gradient(30% 36% at 50% 46%, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 0.35) 55%, #000 100%);
+  mask-size: 256px 256px, 100% 100%, 100% 100%;
+  mask-repeat: repeat, no-repeat, no-repeat;
+  mask-composite: intersect, intersect;
+}
+
+/* 1 et 2, sur le papier de la carte */
+.hc-holo {
+  z-index: 2;
+}
+
+/* le grain nacré du papier */
+.hc-holo::before {
+  content: '';
+  background: var(--nacre) var(--bx) var(--by) / 220% 220%;
+  mix-blend-mode: hard-light;
+  filter: saturate(1.4);
+  opacity: 0.28;
+  -webkit-mask-image:
+    var(--grain),
+    radial-gradient(80% 65% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.45) 40%, transparent 85%);
+  -webkit-mask-size: 256px 256px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    var(--grain),
+    radial-gradient(80% 65% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.45) 40%, transparent 85%);
+  mask-size: 256px 256px, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+
+/* les mouchetures du grès, irisées : la même nacre, plus saturée, découpée par les points du papier */
+.hc-holo::after {
+  content: '';
+  background: var(--nacre) var(--bx) var(--by) / 220% 220%;
+  filter: saturate(1.8) brightness(0.92);
+  opacity: 0.45;
   -webkit-mask-image:
     url('../assets/riso/stoneware-glint.webp'),
-    radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
+    radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 80%);
   -webkit-mask-size: 512px 512px, 100% 100%;
   -webkit-mask-repeat: repeat, no-repeat;
   -webkit-mask-composite: source-in;
   mask-image:
     url('../assets/riso/stoneware-glint.webp'),
-    radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 75%);
+    radial-gradient(90% 75% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 35%, transparent 80%);
   mask-size: 512px 512px, 100% 100%;
   mask-repeat: repeat, no-repeat;
   mask-composite: intersect;
 }
 
-/* Sans le masque (avant le premier survol), la nacre ne doit pas couvrir la carte : les mouchetures n'existent qu'avec lui */
-.hero-card:not(.was-lit) .hc-holo::after {
-  display: none;
+/* 3. la brillance : un halo blanc doux, sur un voile nacré très léger */
+.hc-glare {
+  z-index: 3;
+  background:
+    radial-gradient(farthest-corner circle at var(--mx) var(--my), rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0.18) 26%, rgb(20 30 70 / 0.14) 100%),
+    var(--nacre) var(--bx) var(--by) / 220% 220%;
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--on) * (0.25 + var(--hyp) * 0.2));
 }
 
-/* ----- ordinateur : deux colonnes ----- */
+/* sur la photo, le voile nacré se retire : seule la lumière reste */
+.hc-photo .hc-glare {
+  z-index: 2;
+  background: radial-gradient(farthest-corner circle at var(--mx) var(--my), rgb(255 255 255 / 0.6) 0%, rgb(255 255 255 / 0.12) 28%, rgb(10 20 50 / 0.12) 100%);
+  opacity: calc(var(--on) * (0.3 + var(--hyp) * 0.2));
+}
+
+/* ----- ordinateur : deux colonnes -----
+   La Hero tient toujours dans l'écran, sans défilement, et son contenu est centré dans la hauteur entre l'en-tête et le bas de l'écran.
+   La hauteur de l'affiche de l'ancienne Hero (au moins 51 vw) ne s'applique plus ici. Ce qui règle l'ensemble :
+   - la carte : sa largeur suit l'écran (26 vw, de 260 à 420 px), mais aussi sa hauteur disponible (la carte fait 1,5 à 1,6 fois sa
+     largeur, un peu plus quand elle est étroite), pour ne jamais dépasser l'écran ;
+   - le titre : sa taille suit la largeur de la colonne de texte (unités cqi : « Vos clients comprennent. » l'occupe presque en entier), plafonnée
+     par la hauteur de l'écran ;
+   - les écarts verticaux se resserrent sur un écran bas (svh) ;
+   - la Hero prend la largeur du conteneur « étiré » (1360 px de contenu), centrée. */
 @media (min-width: 901px) {
+  .hero-zone.hero-zone--atelier.hero-zone--portrait {
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + clamp(12px, 3svh, 40px));
+    padding-bottom: clamp(12px, 3svh, 40px);
+    justify-content: center;
+  }
+
   .hero-zone--atelier.hero-zone--portrait .hero {
-    --hero-h1-size: clamp(2.7rem, 4vw, 4.6rem);
+    --card-w: min(clamp(260px, 26vw, 420px), (100svh - var(--header-h) - clamp(24px, 6svh, 80px)) / 1.62);
     display: grid;
-    /* la carte grandit avec l'écran (26 % de la largeur, entre 260 et 420 px) ; le texte prend le reste, et chaque phrase du
-       titre tient sur une ligne */
-    grid-template-columns: minmax(0, 1fr) clamp(260px, 26vw, 420px);
+    grid-template-columns: minmax(0, 1fr) var(--card-w);
     align-items: center;
-    column-gap: clamp(40px, 5vw, 96px);
+    column-gap: clamp(40px, 4.5vw, 88px);
+    /* la largeur du conteneur « étiré » (jusqu'à 1360 px de contenu, marges comprises) : plus de place pour le titre */
+    width: min(100%, calc(1360px + 2 * var(--edge)));
     translate: none;
+  }
+
+  .hero-zone--portrait .hero-copy {
+    container-type: inline-size;
+    gap: clamp(14px, 2.6svh, 26px);
+  }
+
+  /* chaque phrase sur une ligne : 8,6 % de la colonne laisse une petite marge (la taille optique de la police élargit un peu les lettres
+     en grand corps) */
+  .hero-zone--atelier.hero-zone--portrait .hero h1 {
+    font-size: min(8.6cqi, 10svh, 6.4rem);
+  }
+
+  .hero-zone--portrait .hero h1 :is(.hero-l1, .hero-l2) {
+    white-space: nowrap;
   }
 
   .hero-zone--portrait .hero-sub {
     max-width: 44ch;
+    font-size: clamp(1.05rem, 0.6rem + 1.4svh, 1.3rem);
+  }
+
+  .hero-zone--portrait .hero-trust {
+    margin-top: clamp(4px, 1.4svh, 18px);
+    padding-top: clamp(12px, 2svh, 20px);
   }
 
   .hero-zone--portrait .hero-card {
@@ -618,46 +773,115 @@
   }
 }
 
+/* écran d'ordinateur bas (fenêtre réduite, portable avec mise à l'échelle) : une carte plus compacte, la photo un peu moins haute et des
+   écarts plus serrés, pour que la Hero tienne dans l'écran */
+@media (min-width: 901px) and (max-height: 760px) {
+  .hero-zone--portrait .hero-card {
+    gap: 10px;
+    padding: 12px 14px 14px;
+  }
+
+  .hero-zone--portrait .hc-photo img {
+    aspect-ratio: 4 / 3;
+    object-position: 50% 22%;
+  }
+
+  .hero-zone--portrait .hc-facts {
+    gap: 3px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}
+
 /* petit ordinateur, tablette en paysage (901 à 1180 px) : un titre un peu plus petit, une carte plus étroite, pour que chaque phrase du titre
    et le libellé des boutons tiennent sur une ligne */
 @media (min-width: 901px) and (max-width: 1180px) {
   .hero-zone--atelier.hero-zone--portrait .hero {
-    --hero-h1-size: clamp(2.2rem, 3.7vw, 2.7rem);
-    grid-template-columns: minmax(0, 1fr) clamp(230px, 24vw, 280px);
+    --card-w: min(clamp(230px, 24vw, 280px), (100svh - var(--header-h) - 48px) / 1.6);
     column-gap: 36px;
+  }
+
+  /* en plus petit corps, la police est un peu plus large : 8,2 % de la colonne */
+  .hero-zone--atelier.hero-zone--portrait .hero h1 {
+    font-size: min(8.2cqi, 10svh);
   }
 
   .hero-zone--portrait .hc-head b {
     font-size: 1.08rem;
   }
 
-  .hero-zone--portrait .hc-head span {
-    font-size: 0.8rem;
+  .hero-zone--portrait .hc-role {
+    font-size: 0.9rem;
+  }
+
+  .hero-zone--portrait .hc-facts li {
+    font-size: 0.76rem;
   }
 }
 
-/* ----- téléphone et tablette : la carte passe en bandeau, au-dessus du titre. Même matière que sur ordinateur (papier de grès, ombre dure
-   orange, nom et métier imprimés en tête ; sans le cartouche, déjà dans l'en-tête), la photo en format paysage recadrée sur le visage. Sans mouvement. ----- */
+/* ----- téléphone et tablette : « l'effet de la carte ». Sur une carte de collection, sous l'image, une boîte de texte dit ce que fait la
+   carte ; le titre de l'accueil est déjà écrit comme deux effets. Il est donc imprimé dans la carte, sous la photo : la
+   carte porte le nom, le visage et la promesse ; le chapô, les boutons et l'avis suivent sur le papier de la page.
+   Un seul titre (h1) dans la page : il n'est pas dupliqué, il change de place. La Hero devient une grille d'une colonne ; le bloc de
+   texte s'efface de la mise en page (display: contents) et ses enfants deviennent des cases de la grille. La carte (nom et photo) occupe
+   la rangée 1, le titre la rangée 2, et le papier de la carte (matière, filet, ombre dure orange) est le ::before de la Hero, étendu sur
+   ces deux rangées. Les sélecteurs commencent par .hero-zone.hero-zone--portrait pour passer devant la composition mobile de
+   HeroAtelier.css (écarts, marges du chapô). Même matière que sur ordinateur, droite, sans le cartouche (déjà dans l'en-tête) ni mouvement. ----- */
 @media (max-width: 900px) {
-  .hero-zone--portrait .hero {
-    display: flex;
-    flex-direction: column;
+  .hero-zone.hero-zone--portrait .hero {
+    --card-w: min(100%, 460px);
+    --card-bleed: 0px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
     gap: 0;
-    padding-top: 20px;
+    padding-top: 16px;
   }
 
-  .hero-zone--portrait .hero-card {
-    order: -1;
-    gap: 10px;
-    width: min(100%, 460px);
-    margin-bottom: 30px;
-    padding: 12px 12px 12px;
-    border-radius: 18px;
+  .hero-zone--portrait .hero-copy {
+    display: contents;
+  }
+
+  /* le papier de la carte, derrière le nom, la photo et le titre */
+  .hero-zone--portrait .hero::before {
+    content: '';
+    grid-row: 1 / 3;
+    grid-column: 1;
+    align-self: stretch;
+    justify-self: stretch;
+    width: var(--card-w);
+    margin-inline: var(--card-bleed);
+    border: 1px solid rgb(18 32 43 / 0.12);
+    border-radius: 20px;
+    background: var(--hc-paper);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.9),
       4px 4px 0 rgb(var(--cta-orange) / 0.85),
       0 26px 44px -30px rgb(12 30 60 / 0.45);
+  }
+
+  /* le dégradé du titre, sans le mélange « différence » du négatif (561 à 700 px) */
+  .hero-zone--portrait .hero h1 :is(.hero-l1, .hero-l2) {
+    mix-blend-mode: normal;
+  }
+
+  .hero-zone--portrait .hero-card {
+    grid-row: 1;
+    grid-column: 1;
+    gap: 10px;
+    width: var(--card-w);
+    margin: 0 var(--card-bleed);
+    padding: 12px 12px 0;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    background: none;
+    box-shadow: none;
     transform: none;
+  }
+
+  /* le papier de la carte est le ::before de la Hero : pas de liseré sur la figure */
+  .hero-zone--portrait .hero-card::after {
+    content: none;
   }
 
   .hero-zone--portrait .hc-head {
@@ -668,59 +892,121 @@
     font-size: 1.12rem;
   }
 
-  .hero-zone--portrait .hc-head span {
-    font-size: 0.84rem;
+  /* le métier remonte sous le nom ; les repères laissent la place au titre */
+  .hero-zone--portrait .hc-head {
+    order: -2;
+    min-height: 0;
   }
 
-  /* le logo est déjà dans l'en-tête du site : pas de cartouche sur la carte */
+  .hero-zone--portrait .hc-foot {
+    display: contents;
+  }
+
+  .hero-zone--portrait .hc-role {
+    order: -1;
+    margin-top: -8px;
+    padding: 0 4px;
+    font: 400 0.84rem/1.35 var(--font-body);
+    color: var(--ink-soft);
+  }
+
+  .hero-zone--portrait .hc-facts {
+    display: none;
+  }
+
   .hero-zone--portrait .hc-mark {
     display: none;
   }
 
   .hero-zone--portrait .hc-photo {
-    border-radius: 11px;
+    border-radius: 12px;
   }
 
-  /* paysage 16:10 : du haut du crâne au col du t-shirt */
+  /* 4:3 : de la tête aux épaules, un peu moins haute pour que le bouton principal tienne dans le premier écran */
   .hero-zone--portrait .hc-photo img {
-    aspect-ratio: 16 / 10;
-    object-position: 50% 20%;
-  }
-}
-
-/* écran court (petit téléphone) : un bandeau plus bas, pour garder le titre dans le premier écran */
-@media (max-width: 900px) and (max-height: 700px) {
-  .hero-zone--portrait .hero-card {
-    margin-bottom: 22px;
+    aspect-ratio: 4 / 3;
+    object-position: 50% 22%;
   }
 
-  .hero-zone--portrait .hc-photo img {
-    aspect-ratio: 16 / 9;
-    object-position: 50% 23%;
+  /* la boîte de texte de la carte : le titre, en dégradé de bleus comme sur les pages de service */
+  .hero-zone.hero-zone--portrait .hero h1 {
+    grid-row: 2;
+    grid-column: 1;
+    box-sizing: border-box;
+    width: var(--card-w);
+    margin: 14px var(--card-bleed) 0;
+    padding: 4px 16px 18px;
+    font-size: clamp(1.95rem, calc(31px + (100vw - 320px) * 0.16), 2.7rem);
   }
 
-  .hero-zone--portrait .hero-copy {
-    align-items: flex-start;
-  }
-
-  .hero-zone--portrait .hero-sub {
+  .hero-zone.hero-zone--portrait .hero-sub {
+    max-width: 36ch;
+    margin: 20px 0 0;
     text-align: left;
   }
 
-  .hero-trust {
+  .hero-zone.hero-zone--portrait .hero-actions {
+    margin-top: 18px;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-trust {
     flex-direction: column;
     gap: 8px;
+    margin-top: 22px;
+  }
+}
+
+/* téléphone : pas d'illustration sous le texte dans cette Hero, donc ni la hauteur d'écran imposée ni la réserve du bas prévues pour elle
+   (HeroAtelier.css) : la Hero s'arrête après l'avis, sans vide à faire défiler */
+@media (max-width: 700px) {
+  .hero-zone.hero-zone--atelier.hero-zone--portrait {
+    min-height: 0;
+    justify-content: flex-start;
+    padding-bottom: 44px;
+  }
+}
+
+/* téléphone : la carte presque pleine largeur (14 px du bord de l'écran), le texte qui suit garde la marge de la page */
+@media (max-width: 560px) {
+  .hero-zone.hero-zone--portrait .hero {
+    --card-bleed: min(0px, calc(14px - var(--edge)));
+    --card-w: calc(100% - 2 * var(--card-bleed));
+  }
+}
+
+/* écran court (petit téléphone) : la photo en bandeau 2:1 (le visage) et une carte plus serrée, pour garder le bouton principal dans l'écran */
+@media (max-width: 900px) and (max-height: 700px) {
+  .hero-zone--portrait .hc-photo img {
+    aspect-ratio: 2 / 1;
+    object-position: 50% 24%;
+  }
+
+  .hero-zone.hero-zone--portrait .hero h1 {
+    margin-top: 10px;
+    padding-top: 2px;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-sub {
+    margin-top: 18px;
+    font-size: 1rem;
+    line-height: 1.42;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-actions {
+    margin-top: 16px;
   }
 }
 
 /* ----- entrée : la carte arrive avec le texte ----- */
 @media (prefers-reduced-motion: no-preference) {
   .hero-card,
-  .hero-trust {
+  .hero-trust,
+  .hero-zone--portrait .hero::before {
     animation: m-hero-in 0.8s var(--ease-out) backwards;
   }
 
-  .hero-card {
+  .hero-card,
+  .hero-zone--portrait .hero::before {
     animation-delay: 0.1s;
   }
 

@@ -2,17 +2,14 @@
 import './ServiceCards.css';
 import './LinkUnder.css';
 import R from './R.astro';
-// Une illustration par domaine, sans fenêtre, avec les formes du site : l'activité bien comprise (arche-porte et son enseigne, question et réponse,
-// bouton de contact) et l'outil qui s'adapte (parcours en étapes, équipe, réglage).
-import artSite from '../assets/cards/site.svg?raw';
-import artLogiciel from '../assets/cards/logiciel.svg?raw';
 
 /* Les deux domaines d'intervention : les sites web et les interfaces de logiciels. L'accueil aide à choisir un chemin, il ne décrit pas toute
    l'offre : chaque carte a une catégorie, un titre, une courte description, éventuellement le public visé, puis, en pied de carte, les pages
    où l'on va (une rangée par destination). Le détail (prestations, livrables, modalités) est sur chaque page de service.
    Trois niveaux d'action sur le site : bouton principal (FrostedCTA), bouton secondaire (LinkUnder, pastille), lien de carte (la liste de
    rangées avec flèche, ci-dessous). Une carte n'a que des liens de ce dernier niveau : un seul geste, répété, plutôt que deux boutons côte à côte.
-   Variante « compact » (bas des études de cas) : sans illustration, titre et description plus courts, pour une navigation contextuelle.
+   Pas d'illustration : la pastille de couleur du surtitre (orange pour les sites, bleu pour les logiciels) distingue les domaines.
+   Variante « compact » (bas des études de cas) : titre et description plus courts, pour une navigation contextuelle.
    Un \n dans un texte devient un retour à la ligne. */
 interface Props {
   compact?: boolean;
@@ -22,7 +19,6 @@ const { compact = false } = Astro.props;
 const full = [
   {
     tone: 'warm',
-    art: artSite,
     kicker: 'Sites web',
     title: 'Votre activité mérite d’être bien comprise.',
     text: 'Un site pour présenter votre offre, répondre aux bonnes questions et faciliter le contact.',
@@ -34,7 +30,6 @@ const full = [
   },
   {
     tone: 'blue',
-    art: artLogiciel,
     kicker: 'Interfaces et logiciels',
     title: 'Des outils qui s’adaptent à ceux qui travaillent.',
     text: 'Des parcours et des écrans conçus autour des usages de vos équipes, en mission de conception ou en renfort d’équipe UX/UI.',
@@ -70,11 +65,6 @@ const cards: any[] = compact ? short : full;
   {
     cards.map((c) => (
       <li class={`card card--${c.tone}`}>
-        {c.art && (
-          <div class="card-art" aria-hidden="true">
-            <Fragment set:html={c.art} />
-          </div>
-        )}
         <p class="card-kicker"><R t={c.kicker} /></p>
         <h3 class="card-title"><R t={c.title} /></h3>
         <p class="card-text"><R t={c.text} /></p>
