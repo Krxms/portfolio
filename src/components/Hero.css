@@ -1062,15 +1062,29 @@
     grid-row: 5;
   }
 
-  /* Parallaxe au mouvement du téléphone (script de Hero.astro) : la carte entière (papier, photo, titre, chapô) glisse de quelques
-     pixels, la photo glisse un peu à l'inverse dans sa fenêtre (la profondeur), et le reflet holographique de l'ordinateur suit
-     l'inclinaison. --tx et --ty valent 0 au repos et sans capteur. */
+  /* Inclinaison au mouvement du téléphone (script de Hero.astro), comme les fonds d'écran en parallaxe d'iOS et d'Android : la carte
+     penche de 5° au plus vers le geste, la photo glisse un peu à l'inverse dans sa fenêtre (la profondeur), et le reflet holographique
+     de l'ordinateur se révèle avec l'inclinaison. La carte est faite de quatre éléments de la grille (le papier, la figure, le titre,
+     le chapô) : chacun tourne autour du centre de la carte entière (--o-x, --o-y, mesurés par le script ; le papier et la brillance,
+     qui couvrent toute la carte, tournent autour de leur propre centre), si bien qu'ils penchent ensemble comme un seul plan.
+     Au repos et sans capteur, --rx et --ry valent 0. */
+  .hero-zone--portrait .hero {
+    --rx: 0deg;
+    --ry: 0deg;
+  }
+
   .hero-zone--portrait .hero::before,
   .hero-zone--portrait .hero::after,
   .hero-zone--portrait .hero-card,
   .hero-zone.hero-zone--portrait .hero h1,
   .hero-zone.hero-zone--portrait .hero-sub {
-    transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  }
+
+  .hero-zone--portrait .hero-card,
+  .hero-zone.hero-zone--portrait .hero h1,
+  .hero-zone.hero-zone--portrait .hero-sub {
+    transform-origin: var(--o-x, 50%) var(--o-y, 50%);
   }
 
   .hero-zone--portrait .hc-photo img {

@@ -15,7 +15,7 @@ const { href = '/contact/', label = 'Parlons de votre projet' } = Astro.props;
 </div>
 
 <script>
-  // Visible tant qu'aucune zone marquée data-sticky-watch (hero, CTA final) n'est à l'écran.
+  // Visible une fois la Hero passée, tant qu'aucune zone marquée data-sticky-watch (CTA final, pied de page) n'est à l'écran.
   const bar = document.querySelector<HTMLElement>('[data-sticky-cta]');
   const watched = document.querySelectorAll('[data-sticky-watch]:not(.hero), .site-footer');
   if (bar && 'IntersectionObserver' in window && watched.length) {
@@ -34,14 +34,48 @@ const { href = '/contact/', label = 'Parlons de votre projet' } = Astro.props;
       { rootMargin: '0px 0px 96px 0px' },
     );
     watched.forEach((el) => io.observe(el));
-    const mark = document.createElement('div');
-    mark.setAttribute('aria-hidden', 'true');
-    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:50vh;pointer-events:none;visibility:hidden';
-    document.body.prepend(mark);
-    new IntersectionObserver(([e]) => {
-      heroShown = e.isIntersecting;
-      update();
-    }).observe(mark);
+    // Pages à rideau (l'accueil, les pages de service qui en ont un) : le bouton n'apparaît que lorsque le haut de la section qui suit
+    // la Hero (sur l'accueil, les offres) a passé le premier tiers de l'écran : son titre est lu, ses cartes arrivent. Un repère de 1 px
+    // posé en haut de cette section est observé dans la fenêtre réduite de ce tiers : il en sort par le haut à ce moment précis.
+    const veil = document.querySelector<HTMLElement>('.curtain > :not(.hero-zone)');
+    if (veil) {
+      const line = () => Math.round(innerHeight * 0.35);
+      heroShown = veil.getBoundingClientRect().top > line();
+      const pin = document.createElement('div');
+      pin.setAttribute('aria-hidden', 'true');
+      pin.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden';
+      if (getComputedStyle(veil).position === 'static') veil.style.position = 'relative';
+      veil.prepend(pin);
+      let pinIo: IntersectionObserver | null = null;
+      const watchPin = () => {
+        pinIo?.disconnect();
+        const top = line();
+        pinIo = new IntersectionObserver(
+          ([e]) => {
+            // hors de la bande : soit monté au-dessus (sous l'en-tête), soit encore sous l'écran
+            heroShown = e.isIntersecting || e.boundingClientRect.top > top;
+            update();
+          },
+          { rootMargin: `-${top + 1}px 0px 0px 0px` },
+        );
+        pinIo.observe(pin);
+      };
+      watchPin();
+      let t = 0;
+      addEventListener('resize', () => {
+        clearTimeout(t);
+        t = window.setTimeout(watchPin, 200);
+      });
+    } else {
+      const mark = document.createElement('div');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:50vh;pointer-events:none;visibility:hidden';
+      document.body.prepend(mark);
+      new IntersectionObserver(([e]) => {
+        heroShown = e.isIntersecting;
+        update();
+      }).observe(mark);
+    }
     update();
     // accueil : le grain du bouton de l'en-tête apparaît avec le défilement (voir Header.css)
     const hdr = document.querySelector<HTMLElement>('[data-header]');

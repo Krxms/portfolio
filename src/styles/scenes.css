@@ -591,3 +591,32 @@
     opacity: 1;
   }
 }
+
+/* ---------- Accueil sur téléphone : défilement naturel ----------
+   Le rideau (la Hero figée, les offres qui montent par-dessus) reste sur ordinateur. Sur téléphone, il déroutait : la page semblait
+   échapper au doigt pendant qu'on lisait encore la carte. La Hero défile donc comme le reste, sans fondu ni recul, et les offres
+   arrivent dessous. */
+@media (max-width: 900px) {
+  .has-scenes .curtain > .hero-zone--atelier {
+    position: relative;
+    top: auto;
+  }
+
+  .css-scroll .hero-zone--atelier :is(.hero, .hm-art),
+  .has-scenes:not(.css-scroll) .hero-zone--atelier :is(.hero, .hm-art) {
+    animation: none;
+    opacity: 1;
+  }
+
+  .has-scenes .hero-zone--atelier .hero > * {
+    scale: none;
+    translate: none;
+    opacity: 1;
+    will-change: auto;
+  }
+
+  .has-scenes .curtain > #services.tile--dark {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

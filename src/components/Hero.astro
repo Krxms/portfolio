@@ -129,17 +129,21 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       const { px, py, on } = cur;
       const s = card.style;
       if (hero && small.matches) {
-        // téléphone : la carte glisse de 5 px au plus, et la brillance du papier (sur la Hero) suit l'inclinaison
+        // téléphone : la carte penche de 5° au plus (sur la Hero, que lisent le papier, le titre et le chapô), la photo glisse de 5 px
+        // dans sa fenêtre, et la brillance du papier suit l'inclinaison
         const h = hero.style;
+        h.setProperty('--rx', `${((0.5 - py) * 10).toFixed(2)}deg`);
+        h.setProperty('--ry', `${((px - 0.5) * 10).toFixed(2)}deg`);
         h.setProperty('--tx', `${((px - 0.5) * 10).toFixed(2)}px`);
         h.setProperty('--ty', `${((py - 0.5) * 10).toFixed(2)}px`);
         h.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
         h.setProperty('--my', `${(py * 100).toFixed(1)}%`);
         h.setProperty('--on', Math.max(0, Math.min(1, on)).toFixed(3));
       }
-      // inclinaison : 6° au plus dans chaque sens
-      s.setProperty('--rx', `${((0.5 - py) * 12).toFixed(2)}deg`);
-      s.setProperty('--ry', `${((px - 0.5) * 12).toFixed(2)}deg`);
+      // inclinaison : 6° au plus dans chaque sens à la souris, 5° au téléphone (la même valeur que le reste de la carte, sur la Hero)
+      const tilt = small.matches ? 10 : 12;
+      s.setProperty('--rx', `${((0.5 - py) * tilt).toFixed(2)}deg`);
+      s.setProperty('--ry', `${((px - 0.5) * tilt).toFixed(2)}deg`);
       s.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
       s.setProperty('--my', `${(py * 100).toFixed(1)}%`);
       // le film glisse moins que le pointeur (37 à 63 %) : il défile comme un reflet, sans sauter
@@ -207,8 +211,8 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       felt = true;
       if (e.beta == null || e.gamma == null || !small.matches || calm.matches) return;
       if (!ref) ref = { b: e.beta, g: e.gamma };
-      ref.b += (e.beta - ref.b) * 0.03;
-      ref.g += (e.gamma - ref.g) * 0.03;
+      ref.b += (e.beta - ref.b) * 0.015;
+      ref.g += (e.gamma - ref.g) * 0.015;
       // 20° de geste suffisent pour aller au bord
       const dx = clamp((e.gamma - ref.g) / 20);
       const dy = clamp((e.beta - ref.b) / 20);
@@ -228,6 +232,22 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
         ref = null;
       }
     };
+    // le centre de la carte entière, dans le repère de chacun de ses éléments (offsetLeft/Top ignorent les transformations en cours), autour duquel la carte penche
+    const parts = hero ? ([card, hero.querySelector('h1'), hero.querySelector('.hero-sub')].filter(Boolean) as HTMLElement[]) : [];
+    const measure = () => {
+      if (!small.matches || !parts.length) return;
+      const box = parts.map((el) => [el.offsetLeft, el.offsetTop, el.offsetLeft + el.offsetWidth, el.offsetTop + el.offsetHeight]);
+      const cx = (Math.min(...box.map((b) => b[0])) + Math.max(...box.map((b) => b[2]))) / 2;
+      const cy = (Math.min(...box.map((b) => b[1])) + Math.max(...box.map((b) => b[3]))) / 2;
+      parts.forEach((el, i) => {
+        el.style.setProperty('--o-x', `${(cx - box[i][0]).toFixed(1)}px`);
+        el.style.setProperty('--o-y', `${(cy - box[i][1]).toFixed(1)}px`);
+      });
+    };
+    if (hero) {
+      measure();
+      new ResizeObserver(measure).observe(hero);
+    }
     if (hero && 'DeviceOrientationEvent' in window && !calm.matches) {
       // le capteur n'est écouté que tant que la Hero est à l'écran
       let inView = false;

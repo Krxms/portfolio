@@ -306,9 +306,9 @@
   }
 }
 
-/* Téléphone : la carte bleue (Interfaces et logiciels) a un fond uni et opaque, sans verre ni franges de couleur autour. */
+/* Téléphone : les deux cartes ont un fond uni et opaque, sans verre ni franges de couleur autour, et la même ombre douce. */
 @media (max-width: 700px) {
-  .cards .card--blue {
+  .cards .card {
     background: #fbfcff;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
