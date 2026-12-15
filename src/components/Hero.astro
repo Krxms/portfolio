@@ -64,6 +64,14 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
     </figcaption>
     <!-- le cartouche du logo seul (A, B dans la gélule bleue), sans fond ni pastille -->
     <svg class="hc-mark" viewBox="30 12 40 76" width="20" height="38" aria-hidden="true"><rect x="31.89" y="13.56" width="36.21" height="72.87" rx="18.11" fill="none" stroke="#19287c" stroke-width="3.13"/><g fill="#19287c"><path transform="translate(40.02 46.87) scale(0.02537 -0.02537)" d="M30 0L282 740L487 740L739 0L577 0L530 145L240 145L192 0ZM283 279L487 279L385 588Z"/><path transform="translate(41.17 72.35) scale(0.02537 -0.02537)" d="M68 0L68 740L410 740Q482 740 531.5 715Q581 690 607 648.5Q633 607 633 557Q633 508 615 475.5Q597 443 571.5 423.5Q546 404 522 397L522 389Q549 383 582 363Q615 343 639 306Q663 269 663 210Q663 158 638.5 110Q614 62 559.5 31Q505 0 418 0ZM384 611L222 611L222 439L384 439Q436 439 460 464Q484 489 484 525Q484 560 460 585.5Q436 611 384 611ZM396 321L222 321L222 129L396 129Q455 129 481.5 157.5Q508 186 508 226Q508 265 481.5 293Q455 321 396 321Z"/></g></svg>
+    {
+      google.length > 0 && (
+        <a class="hc-score" href={googleReviewsUrl || '#avis'} aria-label={`Note Google : ${avgLabel} sur 5`} {...(googleReviewsUrl ? { target: '_blank', rel: 'noopener' } : {})}>
+          <span aria-hidden="true">★</span>
+          {avgLabel}
+        </a>
+      )
+    }
     <div class="hc-photo">
       <img
         src={portrait.src}
@@ -98,7 +106,11 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
   // suit. Les valeurs ne sont pas posées d'un coup : chacune suit sa cible par un ressort amorti (raideur, amortissement), ce qui donne
   // l'inertie d'un objet tenu en main ; à la sortie, la carte revient à plat par le même ressort. Le calcul ne tourne que tant qu'une
   // valeur bouge encore, puis s'arrête. Ni sur écran tactile, ni sur téléphone ou tablette, ni avec les animations réduites.
+  // Sur téléphone et tablette, c'est le mouvement de l'appareil qui pilote le même ressort : la carte glisse de quelques pixels
+  // (parallaxe) et le reflet s'allume tant que l'appareil bouge, puis s'éteint quand il se stabilise (voir onTilt).
   const card = document.querySelector<HTMLElement>('[data-holo]');
+  const hero = card?.closest<HTMLElement>('.hero');
+  const small = matchMedia('(max-width: 900px)');
   const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   if (card) {
@@ -116,6 +128,15 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
     const paint = () => {
       const { px, py, on } = cur;
       const s = card.style;
+      if (hero && small.matches) {
+        // téléphone : la carte glisse de 5 px au plus, et la brillance du papier (sur la Hero) suit l'inclinaison
+        const h = hero.style;
+        h.setProperty('--tx', `${((px - 0.5) * 10).toFixed(2)}px`);
+        h.setProperty('--ty', `${((py - 0.5) * 10).toFixed(2)}px`);
+        h.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        h.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        h.setProperty('--on', Math.max(0, Math.min(1, on)).toFixed(3));
+      }
       // inclinaison : 6° au plus dans chaque sens
       s.setProperty('--rx', `${((0.5 - py) * 12).toFixed(2)}deg`);
       s.setProperty('--ry', `${((px - 0.5) * 12).toFixed(2)}deg`);
@@ -175,5 +196,58 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
       target.on = 0;
       run();
     });
+
+    // ----- téléphone et tablette : le mouvement de l'appareil -----
+    // La référence (la façon dont le téléphone est tenu) suit lentement l'angle réel : seuls les mouvements comptent. La carte
+    // penche donc vers le geste puis revient au centre quand la main se stabilise, et le reflet ne brille que pendant le geste.
+    let ref: { b: number; g: number } | null = null;
+    const clamp = (v: number) => Math.max(-0.5, Math.min(0.5, v));
+    let felt = false;
+    const onTilt = (e: DeviceOrientationEvent) => {
+      felt = true;
+      if (e.beta == null || e.gamma == null || !small.matches || calm.matches) return;
+      if (!ref) ref = { b: e.beta, g: e.gamma };
+      ref.b += (e.beta - ref.b) * 0.03;
+      ref.g += (e.gamma - ref.g) * 0.03;
+      // 20° de geste suffisent pour aller au bord
+      const dx = clamp((e.gamma - ref.g) / 20);
+      const dy = clamp((e.beta - ref.b) / 20);
+      target.px = 0.5 + dx;
+      target.py = 0.5 + dy;
+      target.on = Math.min(1, Math.hypot(dx, dy) * 3.2);
+      card.classList.add('was-lit');
+      run();
+    };
+    let listening = false;
+    const listen = (on: boolean) => {
+      if (on === listening) return;
+      listening = on;
+      if (on) addEventListener('deviceorientation', onTilt);
+      else {
+        removeEventListener('deviceorientation', onTilt);
+        ref = null;
+      }
+    };
+    if (hero && 'DeviceOrientationEvent' in window && !calm.matches) {
+      // le capteur n'est écouté que tant que la Hero est à l'écran
+      let inView = false;
+      new IntersectionObserver(([en]) => {
+        inView = en.isIntersecting;
+        listen(inView && small.matches);
+      }).observe(hero);
+      // iPhone et iPad : Safari n'envoie rien sans autorisation, et ne la demande qu'après un geste. Si aucune mesure n'est arrivée,
+      // on la demande quand on touche la carte (ailleurs, Android notamment, le capteur répond sans rien demander).
+      const ask = (DeviceOrientationEvent as any).requestPermission;
+      if (typeof ask === 'function') {
+        card.addEventListener(
+          'click',
+          () => {
+            if (felt) return;
+            ask.call(DeviceOrientationEvent).catch(() => {});
+          },
+          { once: true },
+        );
+      }
+    }
   }
 </script>

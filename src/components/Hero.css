@@ -922,10 +922,11 @@
     border-radius: 12px;
   }
 
-  /* 4:3 : de la tête aux épaules, un peu moins haute pour que le bouton principal tienne dans le premier écran */
+  /* 4:3 : de l'air au-dessus de la tête jusqu'au haut du t-shirt (dans la photo, la tête va de 16 à 55 % de la hauteur ; le cadre en
+     montre 56 %, à partir de 8 %) */
   .hero-zone--portrait .hc-photo img {
     aspect-ratio: 4 / 3;
-    object-position: 50% 22%;
+    object-position: 50% 18%;
   }
 
   /* la boîte de texte de la carte : le titre, en dégradé de bleus comme sur les pages de service */
@@ -974,11 +975,12 @@
   }
 }
 
-/* écran court (petit téléphone) : la photo en bandeau 2:1 (le visage) et une carte plus serrée, pour garder le bouton principal dans l'écran */
+/* écran court (petit téléphone, ou Safari avec ses barres) : la photo un peu moins haute (7:5), la tête toujours entière, et une carte
+   plus serrée */
 @media (max-width: 900px) and (max-height: 700px) {
   .hero-zone--portrait .hc-photo img {
-    aspect-ratio: 2 / 1;
-    object-position: 50% 24%;
+    aspect-ratio: 7 / 5;
+    object-position: 50% 17%;
   }
 
   .hero-zone.hero-zone--portrait .hero h1 {
@@ -994,6 +996,102 @@
 
   .hero-zone.hero-zone--portrait .hero-actions {
     margin-top: 16px;
+  }
+}
+
+/* la note Google, en haut à droite de la carte : seulement sur téléphone et tablette (sur ordinateur, le logo occupe ce coin) */
+.hc-score {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .hero-zone--portrait .hc-score {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px 5px 9px;
+    border: 1px solid rgb(18 32 43 / 0.1);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.66);
+    font: 600 0.9rem/1 var(--font-body);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .hero-zone--portrait .hc-score span {
+    color: var(--color-cream-500);
+    font-size: 1rem;
+  }
+
+  /* la note est dans la carte : la ligne de preuve sous les boutons ne garde que l'extrait d'avis */
+  .hero-zone--portrait .hero-trust .hero-score {
+    display: none;
+  }
+
+  /* le chapô entre dans la carte, sous le titre ; le papier couvre les trois rangées, les boutons viennent dessous */
+  .hero-zone--portrait .hero::before {
+    grid-row: 1 / 4;
+  }
+
+  .hero-zone.hero-zone--portrait .hero h1 {
+    padding-bottom: 12px;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-sub {
+    grid-row: 3;
+    grid-column: 1;
+    box-sizing: border-box;
+    width: var(--card-w);
+    max-width: none;
+    margin: 0 var(--card-bleed);
+    padding: 0 16px 22px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-actions {
+    grid-row: 4;
+    margin-top: 24px;
+  }
+
+  .hero-zone.hero-zone--portrait .hero-trust {
+    grid-row: 5;
+  }
+
+  /* Parallaxe au mouvement du téléphone (script de Hero.astro) : la carte entière (papier, photo, titre, chapô) glisse de quelques
+     pixels, la photo glisse un peu à l'inverse dans sa fenêtre (la profondeur), et le reflet holographique de l'ordinateur suit
+     l'inclinaison. --tx et --ty valent 0 au repos et sans capteur. */
+  .hero-zone--portrait .hero::before,
+  .hero-zone--portrait .hero::after,
+  .hero-zone--portrait .hero-card,
+  .hero-zone.hero-zone--portrait .hero h1,
+  .hero-zone.hero-zone--portrait .hero-sub {
+    transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+  }
+
+  .hero-zone--portrait .hc-photo img {
+    transform: translate3d(calc(var(--tx, 0px) * -0.9), calc(var(--ty, 0px) * -0.9), 0) scale(1.05);
+  }
+
+  /* la brillance sur tout le papier de la carte (le titre et le chapô compris), au-dessus du texte en lumière douce */
+  .hero-zone--portrait .hero::after {
+    content: '';
+    grid-row: 1 / 4;
+    grid-column: 1;
+    align-self: stretch;
+    justify-self: stretch;
+    z-index: 3;
+    width: var(--card-w);
+    margin-inline: var(--card-bleed);
+    border-radius: 20px;
+    background: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.75) 0%, rgb(255 255 255 / 0.16) 30%, rgb(20 30 70 / 0.12) 100%);
+    mix-blend-mode: soft-light;
+    opacity: calc(var(--on, 0) * 0.55);
+    pointer-events: none;
   }
 }
 
