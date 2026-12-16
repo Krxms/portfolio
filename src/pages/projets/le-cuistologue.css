@@ -98,7 +98,7 @@
 
 .pj-results h3 {
   margin: 0 0 var(--space-5);
-  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  font-size: var(--h4-size);
   letter-spacing: -0.02em;
   color: #fff;
 }
@@ -197,7 +197,7 @@
 .pj-brief-copy h2 {
   max-width: 15ch;
   margin: 0;
-  font-size: clamp(2.1rem, 3.8vw, 3.3rem);
+  font-size: var(--h2-size);
   line-height: 1.04;
   letter-spacing: -0.021em;
   text-wrap: balance;
@@ -355,7 +355,7 @@
 
 .pj-sec-head h2 {
   margin: 0;
-  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-size: var(--h2-size);
   line-height: 1.05;
   letter-spacing: -0.021em;
 }
@@ -553,7 +553,7 @@
 
 .pj-visit-head h2 {
   margin: 0;
-  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-size: var(--h2-size);
   line-height: 1.05;
   letter-spacing: -0.021em;
 }

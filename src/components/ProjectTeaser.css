@@ -59,7 +59,7 @@
 
 .sc-title h2 {
   max-width: none;
-  font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+  font-size: var(--h2-size);
   line-height: 0.98;
   letter-spacing: -0.021em;
 }
@@ -848,7 +848,7 @@
 /* ---------- Accueil : la version brève (titre, scène, légende) ---------- */
 .project-tile--brief .sc-title h2 {
   max-width: 18ch;
-  font-size: clamp(2rem, 4.6vw, 3.8rem);
+  font-size: var(--h2-size);
   line-height: 1.02;
   text-wrap: balance;
 }

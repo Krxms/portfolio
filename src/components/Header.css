@@ -124,8 +124,9 @@
   user-select: none;
 }
 
-/* Survol : le libellé monte et s'efface, sa copie en gras arrive du bas (0,16 s). Le lien actif est en bleu, en gras, avec un trait
-   coloré dessous. */
+/* Survol : le libellé monte et s'efface, sa copie en gras arrive du bas (0,16 s). Le lien actif est en bleu profond (céruléen 800), en
+   gras, avec un trait de la même couleur dessous : le céruléen 600 descendait à 4,1 : 1 quand le verre de l'en-tête passe sur une
+   section sombre. */
 .nl {
   position: relative;
   display: inline-block;
@@ -147,7 +148,8 @@
   top: 0;
   transform: translate(-50%, 140%);
   font-weight: 700;
-  color: var(--signal);
+  /* le même bleu profond que le lien actif : au survol comme à l'arrêt, le lien garde son contraste sur une section sombre */
+  color: var(--color-cerulean-800);
 }
 
 .header-nav a:not(.btn):not([aria-current]):hover .nl-a,
@@ -162,7 +164,7 @@
 }
 
 .header-nav a:not(.btn)[aria-current] {
-  color: var(--signal);
+  color: var(--color-cerulean-800);
 }
 
 .header-nav a:not(.btn)[aria-current] .nl-a {
@@ -177,7 +179,7 @@
   bottom: 0;
   height: 2px;
   border-radius: 2px;
-  background: var(--signal);
+  background: currentColor;
 }
 
 @media (prefers-reduced-motion: reduce) {

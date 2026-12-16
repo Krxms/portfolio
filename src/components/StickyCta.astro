@@ -15,7 +15,8 @@ const { href = '/contact/', label = 'Parlons de votre projet' } = Astro.props;
 </div>
 
 <script>
-  // Visible une fois la Hero passée, tant qu'aucune zone marquée data-sticky-watch (CTA final, pied de page) n'est à l'écran.
+  // Visible une fois la Hero passée, tant qu'aucune zone marquée data-sticky-watch (CTA final, pied de page) n'est à l'écran, et
+  // seulement quand on remonte : en descendant, il se retire.
   const bar = document.querySelector<HTMLElement>('[data-sticky-cta]');
   const watched = document.querySelectorAll('[data-sticky-watch]:not(.hero), .site-footer');
   if (bar && 'IntersectionObserver' in window && watched.length) {
@@ -25,7 +26,16 @@ const { href = '/contact/', label = 'Parlons de votre projet' } = Astro.props;
     // Un repère invisible couvre la première moitié d'écran de la page : tant qu'il est visible, la Hero l'est aussi. Un observateur
     // suffit, sans lire la position à chaque événement de défilement (ce qui forçait un recalcul des styles à chaque image).
     let heroShown = scrollY < innerHeight * 0.5;
-    const update = () => bar.classList.toggle('is-visible', !heroShown && inView.size === 0);
+    // Sens du défilement : le bouton se retire quand on descend (il ne couvre plus le texte qu'on lit) et revient dès qu'on remonte.
+    // Il ne quitte pas l'écran sous le focus clavier : un lien qui disparaît sous le curseur de tabulation désoriente.
+    let goingDown = false;
+    let shown: boolean | null = null;
+    const update = () => {
+      const next = !heroShown && inView.size === 0 && (!goingDown || bar.contains(document.activeElement));
+      if (next === shown) return;
+      shown = next;
+      bar.classList.toggle('is-visible', next);
+    };
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
@@ -77,6 +87,26 @@ const { href = '/contact/', label = 'Parlons de votre projet' } = Astro.props;
       }).observe(mark);
     }
     update();
+    // Un seul écouteur passif qui ne lit que scrollY (aucune lecture de mise en page) et ne touche au DOM qu'au changement de sens.
+    // Le repère suit le point le plus avancé dans le sens courant ; il faut s'en éloigner de 10 px dans l'autre sens pour basculer,
+    // ce qui ignore les tremblements du doigt et le rebond élastique de Safari.
+    const SLACK = 10;
+    let anchor = scrollY;
+    addEventListener(
+      'scroll',
+      () => {
+        const y = scrollY;
+        if (goingDown ? y > anchor : y < anchor) anchor = y;
+        else if (Math.abs(y - anchor) >= SLACK) {
+          goingDown = !goingDown;
+          anchor = y;
+          update();
+        }
+      },
+      { passive: true },
+    );
+    bar.addEventListener('focusin', update);
+    bar.addEventListener('focusout', () => requestAnimationFrame(update));
     // accueil : le grain du bouton de l'en-tête apparaît avec le défilement (voir Header.css)
     const hdr = document.querySelector<HTMLElement>('[data-header]');
     if (hdr && document.querySelector('.hero') && !document.documentElement.classList.contains('css-scroll')) {

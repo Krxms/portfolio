@@ -58,7 +58,7 @@
 
 .card-title {
   margin-top: var(--space-2);
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-size: var(--h3-size);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -239,10 +239,6 @@
   }
 
 
-  .card-title {
-    font-size: 1.5rem;
-  }
-
   .card-text {
     font-size: 15.5px;
     line-height: 1.68;
@@ -292,18 +288,8 @@
 /* ---------- Variante « compact » : cartes de navigation contextuelle (bas des études de cas) ----------
    Sans illustration : une catégorie, un titre court, une phrase, les pages où l'on va. Un petit repère de couleur (celui de l'affiche de
    l'accueil) garde l'identité de chaque domaine. */
-.cards--compact .card-title {
-  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
-}
-
 .cards--compact .card-text {
   margin-top: var(--space-3);
-}
-
-@media (max-width: 700px) {
-  .cards--compact .card-title {
-    font-size: 1.35rem;
-  }
 }
 
 /* Téléphone : les deux cartes ont un fond uni et opaque, sans verre ni franges de couleur autour, et la même ombre douce. */

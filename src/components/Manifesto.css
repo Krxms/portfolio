@@ -2,7 +2,7 @@
   max-width: 17ch;
   margin-inline: auto;
   text-align: center;
-  font-size: clamp(2.3rem, 6.6vw, 5.2rem);
+  font-size: var(--h2-size);
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.024em;
@@ -170,7 +170,7 @@
 
 .proof h3 {
   margin: 0;
-  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  font-size: var(--h4-size);
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
@@ -285,7 +285,6 @@
 
 @media (max-width: 760px) {
   .manifesto-quote {
-    font-size: clamp(2rem, 9vw, 2.5rem);
     max-width: 15ch;
   }
 
@@ -334,10 +333,6 @@
 
   .proof:nth-child(even) p {
     margin-left: auto;
-  }
-
-  .proof h3 {
-    font-size: 1.25rem;
   }
 
   .proof p {

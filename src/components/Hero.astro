@@ -9,7 +9,8 @@ import { reviews, googleReviewsUrl } from '../data/reviews';
 /* Hero de l'accueil, « signature » : le texte à gauche, et à droite le portrait d'Antoine en carte de collection (nom et métier imprimés
    dessous, reflet irisé au survol). Sur téléphone et tablette, le titre passe dans la carte, sous la photo (Hero.css). Le lieu n'est plus affiché ici : il vit dans le titre de la page, la description, les données
    structurées, le pied de page et la page locale.
-   Sous les boutons, une seule ligne de preuve : la note Google et un extrait exact d'un avis réel (src/data/reviews.ts). */
+   Sous les boutons, une seule ligne de preuve : la note Google et un extrait exact d'un avis réel (src/data/reviews.ts) ; tant qu'il y
+   a moins de cinq avis Google, l'extrait passe devant la note (SCORE_BIG_FROM). */
 const portrait = await responsive(portraitSrc, [120, 360, 520, 720, 960], '(min-width: 901px) min(30vw, 390px), min(calc(100vw - 52px), 436px)');
 
 const google = reviews.filter((r) => r.source === 'Google');
@@ -20,6 +21,12 @@ const avgLabel = avg.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximum
 const quoteReview = reviews.find((r) => r.project === 'le-cuistologue');
 const QUOTE = 'Le résultat correspond vraiment à ce que j’avais en tête, et même mieux sur certains aspects.';
 const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
+
+// Moins de cinq avis Google : l'avis passe devant la note (même seuil que la section des avis, Reviews.astro)
+const SCORE_BIG_FROM = 5;
+const few = google.length < SCORE_BIG_FROM;
+// l'ordre des deux pièces de la preuve, dans le code comme à l'écran
+const trustOrder = few && quote ? ['quote', 'score'] : ['score', 'quote'];
 ---
 
 <section class="hero wrap" data-sticky-watch>
@@ -95,15 +102,22 @@ const quote = quoteReview && quoteReview.text.includes(QUOTE) ? QUOTE : '';
     {
       google.length > 0 && (
         <div class="hero-trust">
-          <a class="hero-score" href={googleReviewsUrl || '#avis'} {...(googleReviewsUrl ? { target: '_blank', rel: 'noopener' } : {})}>
-            <span class="hero-stars" aria-hidden="true">★★★★★</span>
-            <span>{avgLabel} sur Google</span>
-          </a>
-          {quote && quoteReview && (
-            <blockquote class="hero-quote">
-              <p>« {quote} »</p>
-              <footer>{quoteReview.author}, Le Cuistologue</footer>
-            </blockquote>
+          {/* peu d'avis : l'extrait d'abord, la note ensuite (à l'écran comme dans l'ordre de lecture) */}
+          {trustOrder.map((part) =>
+            part === 'score' ? (
+              <a class="hero-score" href={googleReviewsUrl || '#avis'} {...(googleReviewsUrl ? { target: '_blank', rel: 'noopener' } : {})}>
+                <span class="hero-stars" aria-hidden="true">★★★★★</span>
+                <span>{avgLabel} sur Google</span>
+              </a>
+            ) : (
+              quote &&
+              quoteReview && (
+                <blockquote class="hero-quote">
+                  <p>« {quote} »</p>
+                  <footer>{quoteReview.author}, Le Cuistologue</footer>
+                </blockquote>
+              )
+            )
           )}
         </div>
       )

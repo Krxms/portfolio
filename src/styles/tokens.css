@@ -92,8 +92,18 @@
   /* Signature display face — titre du hero uniquement */
   --font-display: 'Bricolage Grotesque', 'Bricolage Fallback', 'Be Vietnam Pro', sans-serif;
   /* Titres h1 à h3 : Bricolage Grotesque (Funnel Display a été testée puis retirée). */
-  /* Taille des titres h1 de la Hero et des en-têtes de page : une seule valeur pour tous (téléphone ici, ordinateur plus bas). */
-  --h1-size: clamp(1.9rem, 9.4vw, 3.4rem);
+  /* Échelle des titres : quatre tailles pour tout le site. Chacune va de sa valeur à 375 px de large à sa valeur à 1440 px, en ligne
+     droite entre les deux (pente et base calculées sur ces deux largeurs), puis reste plafonnée au-delà de 1440 px.
+       h1  36 → 72 px : titres de la Hero et des en-têtes de page
+       h2  28 → 48 px : titres de section, nom du projet, appel final
+       h3  22 → 28 px : sous-titres qui faisaient 24 px ou plus sur ordinateur
+       h4  18 → 20 px : petits sous-titres (étapes, engagements, listes)
+     Sur téléphone l'échelle est resserrée (les rapports de l'ordinateur donneraient des sous-titres de 14 px) ; l'ordre h1 > h2 > h3 > h4 est
+     le même. */
+  --h1-size: clamp(2.25rem, 1.4577rem + 3.3803vw, 4.5rem);
+  --h2-size: clamp(1.75rem, 1.3099rem + 1.8779vw, 3rem);
+  --h3-size: clamp(1.375rem, 1.243rem + 0.5634vw, 1.75rem);
+  --h4-size: clamp(1.125rem, 1.081rem + 0.1878vw, 1.25rem);
   --font-title: 'Bricolage Grotesque', 'Bricolage Fallback', 'Be Vietnam Pro', sans-serif;
   /* Be Vietnam Pro — tout le reste du site */
   --font-body: 'Be Vietnam Pro', 'BVP Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -127,11 +137,5 @@
 @media (max-width: 560px) {
   :root {
     --header-h: 64px;
-  }
-}
-
-@media (min-width: 901px) {
-  :root {
-    --h1-size: clamp(2.5rem, 4.8vw, 4.5rem);
   }
 }

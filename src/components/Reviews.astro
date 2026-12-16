@@ -6,7 +6,8 @@ import LinkUnder from './LinkUnder.astro';
 
 /* Le bloc d'avis : rien n'est affiché tant qu'aucun avis ne correspond (voir src/data/reviews.ts).
    Sans `project` : tous les avis (accueil, sous « Qui suis-je »). Avec `project` : seulement ceux de ce projet (étude de cas).
-   Mise en page : à gauche le titre, la note Google et les liens (même lien fléché que « Voir mon parcours ») ; à droite les avis. */
+   Mise en page : à gauche le titre, la note Google et les liens (même lien fléché que « Voir mon parcours ») ; à droite les avis.
+   Avec moins de cinq avis Google, la note quitte la colonne de gauche et passe sous les avis, en petit (voir SCORE_BIG_FROM). */
 interface Props {
   project?: string;
   title?: string;
@@ -19,17 +20,25 @@ const google = reviews.filter((r) => r.source === 'Google');
 const avg = google.length ? google.reduce((s, r) => s + r.rating, 0) / google.length : 0;
 const avgLabel = avg.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+
+/* Tant que la note repose sur moins de cinq avis Google, un grand chiffre affaiblit la preuve : l'avis passe devant (citation, auteur)
+   et la note se range dessous, à la taille du texte courant (.rv-tile--few, Reviews.css). Le grand chiffre revient à partir de cinq
+   avis, sans rien changer d'autre que les données. Même seuil dans la Hero de l'accueil (Hero.astro). */
+const SCORE_BIG_FROM = 5;
+const few = google.length < SCORE_BIG_FROM;
+// où va la note : sous le titre (grand chiffre) ou après les avis (en petit) ; le balisage est le même aux deux places
+const scoreAt = google.length === 0 ? '' : few ? 'after' : 'head';
 ---
 
 {
   list.length > 0 && (
-    <section class="tile tile--light rv-tile" id="avis" aria-labelledby="avis-title">
+    <section class:list={['tile tile--light rv-tile', { 'rv-tile--few': few }]} id="avis" aria-labelledby="avis-title">
       <div class="wrap tile-inner rv-grid">
         <div class="rv-aside">
           <div class="rv-head">
           <p class="tile-label">Avis clients</p>
           <h2 id="avis-title">{title}</h2>
-          {google.length > 0 && (
+          {scoreAt === 'head' && (
             <p class="rv-score">
               <span class="rv-score-n">{avgLabel}</span>
               <span class="rv-score-meta">
@@ -62,6 +71,17 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
             </li>
           ))}
         </ul>
+
+        {/* peu d'avis : la note vient après l'avis, dans l'ordre de lecture comme à l'écran */}
+        {scoreAt === 'after' && (
+          <p class="rv-score">
+            <span class="rv-score-n">{avgLabel}</span>
+            <span class="rv-score-meta">
+              <span class="rv-stars" role="img" aria-label={`${avgLabel} sur 5`}>{stars(avg)}</span>
+              <span>{google.length} avis sur Google</span>
+            </span>
+          </p>
+        )}
       </div>
     </section>
   )

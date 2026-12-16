@@ -1,0 +1,77 @@
+/* Sommaire des CGV : un encadré sobre dans le style de la page (couleurs, filet et rayon de .legal-body .note, texte de legal.css).
+   Même largeur que le texte des articles ; deux colonnes sur ordinateur (22 entrées), une sur téléphone, au pouce. */
+.cgv-toc {
+  max-width: 720px;
+  margin-bottom: 50px;
+  padding: 20px 24px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-soft);
+}
+
+.cgv-toc-title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.cgv-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 32px;
+}
+
+.cgv-toc li {
+  break-inside: avoid;
+}
+
+.cgv-toc a {
+  display: block;
+  padding: 5px 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.cgv-toc a:hover {
+  color: var(--signal-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* l'ancre s'arrête sous l'en-tête collant : scroll-padding-top de global.css (112 px, 90 px jusqu'à 700 px) couvre l'en-tête de
+   100 px puis de 64 px sous 560 px ; entre 561 et 700 px, l'en-tête garde 100 px, d'où ce complément */
+@media (min-width: 561px) and (max-width: 700px) {
+  .legal-body h2[id] {
+    scroll-margin-top: calc(var(--header-h) - 90px + 12px);
+  }
+}
+
+@media (max-width: 600px) {
+  .cgv-toc {
+    padding: 16px 18px 10px;
+  }
+
+  .cgv-toc ul {
+    columns: 1;
+  }
+
+  /* cibles tactiles d'au moins 44 px, séparées d'un filet */
+  .cgv-toc li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .cgv-toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}

@@ -143,7 +143,7 @@
 
 .tile h2 {
   max-width: 18ch;
-  font-size: clamp(2.2rem, 5.6vw, 4.4rem);
+  font-size: var(--h2-size);
   font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.024em;
@@ -218,10 +218,6 @@
     margin-bottom: 28px;
   }
 
-  .tile h2 {
-    font-size: clamp(1.9rem, 8.6vw, 2.4rem);
-  }
-
   .tile-sub {
     margin-top: var(--space-3);
     font-size: 1.04rem;
@@ -284,6 +280,11 @@
   #faq .tile-sub {
     max-width: none;
     margin-inline: 0;
+  }
+
+  /* à 28 px, « Un site pour votre activité. » tient sur une ligne : « balance » laissait alors « métiers. » seul sur la dernière */
+  #services .tile-head h2 {
+    text-wrap: pretty;
   }
 }
 

@@ -218,7 +218,8 @@
 
 .ct-form h2 {
   margin: 0;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  /* titre d'un formulaire dans son panneau, pas d'une section : le cran des sous-titres */
+  font-size: var(--h3-size);
   line-height: 1.1;
   letter-spacing: -0.021em;
 }
@@ -543,10 +544,6 @@ textarea[aria-invalid='true'] {
     flex-direction: column;
     justify-content: center;
     padding: clamp(20px, 3.4svh, 40px) clamp(24px, 2.8vw, 44px);
-  }
-
-  .ct-form h2 {
-    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
   }
 
   .form-hint {

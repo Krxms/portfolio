@@ -53,26 +53,14 @@
    de ce bleu. La ligne de rôle, la première ligne du titre et la réassurance restent en noir, sans négatif. */
 .hero {
   --neg-signal: #d29d5b;
-  --hero-h1-size: clamp(2rem, 10.3vw, 3.8rem);
-}
-
-/* téléphone : le titre grandit plus vite avec la largeur (34 px à 320 px, 44,5 px à 390 px, plafonné à 47 px) ; « prennent forme. » reste sur une ligne */
-@media (max-width: 700px) {
-  .hero {
-    --hero-h1-size: clamp(2rem, calc(34px + (100vw - 320px) * 0.15), 2.95rem);
-  }
-}
-
-@media (min-width: 901px) {
-  .hero {
-    --hero-h1-size: clamp(3.1rem, 6.4vw, 6.1rem);
-  }
+  /* le titre de la Hero suit l'échelle commune des titres (tokens.css) */
+  --hero-h1-size: var(--h1-size);
 }
 
 .hero h1 {
   margin-bottom: 0.18em;
   font-family: var(--font-title);
-  /* le titre de la Hero est plus installé que celui des en-têtes de page : plus grand, graisse « black » (800, la plus lourde de Bricolage Grotesque) */
+  /* même taille que les en-têtes de page (--h1-size), graisse « black » (800, la plus lourde de Bricolage Grotesque) */
   font-size: var(--hero-h1-size);
   font-weight: 800;
   line-height: 0.98;
@@ -414,8 +402,9 @@
   text-underline-offset: 0.2em;
 }
 
+/* corail 600 : l'orange clair (crème 500) ne donnait que 1,9 : 1 sur le papier */
 .hero-stars {
-  color: var(--color-cream-500);
+  color: var(--color-corail-600);
   letter-spacing: 0.08em;
 }
 
@@ -780,10 +769,10 @@
     margin-top: clamp(14px, 2.6svh, 26px);
   }
 
-  /* chaque phrase sur une ligne : 8,6 % de la colonne laisse une petite marge (la taille optique de la police élargit un peu les lettres
-     en grand corps) */
+  /* la taille de l'échelle (--h1-size) ; dans une colonne étroite ou un écran bas, elle descend pour que chaque phrase tienne sur une
+     ligne : 8,6 % de la colonne laisse une petite marge (la taille optique de la police élargit un peu les lettres en grand corps) */
   .hero-zone--atelier.hero-zone--portrait .hero h1 {
-    font-size: min(8.6cqi, 10svh, 6.4rem);
+    font-size: min(var(--h1-size), 8.6cqi, 10svh);
   }
 
   .hero-zone--portrait .hero h1 :is(.hero-l1, .hero-l2) {
@@ -838,7 +827,7 @@
 
   /* en plus petit corps, la police est un peu plus large : 8,2 % de la colonne */
   .hero-zone--atelier.hero-zone--portrait .hero h1 {
-    font-size: min(8.2cqi, 10svh);
+    font-size: min(var(--h1-size), 8.2cqi, 10svh);
   }
 
   .hero-zone--portrait .hc-head b {
@@ -1021,7 +1010,7 @@
     box-sizing: border-box;
     margin: 14px 0 0;
     padding: 4px 16px 18px;
-    font-size: clamp(1.95rem, calc(31px + (100vw - 320px) * 0.16), 2.7rem);
+    font-size: var(--h1-size);
   }
 
   .hero-zone.hero-zone--portrait .hero-sub {
@@ -1132,8 +1121,9 @@
     text-decoration: none;
   }
 
+  /* l'étoile, dans la couleur de celles de la preuve et des avis (corail 600, lisible sur la pastille claire) */
   .hero-zone--portrait .hc-score span {
-    color: var(--color-cream-500);
+    color: var(--color-corail-600);
     font-size: 1rem;
   }
 

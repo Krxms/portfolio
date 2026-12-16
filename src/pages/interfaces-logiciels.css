@@ -505,7 +505,7 @@
 }
 
 .il-task h3 {
-  font-size: clamp(1.1rem, 1.4vw, 1.25rem);
+  font-size: var(--h4-size);
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: #fff;
@@ -560,7 +560,6 @@
 
   .il-task h3 {
     margin-top: 4px;
-    font-size: 1.05rem;
   }
 
   .il-task p {

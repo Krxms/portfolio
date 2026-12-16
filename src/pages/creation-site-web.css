@@ -75,7 +75,7 @@
 /* Audit : la méthode et ses limites, sous les engagements (même filet que .cs-start), un court titre puis quatre paragraphes */
 .cs-limits h3 {
   margin: 0 0 var(--space-3);
-  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+  font-size: var(--h4-size);
   line-height: 1.3;
   color: #fff;
 }
@@ -810,7 +810,7 @@
 }
 
 .cs-deliv h3 {
-  font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+  font-size: var(--h4-size);
   line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -940,7 +940,7 @@
 
 .cs-lv h3 {
   margin-top: 8px;
-  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-size: var(--h3-size);
   line-height: 1.1;
   letter-spacing: -0.025em;
   color: #fff;
@@ -1061,7 +1061,7 @@
 }
 
 .cs-commit h3 {
-  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  font-size: var(--h4-size);
   letter-spacing: -0.02em;
   color: #fff;
 }
@@ -1368,7 +1368,6 @@
 
   .cs-lv h3 {
     margin-top: 10px;
-    font-size: 1.6rem;
   }
 
   .cs-lv-main p:not(.cs-level-n) {
@@ -1732,7 +1731,7 @@
 .cs-when > h3 {
   color: var(--ink);
   margin-bottom: clamp(20px, 2.6vw, 32px);
-  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-size: var(--h3-size);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }

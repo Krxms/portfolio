@@ -16,10 +16,19 @@
     transition: transform 0.3s var(--ease-out), visibility 0s linear 0.3s;
   }
 
+  /* hors de is-visible, visibility: hidden (après la glissade) retire le lien de l'ordre de tabulation et des lecteurs d'écran */
   .sticky-cta.is-visible {
     transform: none;
     visibility: visible;
     transition: transform 0.3s var(--ease-out);
+  }
+
+  /* mouvement réduit : il apparaît et disparaît sur place, sans glisser */
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-cta,
+    .sticky-cta.is-visible {
+      transition: none;
+    }
   }
 
   /* une pastille qui flotte au-dessus du contenu, au pouce */

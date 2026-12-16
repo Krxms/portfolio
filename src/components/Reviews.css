@@ -27,7 +27,7 @@
 }
 
 .rv-aside h2 {
-  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-size: var(--h2-size);
   text-wrap: balance;
 }
 
@@ -54,11 +54,54 @@
   color: var(--ink-soft);
 }
 
+/* Moins de cinq avis (.rv-tile--few, posée par Reviews.astro selon le nombre d'avis Google) : la note passe sous les avis, sur une
+   ligne, à la taille du texte courant. La colonne de gauche (titre et liens) couvre les deux rangées. La note se tient à 48 px de la
+   carte : plus près, l'ombre douce de la carte fonçait le papier sous les étoiles (4,4 : 1). */
+.rv-tile--few .rv-grid {
+  row-gap: var(--space-7);
+}
+
+.rv-tile--few .rv-aside {
+  grid-row: 1 / span 2;
+}
+
+.rv-tile--few .rv-score {
+  grid-column: 2;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  padding-left: clamp(24px, 3.4vw, 40px);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.rv-tile--few .rv-score-n {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.rv-tile--few .rv-score-meta {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: inherit;
+}
+
+.rv-tile--few .rv-score .rv-stars {
+  font-size: inherit;
+}
+
+/* corail 600, comme les étoiles de la Hero : l'orange d'avant (#c9650f) restait sous 4,5 : 1 sur le papier et sur la carte */
 .rv-stars {
   margin: 0;
   font-size: 18px;
   letter-spacing: 0.12em;
-  color: #c9650f;
+  color: var(--color-corail-600);
 }
 
 .rv-links {
@@ -178,6 +221,25 @@
 
   .rv {
     grid-area: list;
+  }
+
+  /* peu d'avis : titre, avis, note (centrée comme les liens), liens */
+  .rv-tile--few .rv-grid {
+    grid-template-areas: 'head' 'list' 'score' 'links';
+    row-gap: var(--space-6);
+  }
+
+  /* 48 px sous la carte, hors de son ombre, comme sur ordinateur */
+  .rv-tile--few .rv-score {
+    grid-area: score;
+    justify-content: center;
+    margin-top: var(--space-4);
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .rv-tile--few .rv-score-meta {
+    justify-content: center;
   }
 
   /* mobile : la pastille et le lien sur une même ligne, centrés */

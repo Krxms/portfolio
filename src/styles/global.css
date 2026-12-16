@@ -95,6 +95,20 @@ h3 {
   text-wrap: balance;
 }
 
+/* Taille par défaut de chaque niveau (échelle de tokens.css) : un titre sans règle propre prend celle de son niveau. Un h3 de petite taille
+   (étapes, engagements, listes) passe à var(--h4-size) dans sa feuille. */
+h1 {
+  font-size: var(--h1-size);
+}
+
+h2 {
+  font-size: var(--h2-size);
+}
+
+h3 {
+  font-size: var(--h3-size);
+}
+
 /* Bricolage Grotesque pour tous les titres h1 à h3 (--font-title) ; le corps de texte, la navigation et les boutons restent en Be Vietnam Pro. */
 h1,
 h2,

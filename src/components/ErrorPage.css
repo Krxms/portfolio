@@ -60,7 +60,7 @@
   margin: 0;
   max-width: 18ch;
   font-family: var(--font-title);
-  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  font-size: var(--h1-size);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.03em;

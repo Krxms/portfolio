@@ -245,9 +245,7 @@
 
   /* ----- le texte à gauche ----- */
   .hero-zone--atelier .hero {
-    /* « Vos clients comprennent. » est plus long que l'ancien titre : chaque phrase tient sur une ligne, à gauche de la composition
-       (environ 760 px à 1440 px de large) */
-    --hero-h1-size: clamp(3.3rem, 5.3vw, 5.8rem);
+    /* le titre suit l'échelle commune (--h1-size, posé dans Hero.css) : chaque phrase tient sur une ligne, à gauche de la composition */
     align-items: flex-start;
     text-align: left;
     /* même largeur et mêmes bords que le quadrillage : le texte s'aligne sur le cadre */
@@ -760,12 +758,6 @@
     vertical-align: middle;
     background: #ee8532;
     translate: 0 -1px;
-  }
-
-  /* « Vos clients comprennent. / Vos équipes avancent. » : chaque phrase commence sa ligne et se coupe d'elle-même. La taille suit la largeur
-     pour que le plus long mot (« comprennent. ») occupe environ 93 % de la colonne (375, 390 et 430 px : 4 lignes). */
-  .hero-zone--atelier .hero {
-    --hero-h1-size: clamp(2.25rem, calc(13vw - 5px), 3.2rem);
   }
 
   .hero-zone--atelier .hero-sub {

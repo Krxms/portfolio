@@ -31,11 +31,11 @@
   margin-bottom: var(--space-2);
 }
 
-/* le titre est une phrase (« Je conçois. Je réalise. Vous savez à qui vous parlez. ») et non plus le seul nom : un cran plus petit,
-   et des lignes équilibrées pour ne pas couper « Je / réalise » */
+/* le titre est une phrase (« Je conçois. Je réalise. Vous savez à qui vous parlez. ») et non plus le seul nom : des lignes équilibrées
+   pour ne pas couper « Je / réalise » */
 .about h2 {
   max-width: none;
-  font-size: clamp(2.2rem, 3.8vw, 3.3rem);
+  font-size: var(--h2-size);
   text-wrap: balance;
 }
 
@@ -67,7 +67,7 @@
 
 .about-values h3 {
   margin-top: var(--space-2);
-  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-size: var(--h3-size);
   letter-spacing: -0.02em;
 }
 
@@ -188,10 +188,6 @@
 
   .about-grid {
     gap: var(--space-5);
-  }
-
-  .about h2 {
-    font-size: clamp(2rem, 9vw, 2.6rem);
   }
 
   .about-lead {

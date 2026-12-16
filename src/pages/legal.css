@@ -9,7 +9,7 @@
 }
 
 .legal-page .page-head h1 {
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-size: var(--h1-size);
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -38,8 +38,10 @@
 
 .legal-body h2 {
   font-family: var(--font-body);
-  font-size: 19px;
+  /* intertitres d'articles (jusqu'à 22 par page, dans la police du texte) : le plus petit cran de l'échelle des titres, pas celui des sections */
+  font-size: var(--h4-size);
   font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
 }
 
