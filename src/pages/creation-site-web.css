@@ -923,19 +923,9 @@
   border-bottom: 0;
 }
 
-/* le surtitre prend la barre orange de la Hero */
+/* le surtitre (« Je m'en occupe »…) : sa couleur suffit, sans trait orange devant lui ; le texte commence au bord de la colonne */
 .cs-lv .cs-level-n {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   color: #ffc79b;
-}
-
-.cs-lv .cs-level-n::before {
-  content: '';
-  width: 24px;
-  height: 3px;
-  background: #ee8532;
 }
 
 .cs-lv h3 {
@@ -1381,6 +1371,52 @@
     margin: auto 12px 0;
     padding: var(--space-4) 0 0;
     border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+}
+
+/* Ordinateur : chaque ligne garde sa jauge (la logique ne change pas : ma part à gauche, la vôtre à droite), dans la matière de la réglette
+   mobile, adaptée au fond bleu. La piste est une rainure creusée dans le panneau (ombre bleu nuit à l'intérieur, lèvre claire dessous) ; le
+   remplissage va de l'orange à un bleu clair (votre part ; il se détache du fond et de la perle) sur toute la longueur de la piste, et seule ma
+   part en est découverte (clip-path), si bien que le bleu n'apparaît qu'au bout d'une jauge pleine. La poignée est une perle blanche bombée : ici on ne la manie pas, elle n'a donc ni le cercle
+   orange ni le creux de la pastille mobile, qui invitent à la pousser. */
+@media (min-width: 701px) {
+  .cs-lv .cs-share {
+    height: 14px;
+    margin-block: 14px 10px;
+    background: rgb(4 10 56 / 0.32);
+    box-shadow:
+      inset 2px 3px 5px rgb(2 6 32 / 0.6),
+      inset -1px -1px 2px rgb(255 255 255 / 0.1),
+      0 1px 0 rgb(255 255 255 / 0.2),
+      0 -1px 1px rgb(2 6 32 / 0.25);
+  }
+
+  .cs-lv .cs-share i {
+    width: 100%;
+    clip-path: inset(0 calc(100% - var(--me) * var(--k, 1)) 0 0 round 999px);
+    background: linear-gradient(90deg, #ee8532, #eaa98c 40%, #aab7f4 78%, #8299ff);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -2px 3px rgb(140 70 15 / 0.3);
+  }
+
+  /* sans encoches : chaque ligne n'a qu'une jauge, qui se lit à son remplissage (sur mobile, les points de la réglette sont des crans
+     qu'on touche, ils ont une raison d'être ; ici ils ne serviraient qu'à décorer) */
+  .cs-lv .cs-share::before {
+    content: none;
+  }
+
+  /* la perle : blanche, bombée (lumière en haut à gauche, ombre portée sur le bleu en bas à droite) */
+  .cs-lv .cs-share::after {
+    left: min(max(calc(var(--me) * var(--k, 1)), 12px), calc(100% - 12px));
+    width: 24px;
+    height: 24px;
+    background: radial-gradient(circle at 34% 30%, #fff 0%, #f7f5ef 42%, #dedacf 100%);
+    box-shadow:
+      3px 5px 9px rgb(2 6 32 / 0.5),
+      -1px -1px 3px rgb(255 255 255 / 0.18),
+      inset -2px -3px 4px rgb(110 100 80 / 0.22),
+      inset 2px 2px 3px rgb(255 255 255 / 0.95);
   }
 }
 
@@ -2112,13 +2148,6 @@
   .cs-stage--audit > .cs-pin--4 {
     left: 62cqw;
     top: 83cqw;
-  }
-}
-
-/* Téléphone : le surtitre des cartes de formules (« Je m'en occupe »…) sans le trait orange devant lui */
-@media (max-width: 700px) {
-  .cs-lv .cs-level-n::before {
-    content: none;
   }
 }
 

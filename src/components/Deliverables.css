@@ -1,0 +1,327 @@
+/* « Ce que vous recevez » (Deliverables.astro). Les images sont des rendus Blender sans fond : la pièce et son ombre se posent directement sur
+   la section. La ligne ouverte : titre en orange clair, texte déplié (grille 0fr → 1fr), signe + qui tourne en ×. */
+
+.dlb {
+  margin-top: clamp(28px, 4vw, 56px);
+  color: #fff;
+}
+
+/* ---------- la pièce ---------- */
+.dlb-stage {
+  display: none;
+}
+
+.dlb-shot {
+  position: relative;
+}
+
+.dlb-shot > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+}
+
+/* pendant l'animation : le canvas (la vidéo recomposée, avec sa transparence) remplace d'un coup l'image fixe ; la vidéo elle-même reste
+   là, invisible, pour être décodée */
+.dlb-shot > video,
+.dlb-shot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dlb-shot > video {
+  opacity: 0;
+}
+
+.dlb-shot > canvas {
+  visibility: hidden;
+}
+
+.dlb-shot.is-playing > canvas {
+  visibility: visible;
+}
+
+.dlb-shot.is-playing > img {
+  visibility: hidden;
+}
+
+/* ---------- la liste ---------- */
+.dlb-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.dlb-item {
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.dlb-h {
+  margin: 0;
+  font-size: inherit;
+}
+
+.dlb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.9vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s var(--ease-out);
+}
+
+.dlb-head:focus-visible {
+  outline: 2px solid #ffc79b;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* le signe : deux traits ; ouvert, il tourne et devient × */
+.dlb-mark {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  transition:
+    rotate 0.4s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+
+.dlb-mark::before,
+.dlb-mark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  translate: -50% -50%;
+}
+
+.dlb-mark::after {
+  rotate: 90deg;
+}
+
+.dlb-item.is-open .dlb-head {
+  color: #ffc79b;
+}
+
+.dlb-item.is-open .dlb-mark {
+  rotate: 45deg;
+  border-color: rgb(255 199 155 / 0.6);
+}
+
+/* le texte déplié */
+.dlb-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.45s var(--ease-out);
+}
+
+.dlb[data-js] .dlb-item:not(.is-open) .dlb-panel {
+  grid-template-rows: 0fr;
+}
+
+.dlb-panel-in {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dlb-panel p {
+  margin: 0;
+  padding-bottom: 20px;
+  max-width: 44ch;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.dlb-shot-m {
+  margin: -8px auto 18px;
+  max-width: 420px;
+}
+
+.dlb-cap,
+.dlb-ring {
+  display: none;
+}
+
+/* ---------- la tournette (ordinateur et téléphone) ----------
+   Le script place chaque pièce sur l'anneau (transform), règle sa taille, son flou, son opacité, et le point de l'anneau qui la remplace
+   quand elle n'est pas là ; il donne aussi sa hauteur à la scène. On fait tourner le plateau en le glissant de côté : le défilement vertical
+   reste à la page. */
+.dlb.is-turn .dlb-stage {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+
+.dlb.is-turn .dlb-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.dlb.is-turn .dlb-stage .dlb-shot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 50% 62%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.dlb.is-turn .dlb-stage .dlb-shot > img,
+.dlb.is-turn .dlb-stage .dlb-shot > canvas {
+  filter: var(--f, none);
+}
+
+/* l'anneau : la ligne en pointillés de la démarche, refermée en cercle ; entre les pièces du fond (dessous) et celles de devant (dessus) */
+.dlb.is-turn .dlb-ring {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.dlb-ring-line {
+  fill: none;
+  stroke: rgb(214 226 255 / 0.3);
+  stroke-width: 2.2;
+  stroke-dasharray: 0 7;
+  stroke-linecap: round;
+}
+
+.dlb-dot {
+  fill: rgb(234 240 255);
+}
+
+/* ---------- téléphone et tablette ---------- */
+@media (max-width: 900px) {
+  .dlb.is-turn {
+    margin-top: 0;
+  }
+
+  /* le texte de la pièce : le titre en haut à gauche, la phrase en bas à droite ; le script les fait glisser et sortir du flou avec elle */
+  .dlb.is-turn .dlb-cap {
+    display: block;
+    position: absolute;
+    z-index: 120;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .dlb.is-turn .dlb-cap-t {
+    left: 0;
+    top: 0;
+    max-width: 86%;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 6.4vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .dlb.is-turn .dlb-cap-d {
+    right: 0;
+    bottom: 0;
+    max-width: 78%;
+    text-align: right;
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  /* la liste reste dans la page pour les lecteurs d'écran (le texte des pièces est décoratif) ; atteindre une ligne au clavier fait
+     tourner le plateau jusqu'à elle */
+  .dlb.is-turn .dlb-list {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- ordinateur : la pièce à gauche, la liste à droite ---------- */
+@media (min-width: 901px) {
+  .dlb {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    column-gap: clamp(36px, 5vw, 88px);
+  }
+
+  .dlb.is-turn {
+    margin-top: 0;
+  }
+
+  /* sans tournette : les pièces l'une sur l'autre, celle de la ligne ouverte apparaît */
+  .dlb-stage {
+    display: grid;
+  }
+
+  .dlb-stage .dlb-shot {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+
+  .dlb-stage .dlb-shot.is-on,
+  .dlb:not([data-js]) .dlb-stage .dlb-shot:first-of-type {
+    opacity: 1;
+  }
+
+  .dlb-shot-m {
+    display: none;
+  }
+
+  .dlb-head {
+    padding: 22px 0;
+  }
+
+  .dlb[data-js] .dlb-item:not(.is-open) .dlb-head {
+    color: rgb(255 255 255 / 0.72);
+  }
+
+  .dlb[data-js] .dlb-item:not(.is-open) .dlb-head:hover {
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlb-panel,
+  .dlb-mark,
+  .dlb-item {
+    transition: none;
+  }
+}

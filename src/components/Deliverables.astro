@@ -1,0 +1,487 @@
+---
+import './Deliverables.css';
+import R from './R.astro';
+import { responsive } from '../lib/responsive';
+import structure from '../assets/deliverables/structure.png';
+import identite from '../assets/deliverables/identite.png';
+import partout from '../assets/deliverables/partout.png';
+import reference from '../assets/deliverables/reference.png';
+import nom from '../assets/deliverables/nom.png';
+
+/* « Ce que vous recevez ». Chaque livrable a sa pièce d'atelier, rendue et animée dans Blender (grès mat et moucheté, émail, verre) ;
+   l'animation raconte le livrable et finit sur la pièce achevée :
+   - une structure claire : l'offre (la bille bleue) est là d'abord, les colonnes sortent du socle autour d'elle, le toit vient les tenir ;
+   - votre identité, sur chaque page : trois pièces différentes reçoivent le même émail, puis les couleurs de la palette roulent devant elles ;
+   - rapide et lisible partout : la même arche en trois tailles ; une lumière les traverse, une bille passe sous les trois ;
+   - les bases du référencement : quatre tambours se posent, la balise vient au sommet et s'allume ;
+   - à votre nom : le sceau vient marquer la tuile et retourne à sa place ; la marque reste.
+   Les rendus n'ont pas de fond : seule la pièce et son ombre se posent sur la section. Les vidéos portent la couleur en haut et l'opacité en
+   bas (une vidéo ordinaire ne sait pas être transparente partout) ; le script les recompose dans un <canvas> (WebGL).
+
+   La tournette : les cinq pièces sont posées sur le plateau tournant du potier, un anneau en pointillés vu sous le même angle que les rendus
+   (la ligne en pointillés de la démarche, plus bas, refermée en cercle). Celle de devant est grande, nette, et joue son animation ; les
+   autres attendent à l'arrière, réduites à un point sur l'anneau. Le plateau tourne en boucle : on le fait glisser de côté (au doigt ou à la
+   souris), un geste pour une pièce ; le défilement de la page reste libre. Quand il tourne, les pièces de l'arrière prennent forme, floues
+   et sombres ; à l'arrêt, elles redeviennent des points.
+   - Ordinateur : la tournette à gauche, la liste à droite. Survoler, cliquer ou atteindre au clavier une ligne fait tourner le plateau jusqu'à
+     sa pièce.
+   - Téléphone et tablette : le titre de la pièce au-dessus d'elle, sa phrase dessous ; ils glissent avec elle. La liste reste lisible par
+     les lecteurs d'écran et au clavier.
+   Avec « réduire les animations » : pas de tournette ni de vidéo ; sur ordinateur la pièce change avec la ligne ouverte, sur téléphone c'est
+   un accordéon. Sans script, on voit la pièce achevée. Les vidéos ne se chargent qu'à l'approche de la section, la suivante en avance. */
+interface Item {
+  t: string;
+  d: string;
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+const keys = ['structure', 'identite', 'partout', 'reference', 'nom'];
+const shots = await Promise.all(
+  [structure, identite, partout, reference, nom].map((src) =>
+    responsive(src, [480, 720, 960], '(min-width: 901px) 36vw, 100vw'),
+  ),
+);
+// le numéro change à chaque nouveau rendu, pour que le navigateur ne garde pas l'ancienne vidéo
+const video = (i: number) => `/deliverables/${keys[i]}.mp4?v=7`;
+---
+
+<div class="dlb" data-dlb>
+  <div class="dlb-stage" aria-hidden="true">
+    {/* le plateau : l'anneau, et un point par pièce là où elle est posée */}
+    <svg class="dlb-ring" focusable="false">
+      <ellipse class="dlb-ring-line" />
+      {items.map(() => <circle class="dlb-dot" r="2.8" />)}
+    </svg>
+    {
+      shots.map((s, i) => (
+        <div class="dlb-shot" data-i={i} data-src={video(i)}>
+          <img {...s} alt="" loading="lazy" decoding="async" draggable="false" />
+        </div>
+      ))
+    }
+    {/* le texte de la pièce, sur téléphone : le titre au-dessus, la phrase dessous */}
+    {items.map((it) => <p class="dlb-cap dlb-cap-t"><R t={it.t} /></p>)}
+    {items.map((it) => <p class="dlb-cap dlb-cap-d"><R t={it.d} /></p>)}
+  </div>
+
+  <ol class="dlb-list" role="list">
+    {
+      items.map((it, i) => (
+        <li class="dlb-item" data-i={i}>
+          <h3 class="dlb-h">
+            <button type="button" class="dlb-head" id={`dlb-b-${i}`} aria-controls={`dlb-p-${i}`} aria-expanded="true">
+              <span>
+                <R t={it.t} />
+              </span>
+              <i class="dlb-mark" aria-hidden="true" />
+            </button>
+          </h3>
+          <div class="dlb-panel" id={`dlb-p-${i}`} role="region" aria-labelledby={`dlb-b-${i}`}>
+            <div class="dlb-panel-in">
+              <p>
+                <R t={it.d} />
+              </p>
+              {shots[i] && (
+                <div class="dlb-shot dlb-shot-m" aria-hidden="true">
+                  <img {...shots[i]} alt="" loading="lazy" decoding="async" />
+                </div>
+              )}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-dlb]');
+  if (root) {
+    const wide = matchMedia('(min-width: 901px)');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const items = [...root.querySelectorAll<HTMLElement>('.dlb-item')];
+    const heads = items.map((el) => el.querySelector<HTMLButtonElement>('.dlb-head')!);
+    const stageEl = root.querySelector<HTMLElement>('.dlb-stage')!;
+    const shots = [...stageEl.querySelectorAll<HTMLElement>('.dlb-shot')];
+    const capsT = [...stageEl.querySelectorAll<HTMLElement>('.dlb-cap-t')];
+    const capsD = [...stageEl.querySelectorAll<HTMLElement>('.dlb-cap-d')];
+    const ring = stageEl.querySelector<SVGSVGElement>('.dlb-ring')!;
+    const ringLine = ring.querySelector<SVGEllipseElement>('.dlb-ring-line')!;
+    const dots = [...ring.querySelectorAll<SVGCircleElement>('.dlb-dot')];
+    const N = items.length;
+    let open = 0;
+    let turn = false; // la tournette est en place (sans « réduire les animations »)
+
+    // ---------- la vidéo transparente ----------
+    // Chaque image de la vidéo porte la couleur de la pièce (déjà multipliée par son opacité) en haut et son opacité en bas ; le shader
+    // les réunit. La vidéo elle-même reste dans la pièce, invisible (opacité nulle), pour que le navigateur continue de la décoder.
+    const VS = 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+    const FS =
+      'precision mediump float;uniform sampler2D t;uniform float h;varying vec2 u;void main(){' +
+      'vec3 c=texture2D(t,vec2(u.x,min(u.y*.5,.5-1./h))).rgb;' +
+      'float a=texture2D(t,vec2(u.x,max(.5+u.y*.5,.5+1./h))).r;' +
+      // la compression laisse un léger voile là où il ne devrait rien y avoir : on le coupe, et la couleur ne dépasse jamais l'opacité
+      'a=clamp((a-.03)/.94,0.,1.);gl_FragColor=vec4(min(c,vec3(a)),a);}';
+    interface Player {
+      shot: HTMLElement;
+      v: HTMLVideoElement;
+      c: HTMLCanvasElement;
+      gl: WebGLRenderingContext | null;
+      uh: WebGLUniformLocation | null;
+      on: boolean;
+    }
+    const players: (Player | undefined)[] = [];
+    const glFor = (c: HTMLCanvasElement) => {
+      const gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+      if (!gl) return null;
+      const pr = gl.createProgram()!;
+      [
+        [gl.VERTEX_SHADER, VS],
+        [gl.FRAGMENT_SHADER, FS],
+      ].forEach(([type, src]) => {
+        const s = gl.createShader(type as number)!;
+        gl.shaderSource(s, src as string);
+        gl.compileShader(s);
+        gl.attachShader(pr, s);
+      });
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const at = gl.getAttribLocation(pr, 'p');
+      gl.enableVertexAttribArray(at);
+      gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return { gl, uh: gl.getUniformLocation(pr, 'h') };
+    };
+    const player = (k: number) => {
+      if (players[k]) return players[k]!;
+      const shot = shots[k];
+      const v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.preload = 'auto';
+      v.src = shot.dataset.src!;
+      const c = document.createElement('canvas');
+      shot.append(v, c);
+      const g = glFor(c);
+      const p: Player = { shot, v, c, gl: g?.gl ?? null, uh: g?.uh ?? null, on: false };
+      return (players[k] = p);
+    };
+    const paint = (p: Player) => {
+      const { v, c, gl } = p;
+      if (!gl || v.readyState < 2 || !v.videoWidth) return;
+      if (c.width !== v.videoWidth || c.height !== v.videoHeight >> 1) {
+        c.width = v.videoWidth;
+        c.height = v.videoHeight >> 1;
+        gl.viewport(0, 0, c.width, c.height);
+        gl.uniform1f(p.uh, v.videoHeight);
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      // la première image dessinée remplace d'un coup la pièce achevée (jamais les deux à moitié l'une sur l'autre)
+      p.shot.classList.add('is-playing');
+    };
+    const loop = (p: Player) => {
+      const next = () => {
+        if (!p.on) return;
+        paint(p);
+        if (!p.v.ended) loop(p);
+      };
+      if ('requestVideoFrameCallback' in p.v) p.v.requestVideoFrameCallback(next);
+      else requestAnimationFrame(next);
+    };
+    // joue l'animation d'une pièce depuis le début ; jusqu'à la première image, c'est la pièce achevée qui reste
+    const play = (k: number) => {
+      if (calm.matches) return;
+      const p = player(k);
+      if (!p.gl) return;
+      p.on = true;
+      p.v.currentTime = 0;
+      p.v.play().then(
+        () => loop(p),
+        () => (p.on = false),
+      );
+    };
+    const stop = (k: number) => {
+      const p = players[k];
+      if (!p) return;
+      p.on = false;
+      p.v.pause();
+      p.shot.classList.remove('is-playing');
+    };
+    const preload = (k: number) => !calm.matches && player(((k % N) + N) % N);
+
+    const mark = (i: number) => {
+      open = i;
+      items.forEach((el, k) => el.classList.toggle('is-open', k === i));
+      heads.forEach((b, k) => b.setAttribute('aria-expanded', String(k === i)));
+      shots.forEach((s, k) => s.classList.toggle('is-on', k === (i < 0 ? 0 : i)));
+    };
+
+    // ---------- la tournette ----------
+    const SPAN = (2 * Math.PI) / N; // l'angle entre deux pièces sur le plateau
+    const smooth = (x: number) => {
+      const t = Math.min(1, Math.max(0, x));
+      return t * t * (3 - 2 * t);
+    };
+    // l'écart d'une pièce à la position du plateau, ramené au plus court (le plateau est un cercle)
+    const wrap = (d: number) => {
+      const m = ((d % N) + N) % N;
+      return m > N / 2 ? m - N : m;
+    };
+    const facing = (v: number) => ((Math.round(v) % N) + N) % N;
+    let q = 0; // la position du plateau, en pièces (0 : la première devant ; elle croît sans fin, le plateau tourne en boucle)
+    let goal = 0;
+    let vel = 0; // en pièces par seconde
+    let energy = 0; // 0 à l'arrêt, 1 quand le plateau tourne franchement : les pièces de l'arrière prennent forme
+    let raf = 0;
+    let last = 0;
+    let live = -1; // la pièce dont l'animation joue
+    let follow = false; // la liste suit la pièce de devant (geste sur le plateau), ou c'est elle qui mène (survol, clic)
+    let visible = false;
+    let entered = false;
+    let geo = { cx: 0, cy: 0, rx: 0, ry: 0, step: 1 };
+
+    // l'anneau, vu sous l'angle des rendus (isométrie : la hauteur de l'ellipse vaut un peu plus de la moitié de sa largeur) ; la hauteur
+    // de la scène se cale sur la pièce de devant et, sur téléphone, sur le plus long des titres et des phrases
+    const measure = () => {
+      if (!turn) return;
+      const w = stageEl.clientWidth;
+      const narrow = !wide.matches;
+      const img = shots[0].querySelector('img')!;
+      const ratio = (img.width || 1200) / (img.height || 1000);
+      const sw = narrow ? Math.min(w + 40, 560) : w * 0.8;
+      const sh = sw / ratio;
+      const rx = w * (narrow ? 0.46 : 0.42);
+      const ry = rx * 0.56;
+      let front: number;
+      let height: number;
+      if (narrow) {
+        const ht = Math.max(...capsT.map((c) => c.offsetHeight));
+        const hd = Math.max(...capsD.map((c) => c.offsetHeight));
+        front = ht + 4 + 0.62 * sh;
+        height = front + 0.36 * sh + hd;
+      } else {
+        front = Math.max(0.62 * sh, 2 * ry + 0.14 * sh) + 8;
+        height = front + 0.38 * sh;
+      }
+      stageEl.style.height = `${Math.round(height)}px`;
+      shots.forEach((s) => (s.style.width = `${sw.toFixed(1)}px`));
+      // un geste de la largeur qui sépare deux pièces fait passer de l'une à l'autre : la pièce suit le doigt
+      geo = { cx: w / 2, cy: front - ry, rx, ry, step: rx * Math.sin(SPAN) };
+      ring.setAttribute('viewBox', `0 0 ${w} ${Math.round(height)}`);
+      ringLine.setAttribute('cx', String(geo.cx));
+      ringLine.setAttribute('cy', String(geo.cy));
+      ringLine.setAttribute('rx', String(rx));
+      ringLine.setAttribute('ry', String(ry));
+      draw();
+    };
+
+    const draw = () => {
+      const { cx, cy, rx, ry } = geo;
+      shots.forEach((s, k) => {
+        const d = wrap(k - q);
+        const a = Math.abs(d);
+        const ang = d * SPAN;
+        const depth = (Math.cos(ang) + 1) / 2; // 1 devant, 0 au fond
+        const x = cx + rx * Math.sin(ang);
+        const y = cy + ry * Math.cos(ang);
+        const size = 0.36 + 0.64 * depth ** 1.6;
+        // la pièce de devant, pleine ; les autres n'apparaissent que pendant que le plateau tourne
+        const o = Math.max(1 - smooth((a - 0.08) / 0.8), energy * (0.2 + 0.6 * depth));
+        s.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -62%) scale(${size.toFixed(4)})`;
+        s.style.opacity = o.toFixed(3);
+        s.style.visibility = o < 0.01 ? 'hidden' : '';
+        s.style.zIndex = String(Math.round(depth * 100));
+        // floue et assombrie à mesure qu'elle s'éloigne du premier plan
+        s.style.setProperty('--f', a < 0.01 ? 'none' : `blur(${Math.min(a * 7, 14).toFixed(2)}px) brightness(${(1 - (1 - depth) * 0.45).toFixed(3)})`);
+        // son texte : il n'apparaît qu'à l'approche du premier plan, au rythme où la pièce sort du flou, et glisse avec elle
+        const t = smooth(1 - a / 0.42);
+        [capsT[k], capsD[k]].forEach((c) => {
+          c.style.opacity = t.toFixed(3);
+          c.style.visibility = t < 0.01 ? 'hidden' : '';
+          c.style.transform = `translateX(${((x - cx) * 0.55).toFixed(1)}px)`;
+          c.style.filter = t > 0.99 ? '' : `blur(${((1 - t) * 6).toFixed(2)}px)`;
+        });
+        // son point sur l'anneau : visible quand la pièce ne l'est pas
+        const dot = dots[k];
+        dot.setAttribute('cx', x.toFixed(1));
+        dot.setAttribute('cy', y.toFixed(1));
+        dot.style.opacity = ((1 - o) * (0.4 + 0.5 * depth)).toFixed(3);
+      });
+      const i = facing(q);
+      if (follow && i !== open) mark(i);
+      // la pièce de devant joue son animation une fois le plateau arrêté ; celle qui s'en va retrouve sa pièce achevée
+      const still = !drag?.on && Math.abs(q - Math.round(q)) < 0.05 && Math.abs(vel) < 0.6;
+      if (live >= 0 && (!still || i !== live)) {
+        stop(live);
+        live = -1;
+      }
+      if (still && live !== i && visible) {
+        live = i;
+        play(i);
+        preload(i + 1);
+      }
+    };
+
+    // le plateau a du poids : il démarre en douceur, suit sa cible et s'y arrête sans à-coup (un ressort amorti)
+    const step = (t: number) => {
+      const dt = Math.min(64, last ? t - last : 16) / 1000;
+      last = t;
+      if (!drag?.on) {
+        const w0 = 9;
+        for (let k = 0; k < 4; k++) {
+          const acc = w0 * w0 * (goal - q) - 2 * w0 * vel;
+          vel += (acc * dt) / 4;
+          q += (vel * dt) / 4;
+        }
+        if (Math.abs(goal - q) < 0.0005 && Math.abs(vel) < 0.003) {
+          q = goal;
+          vel = 0;
+        }
+      }
+      const v = Math.min(1, Math.abs(vel) * 0.9);
+      energy += (v - energy) * (1 - Math.exp(-(dt * 1000) / (v > energy ? 70 : 420)));
+      if (energy < 0.004 && !vel) energy = 0;
+      draw();
+      raf = q === goal && !energy && !drag?.on ? 0 : requestAnimationFrame(step);
+      if (!raf) last = 0;
+    };
+    const kick = () => {
+      if (turn && !raf) raf = requestAnimationFrame(step);
+    };
+    // le plateau tourne jusqu'à la pièce i, par le plus court
+    const turnTo = (i: number) => {
+      follow = false;
+      goal += wrap(i - goal);
+      kick();
+    };
+
+    // ---------- le geste : faire glisser le plateau de côté ----------
+    // Le défilement vertical reste à la page (touch-action: pan-y) ; un glissé franchement horizontal fait tourner le plateau sous le
+    // doigt. Au lâcher, il va à la pièce la plus proche dans le sens de l'élan, sans dépasser la voisine de celle du départ.
+    let drag: { id: number; x0: number; y0: number; q0: number; lt: number; lq: number; on: boolean } | null = null;
+    const onDown = (e: PointerEvent) => {
+      if (!turn || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, q0: q, lt: e.timeStamp, lq: q, on: false };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0;
+      const dy = e.clientY - drag.y0;
+      if (!drag.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return void (drag = null);
+        if (Math.abs(dx) < 8) return;
+        drag.on = true;
+        drag.x0 = e.clientX;
+        drag.q0 = q;
+        follow = true;
+        stageEl.setPointerCapture(e.pointerId);
+        stageEl.classList.add('is-dragging');
+        kick();
+        return;
+      }
+      e.preventDefault();
+      q = drag.q0 - dx / geo.step;
+      const dt = Math.max(1, e.timeStamp - drag.lt) / 1000;
+      vel = vel * 0.5 + ((q - drag.lq) / dt) * 0.5;
+      drag.lt = e.timeStamp;
+      drag.lq = q;
+      kick();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const was = drag;
+      drag = null;
+      stageEl.classList.remove('is-dragging');
+      if (!was.on) return;
+      // un élan qui date (le doigt s'est arrêté avant de lâcher) ne compte plus
+      if (e.timeStamp - was.lt > 90) vel = 0;
+      const from = Math.round(was.q0);
+      const aim = Math.round(q + vel * 0.16);
+      goal = Math.min(from + 1, Math.max(from - 1, aim));
+      kick();
+    };
+
+    // ---------- les modes ----------
+    const set = (i: number) => {
+      if (turn) {
+        mark(i);
+        return turnTo(i);
+      }
+      if (i !== open) mark(i);
+    };
+
+    const setMode = () => {
+      const next = !calm.matches;
+      if (next === turn && turn) return measure();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
+      if (live >= 0) stop(live);
+      live = -1;
+      turn = next;
+      root.classList.toggle('is-turn', turn);
+      [...shots, ...capsT, ...capsD].forEach((s) => s.removeAttribute('style'));
+      stageEl.removeAttribute('style');
+      if (!turn) return mark(Math.max(open, 0));
+      q = goal = Math.max(open, 0);
+      vel = energy = 0;
+      measure();
+    };
+
+    heads.forEach((b, i) => {
+      // sans tournette, sur téléphone, la ligne ouverte se referme au second clic (accordéon)
+      b.addEventListener('click', () => (turn || wide.matches || open !== i ? set(i) : mark(-1)));
+      b.addEventListener('focus', () => (turn || wide.matches) && open !== i && set(i));
+      b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && wide.matches && open !== i && set(i));
+    });
+    stageEl.addEventListener('pointerdown', onDown);
+    stageEl.addEventListener('pointermove', onMove);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => stageEl.addEventListener(t, onUp as EventListener));
+    wide.addEventListener('change', setMode);
+    calm.addEventListener('change', setMode);
+    addEventListener('resize', () => turn && measure());
+    // les titres changent de hauteur quand la police arrive
+    document.fonts?.ready.then(() => turn && measure());
+
+    root.setAttribute('data-js', '');
+    mark(0);
+    setMode();
+
+    // à l'approche : la vidéo de la première pièce se charge ; à l'écran : le plateau fait un petit tour pour se présenter, puis la pièce de
+    // devant joue son animation
+    const near = new IntersectionObserver(
+      ([en]) => {
+        if (!en.isIntersecting) return;
+        near.disconnect();
+        preload(Math.max(open, 0));
+      },
+      { rootMargin: '60% 0px' },
+    );
+    const seen = new IntersectionObserver(
+      ([en]) => {
+        visible = en.intersectionRatio >= 0.5;
+        if (visible && !entered && turn) {
+          entered = true;
+          follow = true;
+          vel = 4.5;
+        }
+        kick();
+      },
+      { threshold: [0, 0.5] },
+    );
+    near.observe(root);
+    seen.observe(stageEl);
+  }
+</script>

@@ -1,10 +1,10 @@
 ---
 import R from '../components/R.astro';
-import SceneArt from '../components/SceneArt.astro';
 import { plain } from '../lib/fmt';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Tile from '../components/Tile.astro';
 import LvScale from '../components/LvScale.astro';
+import Deliverables from '../components/Deliverables.astro';
 import PageHero from '../components/PageHero.astro';
 import Manifesto from '../components/Manifesto.astro';
 import ProjectTeaser from '../components/ProjectTeaser.astro';
@@ -43,13 +43,14 @@ const schema = {
   ],
 };
 
-// Les cinq livrables, dans l'ordre des repères numérotés de la scène (voir .cs-pin).
+// Les cinq livrables, dans l'ordre de la liste (Deliverables.astro), chacun avec sa pièce d'atelier : ce que le site a, une fois livré. Le « comment » est
+// dans la méthode, plus bas.
 const received = [
   { t: 'Une structure claire', d: 'Vos pages et vos contenus, organisés autour de votre offre.' },
-  { t: 'Une conception à votre image', d: 'Maquettes ordinateur et mobile, dans votre identité visuelle, ou celle que nous créons ensemble.' },
-  { t: 'Une réalisation soignée', d: 'Un site rapide, adapté à tous les écrans, testé avant publication.' },
+  { t: 'Votre identité, sur chaque page', d: 'Couleurs, typographies et images cohérentes, de l’accueil au formulaire de contact.' },
+  { t: 'Rapide et lisible partout', d: 'Ordinateur, tablette, téléphone : testé sur chaque format avant publication.' },
   { t: 'Les bases du référencement', d: 'Structure propre, titres, descriptions et données structurées.' },
-  { t: 'Une mise en ligne complète', d: 'Domaine, hébergement et accès, à votre nom quand c’est possible.' },
+  { t: 'À votre nom', d: 'Domaine, hébergement et accès vous appartiennent, quand c’est possible.' },
 ];
 // La démarche : les quatre étapes de l'accueil (mêmes titres, mêmes scènes), détaillées pour un site ; « Vous recevez » : le livrable de l'étape.
 const steps = [
@@ -68,8 +69,8 @@ const levels = [
 // Les engagements valent pour tout projet, quelle que soit son ampleur : le périmètre exact est dans le devis.
 const commitments = [
   { t: 'Un devis écrit', d: 'Le périmètre, les livrables, les étapes de validation, le calendrier et le prix sont fixés avec vous avant de commencer. Vous savez ce qui est prévu, et ce qui ne l’est pas.' },
-  // le lien d'ancre ouvre la question « À qui appartient le site ? » (Faq.astro) ; libellé provisoire, à valider par Antoine
-  { t: 'Ce qui vous revient', d: 'Les créations finales originales réalisées pour votre projet vous sont cédées au paiement intégral, pour votre activité et votre communication. Les solutions tierces (CMS, thèmes, extensions, polices, bibliothèques) restent soumises à leurs propres licences. Le nom de domaine, l’hébergement et les comptes sont ouverts à votre nom lorsque c’est possible, et leurs accès vous sont remis.', link: { href: '#a-qui-appartient-le-site', label: 'Le détail dans les questions' } },
+  // le lien d'ancre ouvre la question « À qui appartient le site ? » (Faq.astro) ; son libellé est la question elle-même
+  { t: 'Ce qui vous revient', d: 'Les créations finales originales réalisées pour votre projet vous sont cédées au paiement intégral, pour votre activité et votre communication. Les solutions tierces (CMS, thèmes, extensions, polices, bibliothèques) restent soumises à leurs propres licences. Le nom de domaine, l’hébergement et les comptes sont ouverts à votre nom lorsque c’est possible, et leurs accès vous sont remis.', link: { href: '#a-qui-appartient-le-site', label: 'À qui appartient le site ?' } },
   { t: 'Des coûts annoncés', d: 'Ce qui revient chaque année (nom de domaine, hébergement, licences) est indiqué à part dans le devis et reste à votre charge, pour que vous puissiez comparer.' },
   { t: 'Des corrections après la mise en ligne', d: 'Pendant 30 jours après la réception, je corrige sans frais les anomalies qui relèvent de ma prestation.' },
 ];
@@ -89,8 +90,8 @@ const faq = [
     a: 'Oui, en général. Je vous dis dès le départ ce qu’il faut préparer et sous quelle forme. La rédaction n’est pas incluse dans le devis de base.',
   },
   {
-    q: 'À qui appartient le site ?',
     id: 'a-qui-appartient-le-site',
+    q: 'À qui appartient le site ?',
     a: 'Les créations finales originales réalisées pour vous vous sont cédées au paiement intégral, pour votre activité et votre communication. Les outils et composants tiers (CMS, thèmes, extensions, polices) restent soumis à leurs licences. Le nom de domaine et l’hébergement sont ouverts à votre nom lorsque c’est possible.',
   },
   {
@@ -135,74 +136,13 @@ schema['@graph'].push({
   <section class="tile tile--dark tile--mesh-a cs-dark" id="livrables" aria-labelledby="livrables-title">
     <div class="wrap wrap--wide tile-inner">
       <header class="tile-head">
-        <p class="tile-label">Ce que vous recevez</p>
         <h2 id="livrables-title">Tout ce qu’il faut pour un site qui tient la route.</h2>
         <p class="tile-sub">De la structure aux derniers réglages avant publication.</p>
       </header>
 
-      <!-- La scène montre un site fini ; chaque repère orange renvoie au livrable du même numéro, dans la liste dessous. -->
-      <div class="cs-stage" aria-hidden="true">
-        <SceneArt scene="creation" />
-        <span class="cs-shape cs-disc concrete"></span>
-        <span class="cs-shape cs-arch concrete"></span>
-        <span class="cs-shape cs-quarter concrete"></span>
-
-        <div class="cs-site">
-          <div class="cs-site-bar">
-            <i></i><i></i><i></i>
-            <span class="cs-addr">
-              <svg viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 6V4.5a3 3 0 0 1 6 0V6M2 6h8v6H2z" /></svg>
-              votre-site.fr
-            </span>
-            <span class="cs-live"><i></i>En ligne</span>
-          </div>
-          <div class="cs-site-body">
-            <div class="cs-site-nav"><b></b><span></span><span></span><span></span><em></em></div>
-            <div class="cs-site-hero">
-              <div class="cs-site-copy">
-                <strong>Votre activité, bien présentée.</strong>
-                <p>Ce que vous proposez, en deux lignes.</p>
-                <span class="cs-site-cta">Demander un devis</span>
-              </div>
-              <div class="cs-site-img"></div>
-            </div>
-            <div class="cs-site-cards"><i></i><i></i><i></i></div>
-          </div>
-        </div>
-
-        <div class="cs-phone"><i class="cs-site-img cs-phone-hero"></i><i class="cs-phone-line"></i><i class="cs-phone-line s"></i><i class="cs-phone-btn"></i></div>
-
-        <div class="cs-serp">
-          <span class="cs-serp-url"><i></i>votre-site.fr</span>
-          <b>Votre activité, ce que vous proposez</b>
-          <i class="cs-serp-line"></i>
-          <i class="cs-serp-line s"></i>
-        </div>
-
-        <div class="cs-guide">
-          <span><i></i>Modifier un texte</span>
-          <span><i></i>Ajouter une page</span>
-          <span><i></i>Publier</span>
-        </div>
-
-        {received.map((_, i) => <span class={`cs-pin cs-pin--${i + 1}`}>{i + 1}</span>)}
-      </div>
-
-      <ol class="cs-deliv" role="list">
-        {
-          received.map((r, i) => (
-            <li>
-              <span class="cs-deliv-n" aria-hidden="true">{i + 1}</span>
-              <h3><R t={r.t} /></h3>
-              <p><R t={r.d} /></p>
-            </li>
-          ))
-        }
-      </ol>
+      <Deliverables items={received} />
     </div>
   </section>
-  {/* l'appel final, seul bloc sombre de la fin de page */}
-  <div class="dark-zone">
   </div>
 
   <Tile id="autonomie" wide title="Vous gardez la main." sub="Vous choisissez ce que vous souhaitez gérer vous-même.">
@@ -261,6 +201,8 @@ schema['@graph'].push({
     next={{ label: 'Autres façons de commencer', items: nextOffers }}
   />
 
+  {/* l'appel final, seul bloc sombre de la fin de page */}
+  <div class="dark-zone">
     <FinalCta
       title="Parlons de votre site."
       text="Dites-moi ce que fait votre entreprise et ce que votre site doit permettre."
