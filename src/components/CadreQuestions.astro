@@ -1,0 +1,75 @@
+---
+/* Fin des pages de service (Création, Refonte, Interfaces) : le cadre et les questions, réunis dans une seule section claire sur le grès, avant
+   l'appel final (seul bloc sombre de la fin de page). Ordinateur (1 024 px et plus) : deux colonnes, 5/12 et 7/12 ; à gauche le cadre dans une
+   fiche en verre sablé (son titre, son chapô éventuel, ses engagements l'un sous l'autre) ; à droite les questions (titre, chapô, accordéon),
+   le lien vers toutes les questions et les autres portes d'entrée. Une page peut glisser une note sous le titre des questions (Refonte :
+   ce qu'il faut réunir de son côté) : le chapô passe alors après elle, juste au-dessus des questions qu'il annonce. En dessous : la fiche, puis
+   les questions. Les deux blocs gardent leur id (#cadre, #faq), visés par des liens et par les données structurées. */
+import './CadreQuestions.css';
+import R from './R.astro';
+import Faq from './Faq.astro';
+import LinkUnder from './LinkUnder.astro';
+
+interface Props {
+  /** le cadre : titre (h2), chapô, engagements ; `link` : un lien posé à la fin d'un engagement (ancre vers une question, par exemple) */
+  cadre: { title: string; sub?: string; items: { t: string; d: string; link?: { href: string; label: string } }[] };
+  /** les questions : titre (h2), chapô, questions (`id` : la question qu'une ancre peut ouvrir), lien vers toutes les questions */
+  faq: { title: string; sub?: string; items: { q: string; a: string; id?: string }[]; more?: { href: string; label: string } };
+  /** les autres portes d'entrée : le nom de l'offre, puis ce qu'elle apporte, en une phrase */
+  next: { label: string; items: { t: string; d: string; href: string }[] };
+}
+const { cadre, faq, next } = Astro.props;
+const hasNote = Astro.slots.has('note');
+---
+
+<div class="tile tile--gres matter-gres cq">
+  <div class="wrap wrap--wide tile-inner cq-grid">
+    <section class="cq-cadre glass glass--sable" id="cadre" aria-labelledby="cadre-title">
+      <header class="tile-head cq-head">
+        <h2 id="cadre-title"><R t={cadre.title} /></h2>
+        {cadre.sub && <p class="cq-sub"><R t={cadre.sub} /></p>}
+      </header>
+      <ul class="cq-commit" role="list">
+        {
+          cadre.items.map((c) => (
+            <li>
+              <h3><R t={c.t} /></h3>
+              <p><R t={c.d} /></p>
+              {c.link && <p class="cq-commit-link"><LinkUnder href={c.link.href} label={c.link.label} /></p>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="cq-side">
+      <section class="cq-qs" id="faq" aria-labelledby="faq-title">
+        <header class="tile-head cq-head">
+          <h2 id="faq-title"><R t={faq.title} /></h2>
+          {faq.sub && !hasNote && <p class="cq-sub"><R t={faq.sub} /></p>}
+        </header>
+        {/* la note de la page : sous le titre, avant les questions */}
+        {hasNote && <div class="cq-note"><slot name="note" /></div>}
+        {faq.sub && hasNote && <p class="cq-sub cq-sub--after"><R t={faq.sub} /></p>}
+        <Faq items={faq.items} surface="gres" />
+        {faq.more && <p class="cq-more"><LinkUnder href={faq.more.href} label={faq.more.label} /></p>}
+      </section>
+
+      <div class="cq-next">
+        <p class="cq-next-label"><R t={next.label} /></p>
+        <ul role="list">
+          {
+            next.items.map((o) => (
+              <li>
+                <a href={o.href}>
+                  <strong><R t={o.t} /></strong>
+                  <span><R t={o.d} /></span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

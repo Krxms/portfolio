@@ -1,6 +1,5 @@
 ---
 import R from '../components/R.astro';
-import LvScale from '../components/LvScale.astro';
 import SceneArt from '../components/SceneArt.astro';
 import { plain } from '../lib/fmt';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -9,13 +8,14 @@ import PageHero from '../components/PageHero.astro';
 import Manifesto from '../components/Manifesto.astro';
 import { auditScenes } from '../lib/isoScenes';
 import Faq from '../components/Faq.astro';
-import ProjectTeaser from '../components/ProjectTeaser.astro';
 import LinkUnder from '../components/LinkUnder.astro';
 import FinalCta from '../components/FinalCta.astro';
 import StickyCta from '../components/StickyCta.astro';
 import '../styles/scenes.css';
 // Même langage visuel et mêmes composants que les pages « Création » et « Refonte » : on réutilise leur feuille de style (préfixe cs-)
 import './creation-site-web.css';
+// Le rapport annoté (section « Ce que contient le rapport ») : feuille propre à cette page, chargée après la feuille partagée
+import './audit-rapport.css';
 
 const site = 'https://antoinebruneau.fr';
 const description =
@@ -53,16 +53,6 @@ const cases = [
   { t: 'Un produit qu’on ne voit plus', d: 'À force de le côtoyer, on s’y habitue : un regard neuf remarque ce qui gêne vos utilisateurs.' },
 ];
 
-// Les affiches des cartes (téléphone) : une fenêtre blanche, un dessin par situation. Retoucher ou refaire (l'écran en deux états), peu de demandes
-// (des visites, un formulaire resté vide), un regard neuf (une loupe sur un écran).
-const cw = (inner: string) =>
-  `<svg class="cs-case-svg" viewBox="0 0 120 64" focusable="false"><rect x="2" y="2" width="116" height="60" rx="7" fill="#fff"/>${inner}</svg>`;
-const casePicto = [
-  cw('<rect x="10" y="12" width="40" height="30" rx="3" fill="#e3e6ee"/><rect x="14" y="17" width="18" height="3" rx="1.5" fill="#a9b1c6"/><rect x="14" y="24" width="28" height="2.4" rx="1.2" fill="#c8cede"/><rect x="14" y="30" width="22" height="2.4" rx="1.2" fill="#c8cede"/><path d="M56 27h10m-4-4l4 4-4 4" stroke="#ee8532" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="72" y="12" width="40" height="30" rx="3" fill="#eef2ff" stroke="#1a3cbf" stroke-width="1.2"/><rect x="76" y="17" width="18" height="3.4" rx="1.7" fill="#1a3cbf"/><path d="M76 38V30a6 6 0 0 1 12 0v8z" fill="#a6d4ca"/><rect x="92" y="32" width="16" height="5" rx="2.5" fill="#ee8532"/><text x="30" y="54" font-size="7" text-anchor="middle" fill="#7a8195" font-family="inherit">avant</text><text x="92" y="54" font-size="7" text-anchor="middle" fill="#1a3cbf" font-weight="700" font-family="inherit">après</text>'),
-  cw('<g fill="#1a3cbf"><rect x="12" y="34" width="6" height="12" rx="1.5"/><rect x="21" y="26" width="6" height="20" rx="1.5"/><rect x="30" y="18" width="6" height="28" rx="1.5"/><rect x="39" y="22" width="6" height="24" rx="1.5"/></g><path d="M10 48H48" stroke="#c8cede" stroke-width="1.2"/><rect x="58" y="12" width="52" height="38" rx="4" fill="#f3f6fb" stroke="#dfe5f3"/><rect x="63" y="18" width="42" height="6" rx="2" fill="#fff" stroke="#dfe5f3"/><rect x="63" y="28" width="42" height="10" rx="2" fill="#fff" stroke="#dfe5f3"/><rect x="83" y="42" width="22" height="5" rx="2.5" fill="#c8cede"/><circle cx="104" cy="14" r="6" fill="#ee8532"/><text x="104" y="16.6" font-size="7.5" text-anchor="middle" fill="#fff" font-weight="700" font-family="inherit">0</text>'),
-  cw('<rect x="10" y="10" width="70" height="44" rx="4" fill="#f3f6fb" stroke="#dfe5f3"/><rect x="16" y="16" width="30" height="4" rx="2" fill="#1a3cbf"/><rect x="16" y="25" width="56" height="3" rx="1.5" fill="#c8cede"/><rect x="16" y="32" width="44" height="3" rx="1.5" fill="#c8cede"/><rect x="16" y="41" width="20" height="7" rx="3.5" fill="#a6d4ca"/><circle cx="84" cy="34" r="14" fill="rgb(255 255 255 / 0.6)" stroke="#ee8532" stroke-width="4"/><path d="M94 44l10 10" stroke="#ee8532" stroke-width="5" stroke-linecap="round"/>'),
-];
-
 // Les cinq points examinés, dans l'ordre des repères numérotés de la scène (voir .cs-pin).
 const examined = [
   { t: 'Les parcours qui comptent', d: 'De la page d’arrivée jusqu’à l’action attendue : contact, achat, inscription, formulaires compris.' },
@@ -81,21 +71,25 @@ const steps = [
 ];
 
 // Ce que contient le rapport : valable pour tout audit, quel que soit son périmètre (fixé avec vous avant le devis).
+// Sur téléphone et tablette, « pin » est le numéro du repère posé sur la partie de l'exemple que le point décrit ; la restitution n'en a pas :
+// elle décrit un échange (la présentation du rapport), pas une partie du constat. Sur ordinateur, pas de repères : la liste fait face à l'exemple.
 const commitments = [
-  { t: 'Des constats illustrés', d: 'Chaque problème est montré par une capture annotée : vous voyez de quoi il s’agit, pas seulement une phrase.' },
-  { t: 'Une recommandation par constat', d: 'Pour chaque point, une piste précise : ce qu’il faut changer, et pourquoi.' },
-  { t: 'Un ordre d’action', d: 'Les recommandations sont classées selon leur effet attendu et l’effort qu’elles demandent.' },
+  { t: 'Des constats illustrés', d: 'Chaque problème est montré par une capture annotée : vous voyez de quoi il s’agit, pas seulement une phrase.', pin: 1 },
+  { t: 'Une recommandation par constat', d: 'Pour chaque point, une piste précise : ce qu’il faut changer, et pourquoi.', pin: 2 },
+  { t: 'Un ordre d’action', d: 'Les recommandations sont classées selon leur effet attendu et l’effort qu’elles demandent.', pin: 3 },
   { t: 'Une restitution commentée', d: 'Je présente le rapport et je réponds à vos questions.' /* Le rapport est à vous : vous l’appliquez comme vous voulez. (mis en commentaire) */ },
 ];
 
 // D'autres portes d'entrée : le nom, puis ce que l'offre apporte, en une phrase.
-// Un constat type du rapport : où, quoi, à quel point, que faire, pour quel effort. Fictif, et annoncé comme tel.
+// Un constat type du rapport : où, quoi, que faire, puis à quel point et pour quel effort. Fictif, et annoncé comme tel.
+// Ordre d'une fiche : l'écran en tête, le constat, la recommandation, puis la priorité et l'effort côte à côte (le repère 3 les désigne ensemble).
+// « id » sert à la mise en page (ar-row--…), « pin » au repère.
 const sample = [
-  { k: 'Écran', v: 'Page Contact, sur téléphone' },
-  { k: 'Constat', v: 'Le bouton d’envoi n’apparaît qu’après neuf champs, dont quatre facultatifs : de quoi décourager une partie des visiteurs avant l’envoi.' },
-  { k: 'Priorité', v: 'Haute' },
-  { k: 'Recommandation', v: 'Garder les champs utiles à la première réponse, regrouper le reste dans le message, rendre le bouton visible plus tôt.' },
-  { k: 'Effort', v: 'Faible' },
+  { id: 'ecran', k: 'Écran', v: 'Page Contact, sur téléphone' },
+  { id: 'constat', k: 'Constat', v: 'Le bouton d’envoi n’apparaît qu’après neuf champs, dont quatre facultatifs : de quoi décourager une partie des visiteurs avant l’envoi.', pin: 1 },
+  { id: 'reco', k: 'Recommandation', v: 'Garder les champs utiles à la première réponse, regrouper le reste dans le message, rendre le bouton visible plus tôt.', pin: 2 },
+  { id: 'prio', k: 'Priorité', v: 'Haute' },
+  { id: 'effort', k: 'Effort', v: 'Faible', pin: 3 },
 ];
 const nextOffers = [
   { t: 'Refonte de site', d: 'Gardez ce qui marche, refaites le reste.', href: '/refonte-site-web/' },
@@ -140,7 +134,8 @@ schema['@graph'].push({
 
 <BaseLayout title="Audit UX/UI de site web ou de logiciel" description={description} schema={schema}>
   {/* Alternance clair / sombre, comme les autres pages de service : la Hero (clair), ce que j'examine (sombre, qui passe par-dessus la Hero :
-      le rideau), quand un audit est utile (clair), la démarche (sombre), le Cuistologue (clair), puis ce que vous recevez, la FAQ et l'appel final (sombres). */}
+      le rideau), quand un audit est utile (clair), la démarche (sombre), le rapport annoté (clair), les questions (grès), puis l'appel final,
+      seul bloc sombre de la fin. */}
   <div class="curtain">
   <PageHero
     modern
@@ -229,27 +224,18 @@ schema['@graph'].push({
   </div>
 
   {/* Quand un audit est utile : présenté comme « Vous choisissez l'ampleur » (page Refonte). Ordinateur : un panneau bleu, trois lignes (la situation,
-      puis ce que l'audit apporte). Téléphone : trois cartes bleues dans un carrousel latéral ; en haut de chaque carte, une affiche dont la fenêtre
-      illustre la situation (sans jauge). */}
+      puis ce que l'audit apporte). Téléphone : trois cartes bleues l'une sous l'autre, sans réglette ni affiche : ce sont trois situations, pas
+      une échelle, et elles se lisent sans geste. */}
   <section class="tile tile--light cs-quand" id="quand" aria-labelledby="quand-title">
     <div class="wrap wrap--wide tile-inner">
       <header class="tile-head">
         <h2 id="quand-title">Quand un audit est <em>utile</em>.</h2>
       </header>
       <div class="cs-lv-panel panel-blue panel-blue--riso cs-cases">
-        {/* Mobile : la réglette des autres pages, sans bouts : trois situations, pas une échelle (LvScale.astro) */}
-        <LvScale names={cases.map((c) => c.t)} />
         <ol class="cs-lv-list" role="list">
           {
             cases.map((c, i) => (
               <li class="cs-lv">
-                <div class="cs-lv-gauge cs-case-poster" aria-hidden="true">
-                  <i class="cs-lv-sh"></i>
-                  <i class="cs-lv-sh"></i>
-                  <div class="cs-lv-win">
-                    <Fragment set:html={casePicto[i]} />
-                  </div>
-                </div>
                 <div class="cs-lv-main">
                   <h3><R t={c.t} /></h3>
                 </div>
@@ -264,23 +250,26 @@ schema['@graph'].push({
 
   <Manifesto id="methode" arts={auditScenes} title="Comment je procède" sub="Quatre étapes, et à chacune quelque chose de concret à valider." steps={steps} />
 
-  <ProjectTeaser label="Réalisation" caseStudy />
-
-  {/* Ce que vous recevez : dans la zone sombre de bas de page, comme « Un cadre clair » sur les autres pages de service */}
-  <div class="dark-zone">
-  <Tile wide id="livrable" tone="dark" title="Ce que contient le rapport." sub="Des constats illustrés, classés par priorité. La durée est fixée dans le devis, selon le périmètre.">
-      {/* tout ce qui suit le sous-titre apparaît d'un seul bloc, en fondu, quand ses mots arrivent vers la fin (scenes.js) */}
+  {/* Ce que contient le rapport, sur le papier : l'exemple de constat en grand, dans un cadre d'écran en verre, et ce que contient le rapport
+      en annotations. Chaque annotation porte le numéro du repère posé sur la partie de l'exemple qu'elle décrit (audit-rapport.css). */}
+  <Tile wide id="livrable" tone="light" class="ar-section" title="Ce que contient le rapport." sub="Des constats illustrés, classés par priorité. La durée est fixée dans le devis, selon le périmètre.">
+      {/* tout ce qui suit le sous-titre apparaît d'un seul bloc, en fondu, à son arrivée dans l'écran (scenes.js) */}
       <div class="cs-follow">
-        <ul class="cs-commit" role="list">
-          {commitments.map((c) => <li><h3><R t={c.t} /></h3><p><R t={c.d} /></p></li>)}
-        </ul>
-        {/* un constat type, tel qu'il apparaît dans le rapport ; inventé pour l'exemple et présenté comme tel */}
-        <figure class="cs-sample">
-          <figcaption>Exemple de constat <span>· fictif</span></figcaption>
-          <dl>
-            {sample.map((r) => <div><dt>{r.k}</dt><dd><R t={r.v} /></dd></div>)}
-          </dl>
-        </figure>
+        <div class="ar">
+          {/* un constat type, tel qu'il apparaît dans le rapport ; inventé pour l'exemple et présenté comme tel. Les repères (tablette et téléphone) sont
+              dessinés en CSS (data-pin) : ils ne s'ajoutent pas au texte de la page. */}
+          <figure class="ar-frame glass">
+            <figcaption class="ar-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="ar-cap">Exemple de constat <span>· fictif</span></span></figcaption>
+            <dl class="ar-doc">
+              {sample.map((r) => <div class={`ar-row ar-row--${r.id}`} data-pin={r.pin}><dt>{r.k}</dt><dd><R t={r.v} /></dd></div>)}
+            </dl>
+          </figure>
+          {/* ce que contient le rapport : quatre points, une seule liste. Ordinateur : la liste fait face à l'exemple, centrée sur lui, sans
+              repères. Tablette et téléphone : la liste passe sous l'exemple, et les repères relient chaque point à sa ligne. */}
+          <ul class="ar-notes" role="list">
+            {commitments.map((c) => <li class:list={['ar-note', { 'ar-note--plain': !c.pin }]} data-pin={c.pin}><h3><R t={c.t} /></h3><p><R t={c.d} /></p></li>)}
+          </ul>
+        </div>
         {/* la méthode et ses limites : une revue experte, ce qu'elle examine, ce qu'elle ne remplace pas, et ce qui peut suivre */}
         <div class="cs-start cs-limits">
           <h3>Une revue experte, et ce qu’elle ne remplace pas.</h3>
@@ -324,11 +313,14 @@ schema['@graph'].push({
       </div>
   </Tile>
 
-    <Tile id="faq" tone="dark" title="Avant de vous lancer" sub="Les questions qui reviennent le plus, en quelques lignes. Une autre vous vient ? Un message suffit.">
-      <Faq items={faq} />
-      <p class="cs-more"><LinkUnder href="/#faq" label="Toutes les questions" tone="light" /></p>
-    </Tile>
+  {/* Les questions, seules sur le grès (pas de cadre sur cette page) : le lien reprend le ton par défaut, pour un fond clair */}
+  <Tile id="faq" tone="gres" title="Avant de vous lancer" sub="Les questions qui reviennent le plus, en quelques lignes. Une autre vous vient ? Un message suffit.">
+    <Faq items={faq} />
+    <p class="cs-more"><LinkUnder href="/#faq" label="Toutes les questions" /></p>
+  </Tile>
 
+  {/* L'appel final, seul bloc sombre de la fin */}
+  <div class="dark-zone">
     <FinalCta
       title="Quelle page vous inquiète ?"
       text="Indiquez l’adresse du site ou du produit et ce qui vous pose problème."

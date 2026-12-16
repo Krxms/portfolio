@@ -3,7 +3,8 @@ import './Tile.css';
 import R from './R.astro';
 
 interface Props {
-  tone?: 'light' | 'dark';
+  /** « gres » : tuile claire posée sur le grès (.matter-gres, kit.css) au lieu du papier de la page */
+  tone?: 'light' | 'dark' | 'gres';
   mesh?: 'a' | 'b';
   id?: string;
   label?: string;
@@ -17,7 +18,7 @@ interface Props {
 const { tone = 'light', mesh = 'a', id, label, title, sub, wide = false, class: extra } = Astro.props;
 ---
 
-<section class:list={['tile', `tile--${tone}`, tone === 'dark' && `tile--mesh-${mesh}`, extra]} id={id} aria-labelledby={id ? `${id}-title` : undefined}>
+<section class:list={['tile', `tile--${tone}`, tone === 'dark' && `tile--mesh-${mesh}`, tone === 'gres' && 'matter-gres', extra]} id={id} aria-labelledby={id ? `${id}-title` : undefined}>
   <div class:list={['wrap', 'tile-inner', wide && 'wrap--wide']}>
     <header class="tile-head">
       {label && <p class="tile-label"><R t={label} /></p>}

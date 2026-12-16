@@ -8,7 +8,7 @@ import LvScale from '../components/LvScale.astro';
 import PageHero from '../components/PageHero.astro';
 import Manifesto from '../components/Manifesto.astro';
 import ProjectTeaser from '../components/ProjectTeaser.astro';
-import Faq from '../components/Faq.astro';
+import CadreQuestions from '../components/CadreQuestions.astro';
 import LinkUnder from '../components/LinkUnder.astro';
 import FinalCta from '../components/FinalCta.astro';
 import StickyCta from '../components/StickyCta.astro';
@@ -109,7 +109,8 @@ schema['@graph'].push({
 
 <BaseLayout title="Refonte de site internet, Yvelines et à distance" description={description} schema={schema}>
   {/* Alternance clair / sombre, comme la page Création : la Hero (clair), les signes (sombre, qui passe par-dessus la Hero : le rideau),
-      l'ampleur (clair), la démarche (sombre), le Cuistologue (clair), puis le cadre, la FAQ et l'appel final (sombres). */}
+      l'ampleur (clair), la démarche (sombre), le Cuistologue (clair), le cadre et la FAQ (une section claire, sur le grès),
+      puis l'appel final (sombre). */}
   <div class="curtain">
   <PageHero
     modern
@@ -237,45 +238,30 @@ schema['@graph'].push({
 
   <ProjectTeaser label="Réalisation" caseStudy />
 
+  {/* Le cadre et les questions, une seule section claire sur le grès (CadreQuestions.astro) */}
+  <CadreQuestions
+    cadre={{ title: 'Changer de site, sans avancer à l’aveugle.', sub: 'Contenus, redirections et mise en ligne : chaque transition se prépare.', items: commitments }}
+    faq={{
+      title: 'Avant de vous lancer',
+      sub: 'Les questions qui reviennent le plus, en quelques lignes. Une autre vous vient ? Un message suffit.',
+      items: faq,
+      more: { href: '/#faq', label: 'Toutes les questions' },
+    }}
+    next={{ label: 'Autres façons de commencer', items: nextOffers }}
+  >
+    {/* la note sous « Avant de vous lancer » : ce qu'il faut réunir de son côté, en trois points (numéros dessinés en CSS) */}
+    <Fragment slot="note">
+      <p class="cq-note-lead">Pour avancer, j’ai besoin de trois choses de votre part :</p>
+      <ol class="cq-note-list" role="list">
+        <li>Les accès à votre site actuel, à son hébergement et à votre nom de domaine.</li>
+        <li>Des textes et des images à jour (la rédaction n’est pas incluse).</li>
+        <li>Vos retours et validations, dans les délais convenus.</li>
+      </ol>
+    </Fragment>
+  </CadreQuestions>
+
+  {/* l'appel final, seul bloc sombre de la fin de page */}
   <div class="dark-zone">
-    <Tile tone="dark" wide id="cadre" title="Changer de site, sans avancer à l’aveugle." sub="Contenus, redirections et mise en ligne : chaque transition se prépare.">
-      {/* tout ce qui suit le sous-titre apparaît d'un seul bloc, en fondu, quand ses mots arrivent vers la fin (scenes.js) */}
-      <div class="cs-follow">
-        <ul class="cs-commit" role="list">
-          {commitments.map((c) => <li><h3><R t={c.t} /></h3><p><R t={c.d} /></p></li>)}
-        </ul>
-        {/* une simple phrase sous les engagements : ce qu'il faut réunir de son côté */}
-        <div class="cs-start">
-          <p>
-            <strong>Pour avancer, j’ai besoin de trois choses de votre part.</strong> Les accès à votre site actuel, à son hébergement et à votre nom de
-            domaine. Des textes et des images à jour (la rédaction n’est pas incluse). Vos retours et validations, dans les délais convenus.
-          </p>
-        </div>
-
-        {/* d'autres portes d'entrée, chacune avec son bénéfice en une phrase : le nom de l'offre, puis ce qu'elle apporte */}
-        <div class="cs-next">
-          <p class="cs-next-label">Autres façons de commencer</p>
-          <ul role="list">
-            {
-              nextOffers.map((o) => (
-                <li>
-                  <a href={o.href}>
-                    <strong><R t={o.t} /></strong>
-                    <span><R t={o.d} /></span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </Tile>
-
-    <Tile id="faq" tone="dark" title="Avant de vous lancer" sub="Les questions qui reviennent le plus, en quelques lignes. Une autre vous vient ? Un message suffit.">
-      <Faq items={faq} />
-      <p class="cs-more"><LinkUnder href="/#faq" label="Toutes les questions" tone="light" /></p>
-    </Tile>
-
     <FinalCta
       title="Dites-moi ce qui ne va plus."
       text="Décrivez l’existant et ce que vous en attendez."

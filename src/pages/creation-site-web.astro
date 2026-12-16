@@ -8,8 +8,7 @@ import LvScale from '../components/LvScale.astro';
 import PageHero from '../components/PageHero.astro';
 import Manifesto from '../components/Manifesto.astro';
 import ProjectTeaser from '../components/ProjectTeaser.astro';
-import Faq from '../components/Faq.astro';
-import LinkUnder from '../components/LinkUnder.astro';
+import CadreQuestions from '../components/CadreQuestions.astro';
 import FinalCta from '../components/FinalCta.astro';
 import StickyCta from '../components/StickyCta.astro';
 import '../styles/scenes.css';
@@ -69,7 +68,8 @@ const levels = [
 // Les engagements valent pour tout projet, quelle que soit son ampleur : le périmètre exact est dans le devis.
 const commitments = [
   { t: 'Un devis écrit', d: 'Le périmètre, les livrables, les étapes de validation, le calendrier et le prix sont fixés avec vous avant de commencer. Vous savez ce qui est prévu, et ce qui ne l’est pas.' },
-  { t: 'Ce qui vous revient', d: 'Les créations finales originales réalisées pour votre projet vous sont cédées au paiement intégral, pour votre activité et votre communication. Les solutions tierces (CMS, thèmes, extensions, polices, bibliothèques) restent soumises à leurs propres licences. Le nom de domaine, l’hébergement et les comptes sont ouverts à votre nom lorsque c’est possible, et leurs accès vous sont remis.' },
+  // le lien d'ancre ouvre la question « À qui appartient le site ? » (Faq.astro) ; libellé provisoire, à valider par Antoine
+  { t: 'Ce qui vous revient', d: 'Les créations finales originales réalisées pour votre projet vous sont cédées au paiement intégral, pour votre activité et votre communication. Les solutions tierces (CMS, thèmes, extensions, polices, bibliothèques) restent soumises à leurs propres licences. Le nom de domaine, l’hébergement et les comptes sont ouverts à votre nom lorsque c’est possible, et leurs accès vous sont remis.', link: { href: '#a-qui-appartient-le-site', label: 'Le détail dans les questions' } },
   { t: 'Des coûts annoncés', d: 'Ce qui revient chaque année (nom de domaine, hébergement, licences) est indiqué à part dans le devis et reste à votre charge, pour que vous puissiez comparer.' },
   { t: 'Des corrections après la mise en ligne', d: 'Pendant 30 jours après la réception, je corrige sans frais les anomalies qui relèvent de ma prestation.' },
 ];
@@ -90,6 +90,7 @@ const faq = [
   },
   {
     q: 'À qui appartient le site ?',
+    id: 'a-qui-appartient-le-site',
     a: 'Les créations finales originales réalisées pour vous vous sont cédées au paiement intégral, pour votre activité et votre communication. Les outils et composants tiers (CMS, thèmes, extensions, polices) restent soumis à leurs licences. Le nom de domaine et l’hébergement sont ouverts à votre nom lorsque c’est possible.',
   },
   {
@@ -112,7 +113,8 @@ schema['@graph'].push({
 
 <BaseLayout title="Création de site internet dans les Yvelines" description={description} schema={schema}>
   {/* Alternance clair / sombre, comme l'accueil : la Hero (clair), ce que vous recevez (sombre, qui passe par-dessus la Hero : le rideau),
-      vous gardez la main (clair), la démarche (sombre), le Cuistologue (clair), puis le cadre, la FAQ et l'appel final (sombres). */}
+      vous gardez la main (clair), la démarche (sombre), le Cuistologue (clair), le cadre et la FAQ (une section claire, sur le grès), puis
+      l'appel final (sombre). */}
   <div class="curtain">
   <PageHero
     modern
@@ -199,6 +201,8 @@ schema['@graph'].push({
       </ol>
     </div>
   </section>
+  {/* l'appel final, seul bloc sombre de la fin de page */}
+  <div class="dark-zone">
   </div>
 
   <Tile id="autonomie" wide title="Vous gardez la main." sub="Vous choisissez ce que vous souhaitez gérer vous-même.">
@@ -240,45 +244,22 @@ schema['@graph'].push({
 
   <ProjectTeaser label="Réalisation" caseStudy />
 
-  <div class="dark-zone">
-    <Tile tone="dark" wide id="cadre" title="Un cadre clair, sans mauvaise surprise.">
-      {/* tout ce qui suit le sous-titre apparaît d'un seul bloc, en fondu, quand ses mots arrivent vers la fin (scenes.js) */}
-      <div class="cs-follow">
-        <ul class="cs-commit" role="list">
-          {commitments.map((c) => <li><h3><R t={c.t} /></h3><p><R t={c.d} /></p></li>)}
-        </ul>
-        {/* Bloc « Pas besoin de cahier des charges » : mis en commentaire, à réactiver au besoin.
-        <div class="cs-start">
-          <p>
-            <strong>Pas besoin de cahier des charges.</strong> Pour démarrer, quelques lignes suffisent : ce que l’interface doit permettre, des exemples qui
-            vous plaisent, ce qui existe déjà, votre échéance et votre budget, même approximatifs.
-          </p>
-        </div>
-        */}
-
-        {/* d'autres portes d'entrée, chacune avec son bénéfice en une phrase : le nom de l'offre, puis ce qu'elle apporte */}
-        <div class="cs-next">
-          <p class="cs-next-label">Autres façons de commencer</p>
-          <ul role="list">
-            {
-              nextOffers.map((o) => (
-                <li>
-                  <a href={o.href}>
-                    <strong><R t={o.t} /></strong>
-                    <span><R t={o.d} /></span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </Tile>
-
-    <Tile id="faq" tone="dark" title="Avant de vous lancer" sub="Les questions qui reviennent le plus, en quelques lignes. Une autre vous vient ? Un message suffit.">
-      <Faq items={faq} />
-      <p class="cs-more"><LinkUnder href="/#faq" label="Toutes les questions" tone="light" /></p>
-    </Tile>
+  {/* Le cadre et les questions, une seule section claire sur le grès (CadreQuestions.astro).
+      Bloc « Pas besoin de cahier des charges » : retiré de l'affichage, à réactiver au besoin en le passant au composant :
+      <p slot="note">
+        <strong>Pas besoin de cahier des charges.</strong> Pour démarrer, quelques lignes suffisent : ce que l’interface doit permettre, des exemples qui
+        vous plaisent, ce qui existe déjà, votre échéance et votre budget, même approximatifs.
+      </p> */}
+  <CadreQuestions
+    cadre={{ title: 'Un cadre clair, sans mauvaise surprise.', items: commitments }}
+    faq={{
+      title: 'Avant de vous lancer',
+      sub: 'Les questions qui reviennent le plus, en quelques lignes. Une autre vous vient ? Un message suffit.',
+      items: faq,
+      more: { href: '/#faq', label: 'Toutes les questions' },
+    }}
+    next={{ label: 'Autres façons de commencer', items: nextOffers }}
+  />
 
     <FinalCta
       title="Parlons de votre site."

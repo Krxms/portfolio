@@ -1,0 +1,28 @@
+/* Le kit de matières (brief DA, § 3) : la source unique des quatre matières du site, grès, verre, émail, lueur orange. Chaque matière a un
+   rôle et une seule définition ; les règles de glass.css, cta.css et matiere.css y migrent au fil des lots. Pour l'instant (lot 2), deux
+   définitions seulement : le fond de section en grès et le verre sablé. */
+
+/* ---------- Grès : le socle, ce qui porte ----------
+   Fond de section : l'aplat du grès (#ecebdf) et sa texture mouchetée de fer, en pleine intensité (les tuiles claires sur papier ne la portent
+   qu'à 55 %, voir Tile.css). Le texte y est à l'encre. Contrastes calculés sur l'aplat : encre 900 13,8 : 1 ; encre 700 7,7 : 1 ; encre 600
+   6,1 : 1 ; céruléen 600 6,6 : 1. */
+.matter-gres {
+  background: var(--tx-stoneware) 0 0 / 512px 512px repeat, var(--color-paper-soft);
+  color: var(--color-ink-900);
+}
+
+/* ---------- Verre sablé : ce qui flotte au-dessus d'un fond fixe ----------
+   Le verre de glass.css, sans backdrop-filter : sur un fond fixe et uni (le grès), le flou réel ne changerait rien à l'œil et se recalculerait à
+   chaque image de défilement (voir FinalCta.css). Un voile blanc plus dense le remplace ; le grès se devine derrière. Arête claire, reflet diagonal,
+   dispersion des tranches et ombre portée : ceux de .glass, inchangés. S'emploie avec .glass (class="glass glass--sable"). */
+.glass--sable {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.48) 55%, rgb(255 255 255 / 0.6));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass--sable {
+    background: var(--card);
+  }
+}

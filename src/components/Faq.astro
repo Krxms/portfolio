@@ -3,15 +3,19 @@ import './Faq.css';
 import R from './R.astro';
 
 interface Props {
-  items: { q: string; a: string }[];
+  /** `id` : une question qu'un lien d'ancre peut viser (elle s'ouvre alors, voir le script) */
+  items: { q: string; a: string; id?: string }[];
+  /** « gres » : l'accordéon posé sur le grès clair (encre, filets sombres, repère en émail) ; sans valeur, il suit son fond (clair, ou sombre
+      dans une tuile ou une zone sombre) */
+  surface?: 'gres';
 }
-const { items } = Astro.props;
+const { items, surface } = Astro.props;
 ---
 
-<div class="faq">
+<div class:list={['faq', surface && `faq--${surface}`]}>
   {
     items.map((item) => (
-      <details name="faq">
+      <details name="faq" id={item.id}>
         <summary>
           <span class="faq-q"><R t={item.q} /></span>
           <span class="faq-icon" aria-hidden="true"><i></i></span>
@@ -78,6 +82,35 @@ const { items } = Astro.props;
         keepStill(summary, top0);
       });
       d.addEventListener('faq:shut', shut);
+      // ouverture demandée par un lien d'ancre (plus bas) : les autres se ferment, celle-ci s'ouvre, sans correction du défilement (c'est
+      // l'ancre qui amène la question à l'écran)
+      d.addEventListener('faq:open', () => {
+        if (d.open && d.dataset.open !== 'false') return;
+        items.forEach((o) => o !== d && o.dispatchEvent(new CustomEvent('faq:shut')));
+        show();
+      });
     });
+  }
+
+  // Un lien d'ancre vers une question (« Le détail dans les questions », page Création) l'ouvre. L'ouverture se fait au clic, AVANT le
+  // défilement vers l'ancre (écoute en phase de capture, avant celle de Lenis) : la position visée tient compte des questions refermées au-dessus.
+  // Même chose à l'arrivée sur la page avec l'ancre dans l'adresse, et quand l'ancre change.
+  const openById = (id: string) => {
+    const d = items.find((o) => o.id === id);
+    if (!d) return;
+    if (reduce) d.open = true; // l'attribut « name » referme les autres
+    else d.dispatchEvent(new CustomEvent('faq:open'));
+  };
+  if (items.some((d) => d.id)) {
+    document.addEventListener(
+      'click',
+      (e) => {
+        const a = (e.target as Element | null)?.closest?.('a[href^="#"]');
+        if (a) openById(decodeURIComponent(a.getAttribute('href')!.slice(1)));
+      },
+      true,
+    );
+    addEventListener('hashchange', () => openById(decodeURIComponent(location.hash.slice(1))));
+    if (location.hash) openById(decodeURIComponent(location.hash.slice(1)));
   }
 </script>

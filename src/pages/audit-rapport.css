@@ -1,0 +1,358 @@
+/* Page Audit : « Ce que contient le rapport », sur le papier.
+   L'exemple de constat (fictif, annoncé comme tel) est la pièce centrale : une fiche de rapport dans un cadre d'écran en verre. À côté, ce
+   que contient le rapport : quatre points, dans une seule liste.
+   - Ordinateur (à partir de 1 024 px) : la fiche à gauche, la liste à droite, centrée sur elle. Pas de repères : les deux blocs se font
+     face, la liste se lit comme la légende de la fiche.
+   - Tablette et téléphone : la fiche, puis la liste dessous. Comme elles ne se font plus face, des repères numérotés relient chaque point
+     à sa ligne : disque orange à chiffre marine sur la fiche, les deux couleurs inversées dans la liste (l'orange ne s'y répète pas en
+     aplat). La restitution n'a pas de repère : elle décrit un échange, pas une partie de la fiche.
+   Les numéros sont dessinés en CSS (attribut data-pin) : ils n'entrent pas dans le texte de la page.
+   Cette feuille passe après creation-site-web.css (feuille partagée) : ses règles sont limitées à #livrable. */
+
+#livrable {
+  --ar-gap: clamp(40px, 4.4vw, 64px);
+  /* marge du cadre en verre autour de la fiche ; rayon de la fiche = rayon du cadre − cette marge (règle d'emboîtement, tokens.css) */
+  --ar-pad: 8px;
+  --ar-frame-r: var(--radius-lg);
+  --ar-doc-r: var(--radius-md);
+  /* les repères : le disque orange des scènes, chiffre à l'encre marine (le blanc n'y fait que 2,6 : 1) ; dans la liste, les deux s'inversent */
+  --pin: 26px;
+  --pin-top: 14px;
+  --pin-orange: #ee8532;
+  --pin-ink: var(--color-klein-950);
+}
+
+/* ---------- Le cadre d'écran : verre sablé ----------
+   Le verre de glass.css (arête claire, reflet diagonal, dispersion sur les tranches) sans backdrop-filter : sur un papier uni, flouter ne
+   change rien à l'œil et coûterait au défilement. Valeurs « verre sablé » du brief (§ 3), posées ici en attendant le kit de matières
+   (lot 3) : teinte bleue légère par-dessus le fond, tranche bleutée en bas à droite. */
+#livrable .ar-frame {
+  margin: 0;
+  padding: var(--ar-pad);
+  border-radius: var(--ar-frame-r);
+  background:
+    linear-gradient(rgb(184 203 251 / 0.1), rgb(184 203 251 / 0.1)),
+    linear-gradient(135deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.48) 55%, rgb(255 255 255 / 0.6));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.42),
+    inset 3px 0 6px -3px rgb(255 120 140 / 0.35),
+    inset -3px 0 6px -3px rgb(110 160 255 / 0.4),
+    inset -1px -1px 0 rgb(140 168 246 / 0.35),
+    0 0 0 1px rgb(18 32 43 / 0.06),
+    0 24px 48px -24px rgb(18 32 43 / 0.28);
+}
+
+/* la barre de la fenêtre : trois pastilles, puis la mention de l'exemple (fictif) */
+#livrable .ar-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px 10px;
+}
+
+#livrable .ar-bar > i {
+  flex: none;
+  width: 10px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ee8532;
+}
+
+#livrable .ar-bar > i:nth-child(2) {
+  background: #f2cf86;
+}
+
+#livrable .ar-bar > i:nth-child(3) {
+  background: #a6d4ca;
+}
+
+#livrable .ar-cap {
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-corail-600);
+}
+
+#livrable .ar-cap span {
+  color: var(--color-ink-700);
+}
+
+/* ---------- La fiche : une page de rapport ----------
+   Deux colonnes : l'écran, le constat et la recommandation sur toute la largeur ; la priorité et l'effort côte à côte, sur une bande teintée
+   qui les réunit sous le repère 3. */
+#livrable .ar-doc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0;
+  border-radius: var(--ar-doc-r);
+  background: var(--color-paper-card);
+  box-shadow: 0 0 0 1px rgb(18 32 43 / 0.08), 0 2px 6px -2px rgb(18 32 43 / 0.12);
+}
+
+#livrable .ar-row {
+  position: relative;
+  grid-column: 1 / -1;
+  padding: 16px 44px 16px 18px;
+  border-top: 1px solid rgb(18 32 43 / 0.1);
+}
+
+#livrable .ar-row--ecran {
+  border-top: 0;
+}
+
+#livrable .ar-row--prio,
+#livrable .ar-row--effort {
+  grid-column: auto;
+  background: var(--color-paper-soft);
+}
+
+#livrable .ar-row--prio {
+  border-bottom-left-radius: var(--ar-doc-r);
+}
+
+#livrable .ar-row--effort {
+  border-bottom-right-radius: var(--ar-doc-r);
+}
+
+#livrable .ar-row dt {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-600);
+}
+
+#livrable .ar-row dd {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  font-size: clamp(1rem, 0.94rem + 0.28vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--color-ink-900);
+}
+
+/* l'écran examiné : l'en-tête de la fiche */
+#livrable .ar-row--ecran dd {
+  font-size: var(--h4-size);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* priorité et effort : deux étiquettes */
+#livrable :is(.ar-row--prio, .ar-row--effort) dd {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+#livrable .ar-row--prio dd {
+  background: var(--color-corail-200);
+}
+
+#livrable .ar-row--effort dd {
+  background: var(--color-mint-100);
+}
+
+/* ---------- Les repères (tablette et téléphone) ----------
+   Le disque numéroté des scènes. Sur la fiche, en haut à droite de la ligne désignée : orange, chiffre marine ; le numéro y est une image
+   (texte de remplacement vide), le point de la liste le porte déjà pour les lecteurs d'écran. Dans la liste : les deux couleurs inversées. */
+#livrable .ar-row[data-pin]::after,
+#livrable .ar-note[data-pin]::before {
+  display: grid;
+  place-items: center;
+  width: var(--pin);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pin-orange);
+  font-size: calc(var(--pin) * 0.5);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pin-ink);
+}
+
+#livrable .ar-row[data-pin]::after {
+  content: attr(data-pin);
+  content: attr(data-pin) / '';
+  position: absolute;
+  top: var(--pin-top);
+  right: 10px;
+}
+
+/* ---------- La liste : ce que contient le rapport ---------- */
+#livrable .ar-notes {
+  display: grid;
+  gap: 24px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#livrable .ar-note {
+  position: relative;
+  padding-left: calc(var(--pin) + 14px);
+}
+
+#livrable .ar-note[data-pin]::before {
+  content: attr(data-pin);
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--pin-ink);
+  color: var(--pin-orange);
+}
+
+#livrable .ar-note h3 {
+  font-size: var(--h4-size);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-900);
+}
+
+#livrable .ar-note p {
+  margin-top: var(--space-2);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-ink-700);
+}
+
+/* la restitution : sans repère, sous un filet (alignée sur le texte des autres points) */
+#livrable .ar-note--plain {
+  margin-top: 4px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(18 32 43 / 0.16);
+}
+
+/* Tablette : les trois points à repère côte à côte sous la fiche, la restitution dessous */
+@media (min-width: 701px) {
+  #livrable {
+    --ar-pad: 12px;
+    --pin: 28px;
+    --pin-top: 18px;
+  }
+
+  #livrable .ar-row {
+    padding: 20px 56px 20px 24px;
+  }
+
+  #livrable .ar-row[data-pin]::after {
+    right: 14px;
+  }
+
+  #livrable .ar-notes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    margin-top: 44px;
+  }
+
+  #livrable .ar-note {
+    padding-left: 0;
+    padding-top: calc(var(--pin) + 14px);
+  }
+
+  #livrable .ar-note--plain {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding-top: 24px;
+  }
+}
+
+/* Ordinateur : la fiche en grand à gauche, la liste à droite, centrée sur elle. Les deux blocs se font face : plus de repères ni de
+   traits, quatre points sur le même plan, séparés par un filet. */
+@media (min-width: 1024px) {
+  #livrable {
+    --ar-pad: 16px;
+    --ar-frame-r: var(--radius-xl);
+  }
+
+  #livrable .ar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    column-gap: var(--ar-gap);
+    align-items: center;
+  }
+
+  #livrable .ar-row {
+    padding: 22px 32px;
+  }
+
+  #livrable .ar-row[data-pin]::after,
+  #livrable .ar-note[data-pin]::before {
+    content: none;
+  }
+
+  #livrable .ar-notes {
+    grid-template-columns: none;
+    gap: 0;
+    margin: 0;
+  }
+
+  #livrable .ar-notes .ar-note {
+    grid-column: auto;
+    margin: 0;
+    padding: 22px 0;
+    border-top: 1px solid rgb(18 32 43 / 0.14);
+  }
+
+  #livrable .ar-notes .ar-note:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  #livrable .ar-notes .ar-note:last-child {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- La suite de la section, passée sur le papier ----------
+   La revue experte et ses limites, puis les autres offres : les couleurs pensées pour le bleu nuit (creation-site-web.css) passent à l'encre. */
+#livrable .cs-start {
+  border-top-color: rgb(18 32 43 / 0.16);
+}
+
+#livrable .cs-start p {
+  color: var(--color-ink-700);
+}
+
+#livrable .cs-limits h3 {
+  color: var(--color-ink-900);
+}
+
+#livrable .cs-start strong {
+  color: var(--color-corail-600);
+}
+
+#livrable .cs-next-label {
+  color: var(--signal-deep);
+}
+
+#livrable .cs-next a {
+  border-top-color: rgb(18 32 43 / 0.2);
+  color: var(--color-ink-900);
+}
+
+#livrable .cs-next a::after {
+  color: var(--color-corail-600);
+}
+
+#livrable .cs-next span {
+  color: var(--color-ink-700);
+}
+
+/* le verre sans transparence : un papier plein */
+@media (prefers-reduced-transparency: reduce) {
+  #livrable .ar-frame {
+    background: #f7f6f0;
+  }
+}

@@ -82,7 +82,7 @@ schema['@graph'].push({
 
 <BaseLayout title="Création de site internet à Mantes-la-Jolie et Limay" description={description} schema={schema}>
   {/* Alternance clair / sombre des pages de service : la Hero (clair), ce qui change ici (sombre, en rideau), la réalisation (clair),
-      puis la FAQ et l'appel final (sombres). */}
+      puis la FAQ (claire, sur le grès) et l'appel final (sombre). */}
   <div class="curtain">
     <PageHero
       modern
@@ -130,11 +130,12 @@ schema['@graph'].push({
 
   <ProjectTeaser label="Réalisation" caseStudy />
 
-  <div class="dark-zone">
-    <Tile id="faq" tone="dark" title="Avant de vous lancer" sub="Les questions qui reviennent quand on est du coin. Une autre vous vient ? Un message suffit.">
-      <Faq items={faq} />
-    </Tile>
+  {/* les questions, seules sur le grès (une tuile claire) ; l'appel final reste le seul bloc sombre de la fin de page */}
+  <Tile id="faq" tone="gres" title="Avant de vous lancer" sub="Les questions qui reviennent quand on est du coin. Une autre vous vient ? Un message suffit.">
+    <Faq items={faq} surface="gres" />
+  </Tile>
 
+  <div class="dark-zone">
     <FinalCta
       title="Parlons de votre site."
       text="Dites-moi ce que fait votre entreprise et ce que votre site doit permettre."

@@ -148,3 +148,51 @@ html {
 :is(.tile--dark, .dark-zone) .faq details > p {
   color: rgb(255 255 255 / 0.9);
 }
+
+/* Sur le grès (surface="gres", classe .faq--gres) : texte à l'encre, filets d'encre, et le repère d'ouverture en émail bleu (l'émail marque
+   l'état actif, brief DA § 2) au lieu de l'orange. Contrastes sur l'aplat du grès (#ecebdf) : question en encre 900 (13,8 : 1), réponse en
+   encre 700 (7,7 : 1), survol en céruléen 800. Le signe « + » en émail sur son disque blanc : 8,6 : 1. Ces règles viennent après celles du fond
+   sombre et ont la même force : elles l'emportent même si l'accordéon se trouve dans une zone sombre. */
+.faq.faq--gres {
+  border-bottom-color: rgb(18 32 43 / 0.24);
+}
+
+.faq.faq--gres details {
+  border-top-color: rgb(18 32 43 / 0.24);
+}
+
+.faq.faq--gres summary {
+  color: var(--color-ink-900);
+}
+
+.faq.faq--gres summary:hover {
+  color: var(--color-cerulean-800);
+}
+
+.faq.faq--gres summary:focus-visible {
+  outline-color: var(--color-cerulean-800);
+}
+
+.faq.faq--gres details > p {
+  color: var(--color-ink-700);
+}
+
+/* le disque : blanc bombé, éclairé d'en haut à gauche, son ombre tombe en bas à droite ; le signe en émail */
+.faq.faq--gres .faq-icon {
+  color: var(--color-klein-700);
+  background: linear-gradient(145deg, #ffffff, #eceae0);
+  box-shadow:
+    2px 3px 6px rgb(18 32 43 / 0.2),
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px rgb(18 32 43 / 0.08);
+}
+
+/* ouvert : le disque se remplit d'émail bleu (reflet en haut, arête brillante, émail accumulé en bas), le signe passe en blanc */
+.faq.faq--gres .faq-icon::before {
+  background:
+    radial-gradient(120% 70% at 28% 0%, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 60%),
+    linear-gradient(180deg, var(--color-klein-700), var(--color-klein-800) 55%, var(--color-klein-900));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -4px 6px -4px rgb(8 23 66 / 0.55);
+}

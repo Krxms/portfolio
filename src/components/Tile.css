@@ -24,6 +24,13 @@
   opacity: 0.55;
 }
 
+/* Tuile sur grès (tone="gres") : une tuile claire dont le fond est la matière du socle (.matter-gres, kit.css), posée sur la section elle-même.
+   Elle suit une section sur papier (la preuve) : bord net, sans fondu ; un filet d'encre très léger en haut marque la jonction, comme l'arête
+   d'une dalle posée sous le papier. Le texte est à l'encre, comme sur le papier. */
+.tile--gres {
+  box-shadow: inset 0 1px 0 rgb(18 32 43 / 0.1);
+}
+
 /* Performance : le verre dépoli des grandes zones sombres n'utilise PAS backdrop-filter. Flouter un dégradé déjà
    parfaitement lisse ne change rien à l'œil, mais recalculer ce flou sur plusieurs milliers de pixels à chaque
    image de défilement rendait le scroll lourd. Le rendu laiteux vient du voile, du grain et de l'arête lumineuse.

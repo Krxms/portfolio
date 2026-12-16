@@ -1390,10 +1390,10 @@
 }
 
 @media (max-width: 700px) {
-  /* Une réglette au-dessus des cartes (LvScale.astro, sur les quatre pages de service). Le curseur glisse d'un cran à l'autre avec le
+  /* Une réglette au-dessus des cartes (LvScale.astro : Création, Refonte, Interfaces). Le curseur glisse d'un cran à l'autre avec le
      défilement (--p, de 0 à 1, écrit par site.js) ; chaque cran est un bouton qui amène sa carte au centre. Là où les cartes portent une
-     jauge (Création, Refonte : panneau .cs-lv-panel--scaled), elle remplace l'axe et l'affiche de chaque carte ; ailleurs (Interfaces,
-     Audit), l'affiche illustre la carte et reste. */
+     jauge (Création, Refonte : panneau .cs-lv-panel--scaled), elle remplace l'axe et l'affiche de chaque carte ; sur Interfaces, les
+     cartes n'ont pas d'affiche ; sur Audit, pas de réglette : trois situations empilées (.cs-cases). */
   .cs-lv-panel--scaled .cs-lv-axis {
     display: none;
   }
@@ -1548,7 +1548,8 @@
     clip-path: inset(50%);
   }
 
-  .cs-lv-panel--scaled .cs-lv-main {
+  .cs-lv-panel--scaled .cs-lv-main,
+  .cs-lv-main:first-child {
     margin-top: 18px;
   }
 
@@ -1565,9 +1566,8 @@
 
 }
 
-/* La zone sombre respire un peu plus entre « Un cadre clair » et la FAQ. Les marges de la FAQ et de l'appel final sont communes à toutes les pages
-   (« Rythme vertical commun », Tile.css). */
-.dark-zone > #cadre.tile,
+/* La zone sombre respire un peu plus entre « Ce que contient le rapport » (Audit) et la FAQ. Les marges de la FAQ et de l'appel final sont communes
+   à toutes les pages (« Rythme vertical commun », Tile.css). Le cadre des autres pages de service a quitté la zone sombre : voir CadreQuestions.css. */
 .dark-zone > #livrable.tile {
   padding-bottom: clamp(56px, 7vw, 96px);
 }
@@ -1911,18 +1911,6 @@
   }
 }
 
-/* ---------- Téléphone : les sections sombres de bas de page (« Un cadre clair… ») ----------
-   Plus d'air entre le titre et le premier engagement ; le premier engagement n'a pas de barre orange (le titre ouvre déjà la liste). */
-@media (max-width: 700px) {
-  #cadre .tile-head {
-    margin-bottom: 44px;
-  }
-
-  #cadre .cs-commit li:first-child::before {
-    display: none;
-  }
-}
-
 /* ---------- Ordinateur : les jauges se remplissent une seule fois, à la première arrivée du panneau ----------
    Plus de suivi du défilement (--e) : quand le panneau entre dans l'écran (.is-in, scenes.js), chaque ligne se remplit à son tour (--i), en 1,6 s,
    puis ne bouge plus, même si l'on remonte ou redescend. Sur téléphone, seule la première carte se remplit (plus haut). */
@@ -2002,7 +1990,7 @@
 
 /* ---------- Audit : « Quand un audit est utile », comme « Vous choisissez l'ampleur » ----------
    Ordinateur : le panneau bleu, trois lignes : la situation à gauche, ce que l'audit apporte à droite (l'affiche est masquée). Téléphone : trois cartes
-   bleues à affiche, dans le carrousel des formules (règles .cs-lv plus haut) ; la fenêtre de l'affiche porte un dessin, sans jauge. */
+   bleues l'une sous l'autre (règles .cs-lv plus haut, sans le carrousel) : trois situations, pas une échelle, lues sans geste. */
 .cs-cases .cs-lv-list {
   border-top: 0;
 }
@@ -2014,26 +2002,33 @@
   color: rgb(255 255 255 / 0.9);
 }
 
-.cs-case-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 @media (min-width: 701px) {
   .cs-cases .cs-lv {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
     align-items: center;
   }
-
-  .cs-cases .cs-case-poster {
-    display: none;
-  }
 }
 
 @media (max-width: 700px) {
-  .cs-cases .cs-lv-win {
-    padding: 3.4cqw;
+  /* pas de carrousel : la liste reprend la largeur de la page, les cartes s'empilent */
+  .cs-cases .cs-lv-list {
+    flex-direction: column;
+    gap: 12px;
+    margin-inline: 0;
+    padding: 0;
+    margin-bottom: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .cs-cases .cs-lv-list::before,
+  .cs-cases .cs-lv-list::after {
+    content: none;
+  }
+
+  .cs-cases .cs-lv {
+    flex: none;
+    padding-bottom: 22px;
   }
 
   .cs-cases .cs-case-d {
