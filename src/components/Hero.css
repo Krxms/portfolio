@@ -1206,3 +1206,143 @@
     transition: none;
   }
 }
+
+/* ----- ESSAI (18/12/2026) : la photo seule dans son arche, à la place de la carte de collection (Hero.astro, ARCHE) -----
+   Pas de papier, pas de liseré, pas d'ombre orange, pas de reflet ni d'inclinaison : une photo, sa légende dessous (le nom, le métier,
+   le lieu). Les trois repères de la carte passent sous les boutons (.hero-facts). Sur téléphone et tablette, la boîte de la carte
+   (.hero-deck) perd sa matière : la photo d'abord, puis le titre et le chapô à la marge de la page. */
+.hero-arche {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.hero-arche img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-radius: 999px 999px 26px 26px;
+  box-shadow: 0 30px 60px -34px rgb(12 22 80 / 0.45);
+}
+
+.hero-arche figcaption {
+  display: grid;
+  gap: 3px;
+  color: var(--ink-soft, var(--ink));
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.hero-arche figcaption b {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.hero-facts li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hero-facts li::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--cta-orange));
+  translate: 0 -2px;
+}
+
+@media (min-width: 901px) {
+  .hero-zone--portrait .hero-arche {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    justify-self: end;
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-zone--portrait .hero--arche .hero-deck {
+    width: var(--card-w);
+    margin-inline: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    animation: none;
+  }
+
+  .hero-zone--portrait .hero--arche .hero-deck::before,
+  .hero-zone--portrait .hero--arche .hero-deck::after {
+    content: none;
+  }
+
+  .hero-zone--portrait .hero-arche {
+    order: -1;
+    width: 100%;
+    margin-bottom: 26px;
+  }
+
+  .hero-zone--portrait .hero-arche img {
+    aspect-ratio: 8 / 7;
+    border-radius: 999px 999px 22px 22px;
+  }
+
+  /* le titre et le chapô n'ont plus les marges intérieures de la carte : ils sont à la marge de la page */
+  .hero-zone.hero-zone--portrait .hero--arche h1 {
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche .hero-sub {
+    margin-top: 16px;
+    padding: 0;
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche .hero-actions {
+    margin-top: 26px;
+  }
+
+  .hero-zone--portrait .hero-facts {
+    flex-direction: column;
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-zone.hero-zone--portrait .hero.hero--arche {
+    --card-w: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-arche,
+  .hero-facts {
+    animation: m-hero-in 0.8s var(--ease-out) 0.1s backwards;
+  }
+
+  .hero-facts {
+    animation-delay: 0.28s;
+  }
+}

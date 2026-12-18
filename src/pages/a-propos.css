@@ -16,14 +16,23 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding-block: clamp(24px, 3vw, 40px);
-  border-top: 2px solid var(--ink);
+}
+
+/* un filet fin et doux entre les principes seulement, comme partout ailleurs sur le site : rien entre le titre « Ma façon de concevoir » et le
+   premier, rien après le dernier (18/12/2026) */
+.ap-proof + .ap-proof {
+  border-top: 1px solid rgb(18 32 43 / 0.16);
+}
+
+.ap-proof:first-child {
+  padding-top: 0;
 }
 
 .ap-proof:last-child {
-  border-bottom: 1px solid rgb(18 32 43 / 0.16);
+  padding-bottom: 0;
 }
 
-/* le fait : la barre orange des engagements, puis le libellé en petites capitales bleues */
+/* le fait : le libellé en petites capitales bleues (sans barre orange au-dessus, retirée le 17/12) */
 .ap-tag {
   margin: 0;
   font-size: 13px;
@@ -34,16 +43,7 @@
   color: var(--signal-deep);
 }
 
-.ap-tag::before {
-  content: '';
-  display: block;
-  width: 44px;
-  height: 4px;
-  margin-bottom: var(--space-3);
-  background: #ee8532;
-}
-
-/* la liste des principes : pas de barre orange, un grand chiffre à gauche */
+/* la liste des principes : un grand chiffre à gauche */
 .ap-proof .ap-tag {
   font-family: 'Inter', var(--font-body);
   font-size: clamp(2.6rem, 4.6vw, 4rem);
@@ -51,10 +51,6 @@
   line-height: 1;
   letter-spacing: -0.021em;
   text-transform: none;
-}
-
-.ap-proof .ap-tag::before {
-  content: none;
 }
 
 .ap-proof h3 {
@@ -79,7 +75,8 @@
 
 @media (min-width: 901px) {
   .ap-proof {
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
+    /* le chiffre, le titre, le texte : la colonne du titre est la plus large, chaque titre y tient sur une ligne (18/12/2026) */
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1.5fr) minmax(0, 1.08fr);
     column-gap: clamp(28px, 4vw, 64px);
     align-items: start;
   }
@@ -93,6 +90,12 @@
   }
 }
 
+@media (min-width: 1100px) {
+  .ap-proof h3 {
+    white-space: nowrap;
+  }
+}
+
 /* le laïus : un libellé à gauche, le texte en grand à droite, dans la même grille que les lignes dessous */
 .ap-story {
   display: grid;
@@ -100,7 +103,7 @@
   gap: var(--space-3);
   max-width: 1180px;
   margin: 0 auto;
-  padding-bottom: clamp(36px, 5vw, 64px);
+  /* la façon de concevoir est une section à part : le rythme des sections fait l'écart */
 }
 
 .ap-story-text {
@@ -117,15 +120,6 @@
   line-height: 1.45;
   letter-spacing: -0.02em;
   color: var(--ink);
-}
-
-/* le sous-titre « Ma façon de concevoir » ouvre la liste des principes */
-.ap-sub {
-  max-width: 1180px;
-  margin: 0 auto var(--space-5);
-  font-size: var(--h4-size);
-  letter-spacing: -0.01em;
-  color: var(--signal-deep);
 }
 
 @media (min-width: 901px) {
@@ -148,6 +142,43 @@
   }
 }
 
+/* ---------- Le parcours comme la première section des autres pages (18/12/2026) ----------
+   Sur les pages de service et l'étude de cas, la première section après l'en-tête a son titre à gauche et son contenu à droite. Ici le
+   titre était centré, seul dans ce cas : il passe à gauche, il reste en place pendant qu'on lit, et le récit prend la colonne de droite
+   (mêmes colonnes et même accroche que creation-site-web.css). Le libellé « Mon parcours » occupait cette colonne : le titre le remplace. */
+@media (min-width: 1024px) {
+  #parcours > .tile-inner {
+    /* la largeur de colonne des pages de service (la section était en grande largeur) : le titre part du même bord */
+    max-width: var(--container);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(40px, 4.4vw, 72px);
+    align-items: start;
+  }
+
+  #parcours .tile-head {
+    position: sticky;
+    top: 132px;
+    align-items: flex-start;
+    margin-bottom: 0;
+    text-align: left;
+  }
+
+  #parcours .ap-story {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+    margin: 0;
+  }
+
+  #parcours .ap-story-text {
+    grid-column: auto;
+  }
+
+  #parcours .ap-story .ap-tag {
+    display: none;
+  }
+}
+
 /* ---------- Ce que je conçois : un pictogramme, un titre, une phrase ---------- */
 .ap-domains {
   list-style: none;
@@ -159,30 +190,20 @@
   gap: clamp(20px, 3vw, 44px);
 }
 
-.ap-domains li {
-  padding-top: var(--space-5);
-  border-top: 2px solid var(--ink);
-}
+/* pas de filet au-dessus des pictogrammes : le titre de la section suffit (18/12/2026) */
 
-/* le pictogramme : la matière des boutons (bleu klein) et leur ombre dure orange */
+/* le pictogramme : un écran rendu, posé tel quel sur le papier de la page */
 .ap-glyph {
-  display: grid;
-  place-items: center;
-  width: 60px;
+  display: block;
+  width: 128px;
   aspect-ratio: 1;
   margin-bottom: var(--space-4);
-  border-radius: var(--radius-md);
-  background:
-    radial-gradient(circle at 26% 20%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 46%),
-    linear-gradient(150deg, #3b62f0, #1f45d6 52%, #13247c);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    3px 3px 0 rgb(238 133 50 / 0.9);
 }
 
-.ap-glyph svg {
-  width: 44px;
-  height: 44px;
+.ap-glyph img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .ap-domains h3 {
@@ -218,24 +239,22 @@
   /* une ligne par domaine : le pictogramme à gauche, le texte à droite */
   .ap-domains li {
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-columns: 88px minmax(0, 1fr);
     column-gap: var(--space-4);
     padding-block: var(--space-5);
-    border-top: 1px solid rgb(18 32 43 / 0.16);
+  }
+
+  .ap-domains li:first-child {
+    padding-top: 0;
   }
 
   .ap-domains li:last-child {
-    border-bottom: 1px solid rgb(18 32 43 / 0.16);
+    padding-bottom: 0;
   }
 
   .ap-glyph {
-    width: 48px;
+    width: 88px;
     margin-bottom: 0;
-  }
-
-  .ap-glyph svg {
-    width: 36px;
-    height: 36px;
   }
 
   .ap-note {
@@ -244,11 +263,7 @@
   }
 }
 
-/* ---------- Ce que je conçois, deux domaines : deux colonnes plus larges ---------- */
-.ap-domains--two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 960px;
-}
+/* ---------- Ce que je conçois : dans chaque colonne, le lien se cale en bas ---------- */
 
 .ap-link {
   margin-top: auto !important;
@@ -256,12 +271,12 @@
 }
 
 @media (min-width: 901px) {
-  .ap-domains--two li {
+  .ap-domains--cols li {
     display: flex;
     flex-direction: column;
   }
 
-  .ap-domains--two li > div {
+  .ap-domains--cols li > div {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -400,9 +415,6 @@
 }
 
 @media (max-width: 900px) {
-  .ap-domains--two {
-    grid-template-columns: 1fr;
-  }
 
 
 }
@@ -413,13 +425,23 @@
   text-align: center;
 }
 
-/* Sous la bande bleue, « Un parcours créatif, devenu technique. » arrive plus près : moins de vide entre l'ouverture et le récit (ordinateur) */
+/* (l'écart sous la bande bleue est celui des pages de service : AboutHero.css) */
 @media (min-width: 901px) {
-  #parcours.tile {
-    padding-top: var(--rhythm-link);
-  }
-
   #parcours .tile-head {
     margin-bottom: clamp(32px, 4vw, 56px);
+  }
+}
+
+/* ---------- Téléphone : tout le texte est calé à gauche (17/12) ----------
+   Comme sur les pages de service (creation-site-web.css) : l'en-tête, les listes et les cartes sont à gauche, les titres de section aussi.
+   Un seul axe ; seul le bloc de contact, en fin de page, reste centré. */
+@media (max-width: 700px) {
+  main .tile-head {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  main .ap-more {
+    text-align: left;
   }
 }

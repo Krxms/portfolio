@@ -10,6 +10,10 @@ import FinalCta from '../components/FinalCta.astro';
 import StickyCta from '../components/StickyCta.astro';
 import '../styles/scenes.css';
 import './a-propos.css';
+import { responsive } from '../lib/responsive';
+import iconSite from '../assets/icones/domaine-site.webp';
+import iconInterface from '../assets/icones/domaine-interface.webp';
+import iconAudit from '../assets/icones/domaine-audit.webp';
 
 const site = 'https://antoinebruneau.fr';
 const description =
@@ -74,17 +78,17 @@ const story = [
 const principles = [
   {
     tag: '01',
-    t: 'L’utile et le beau vont ensemble',
+    t: 'Partir de l’usage',
     d: 'Une interface doit servir avant de plaire, et ce qui sert bien se remarque.',
   },
   {
     tag: '02',
-    t: 'Le bon outil pour le projet',
+    t: 'Choisir l’outil selon votre besoin',
     d: 'WordPress, Webflow, un outil no-code ou du code sur mesure : je choisis selon votre besoin, votre budget et ce que vous voulez gérer vous-même, et je vous explique pourquoi.',
   },
   {
     tag: '03',
-    t: 'L’accessibilité dès le départ',
+    t: 'Prévoir l’accessibilité dès le départ',
     d: 'Contrastes, navigation au clavier, textes lisibles : des critères pris en compte dès les premières maquettes, pas ajoutés à la fin.',
   },
 ];
@@ -92,25 +96,33 @@ const principles = [
 // Où je travaille : les mêmes zones que « Qui suis-je » sur l'accueil.
 const zones = ['Mantes-la-Jolie, Limay et Yvelines', 'Île-de-France', 'À distance, partout en France'];
 
-// Un pictogramme par domaine : un trait blanc sur une pastille sombre (même langage que les boutons du site). Décoratifs (aria-hidden).
+// Un pictogramme par domaine, rendu dans Blender avec les matières des images clés (tools/blender/icones_domaines.py) : un écran seul,
+// flottant, sans plateau. Décoratifs (alt vide). L'audit a rejoint les deux premiers le 18/12/2026.
+const icon = (src: ImageMetadata) => responsive(src, [128, 256, 384], '(max-width: 900px) 88px, 128px');
 const domains = [
   {
     t: 'Sites web',
     d: 'Création et refonte de sites professionnels, de l’organisation des contenus à la mise en ligne. L’identité visuelle et le logo peuvent s’y ajouter lorsque le projet en a besoin.',
     href: '/creation-site-web/',
     link: 'Création de site',
-    // une fenêtre de navigateur : l'arche menthe, le disque orange (les formes du logo), le texte et un bouton
-    glyph:
-      '<rect x="5" y="8" width="38" height="32" rx="4"/><path d="M5 16h38"/><circle cx="9.6" cy="12" r="1.1" fill="#fff" stroke="none"/><circle cx="13.6" cy="12" r="1.1" fill="#fff" stroke="none"/><path d="M10 35v-8a6 6 0 0 1 12 0v8z" fill="#a6d4ca" stroke="none"/><circle cx="31" cy="25" r="4.6" fill="#ffb27a" stroke="none"/><path d="M26 33h12M26 37h7"/>',
+    // une page de grès, ses blocs en émail
+    img: await icon(iconSite),
   },
   {
     t: 'Interfaces et logiciels',
     d: 'Conception UX/UI d’interfaces de logiciels métier, de produits SaaS et d’outils internes, en mission complète ou en renfort d’équipe.',
     href: '/interfaces-logiciels/',
     link: 'Interfaces et logiciels',
-    // un tableau de bord : la barre latérale, des indicateurs, un histogramme en trois couleurs
-    glyph:
-      '<rect x="5" y="7" width="38" height="34" rx="4"/><path d="M16 7v34M9.5 14h3.5M9.5 20h3.5M9.5 26h3.5"/><path d="M21 15h9M34 15h4"/><rect x="21" y="30" width="4" height="7" fill="#a6d4ca" stroke="none"/><rect x="27.5" y="25" width="4" height="12" fill="#fff" stroke="none"/><rect x="34" y="20" width="4" height="17" fill="#ffb27a" stroke="none"/>',
+    // un écran de verre, sa zone active en verre sablé, ses commandes en émail
+    img: await icon(iconInterface),
+  },
+  {
+    t: 'Audit UX/UI',
+    d: 'Une analyse de votre site ou de votre logiciel, avec des constats illustrés et des recommandations classées par priorité.',
+    href: '/audit-ux-ui/',
+    link: 'Audit UX/UI',
+    // la page de grès, un bloc de travers, une loupe à manche de laiton tenue devant
+    img: await icon(iconAudit),
   },
 ];
 
@@ -139,6 +151,9 @@ const skills = [
 
 <BaseLayout title="À propos, concepteur numérique indépendant" description={description} schema={schema}>
   {/* pas d'entête de page classique (fil d'Ariane, boutons) : une affiche, le portrait dans une arche */}
+  {/* ESSAI (18/12/2026) : le rideau des pages de service, sur ordinateur. L'en-tête se fige et s'estompe, « Un parcours… » monte par-dessus.
+      Pour revenir au défilement simple : retirer ce div (et sa fermeture). */}
+  <div class="curtain curtain--simple">
   <AboutHero
     kicker="Antoine Bruneau"
     line1="De la création sonore"
@@ -148,7 +163,7 @@ const skills = [
     alt="Portrait d’Antoine Bruneau, concepteur numérique"
   />
 
-  {/* le parcours, puis la façon de concevoir : les deux enchaînent sur « Ce que je conçois » */}
+  {/* le parcours, puis la façon de concevoir (une section à part, avec son titre, depuis le 18/12/2026), puis « Ce que je conçois » */}
   <Tile id="parcours" wide title="Un parcours créatif, devenu technique." sub="Du son au numérique, puis à la conception UX/UI.">
     <div class="ap-story">
       <p class="ap-tag">Mon parcours</p>
@@ -156,8 +171,11 @@ const skills = [
         {story.map((t) => <p>{t}</p>)}
       </div>
     </div>
+  </Tile>
+  </div>
 
-    <h3 class="ap-sub">Ma façon de concevoir</h3>
+  {/* la façon de concevoir : un vrai titre de section (il remplace le petit intitulé « Ma façon de concevoir »), sans surtitre */}
+  <Tile id="principes" wide title="Comprendre avant de dessiner.">
     <ol class="ap-proofs" role="list">
       {
         principles.map((p) => (
@@ -172,12 +190,12 @@ const skills = [
   </Tile>
 
   <Tile id="domaines" title="Ce que je conçois">
-    <ul class="ap-domains ap-domains--two" role="list">
+    <ul class="ap-domains ap-domains--cols" role="list">
       {
         domains.map((d) => (
           <li>
-            <span class="ap-glyph" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" set:html={d.glyph} />
+            <span class="ap-glyph">
+              <img {...d.img} alt="" loading="lazy" decoding="async" />
             </span>
             <div>
               <h3><R t={d.t} /></h3>

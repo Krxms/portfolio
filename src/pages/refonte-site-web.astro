@@ -1,6 +1,5 @@
 ---
 import R from '../components/R.astro';
-import SceneArt from '../components/SceneArt.astro';
 import { plain } from '../lib/fmt';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Tile from '../components/Tile.astro';
@@ -45,7 +44,7 @@ const schema: { '@context': string; '@graph': Array<Record<string, unknown>> } =
   ],
 };
 
-// Les cinq signes, dans l'ordre des repères numérotés de la scène (voir .cs-pin) : chaque repère désigne un défaut de l'ancien site.
+// Les cinq signes que le site ne fait plus le travail, dans la liste à puces de la section « signes ».
 const signs = [
   { t: 'Vos visiteurs ne vous écrivent pas', d: 'Le trafic est là, mais personne ne prend contact : le parcours et les appels à l’action sont à repenser.' },
   { t: 'Il se lit mal sur mobile', d: 'Une grande partie de vos visiteurs arrive depuis un téléphone : si le site y est pénible, ils repartent.' },
@@ -108,18 +107,20 @@ schema['@graph'].push({
 ---
 
 <BaseLayout title="Refonte de site internet, Yvelines et à distance" description={description} schema={schema}>
-  {/* Alternance clair / sombre, comme la page Création : la Hero (clair), les signes (sombre, qui passe par-dessus la Hero : le rideau),
-      l'ampleur (clair), la démarche (sombre), le Cuistologue (clair), le cadre et la FAQ (une section claire, sur le grès),
-      puis l'appel final (sombre). */}
+  {/* Le rythme de la page Création : le bleu plein ne marque que l'en-tête, la démarche et le contact. Entre les deux, sur le clair : les
+      signes (une liste, qui passe par-dessus l'en-tête : le rideau), l'ampleur (en verre) ; après la démarche, le Cuistologue, puis le cadre
+      et la FAQ (une section claire, sur le grès). */}
   <div class="curtain">
   <PageHero
     modern
+    scene="refonte"
     crumb="Refonte de site"
     place="Yvelines et à distance"
     motif="refonte"
     line1="Gardez ce qui marche,"
     line2="refaites le reste."
-    lead={'Je pars de votre site actuel pour identifier ce qui mérite d’être conservé, corrigé ou repensé.'}
+    lead={'Je pars de votre site actuel pour identifier ce qui mérite d’être conservé, corrigé ou repensé. Corrections ciblées ou refonte complète : l’ampleur se décide ensuite.'}
+    leadShort={'Je pars de votre site actuel pour identifier ce qui mérite d’être conservé, corrigé ou repensé.'}
     ctaHref="/contact/?sujet=refonte"
     ctaLabel="Faire évoluer mon site"
     linkHref="/audit-ux-ui/"
@@ -127,79 +128,22 @@ schema['@graph'].push({
     note="Premier échange gratuit et sans engagement · Réponse sous deux jours ouvrés en général"
   />
 
-  <section class="tile tile--dark tile--mesh-a cs-dark" id="signes" aria-labelledby="signes-title">
-    <div class="wrap wrap--wide tile-inner">
-      <header class="tile-head">
-        <p class="tile-label">Quand s’en occuper</p>
-        <h2 id="signes-title">Votre site ne fait plus le travail ?</h2>
-        <p class="tile-sub">Certains problèmes se corrigent sans tout reconstruire.</p>
-      </header>
-
-      <!-- La scène montre l'ancien site, terne et daté ; chaque repère orange désigne un défaut, détaillé dans la liste dessous sous le même numéro. -->
-      <div class="cs-stage cs-stage--old" aria-hidden="true">
-        <SceneArt scene="refonte" />
-        <span class="cs-shape cs-disc concrete"></span>
-        <span class="cs-shape cs-arch concrete"></span>
-        <span class="cs-shape cs-quarter concrete"></span>
-
-        <div class="cs-site">
-          <div class="cs-site-bar">
-            <i></i><i></i><i></i>
-            <span class="cs-addr">
-              <svg viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 6V4.5a3 3 0 0 1 6 0V6M2 6h8v6H2z" /></svg>
-              votre-site.fr
-            </span>
-            <span class="cs-live cs-live--old">© 2014</span>
-          </div>
-          <div class="cs-site-body">
-            <div class="cs-site-nav"><b></b><span></span><span></span><span></span><span></span><em></em></div>
-            <div class="cs-site-hero">
-              <div class="cs-site-copy">
-                <strong>Bienvenue sur notre site</strong>
-                <p>Découvrez toutes nos prestations, nos actualités et nos références.</p>
-                <span class="cs-site-cta">En savoir plus</span>
-              </div>
-              <div class="cs-site-img"></div>
-            </div>
-            <div class="cs-site-cards"><i></i><i></i><i></i></div>
-          </div>
-        </div>
-
-        <div class="cs-phone"><i class="cs-site-img cs-phone-hero"></i><i class="cs-phone-line"></i><i class="cs-phone-line"></i><i class="cs-phone-line s"></i><i class="cs-phone-btn"></i></div>
-
-        <div class="cs-serp">
-          <span class="cs-serp-url"><i></i>votre-site.fr › accueil</span>
-          <b>Accueil – Site officiel</b>
-          <i class="cs-serp-line"></i>
-          <i class="cs-serp-line s"></i>
-        </div>
-
-        <div class="cs-guide cs-guide--locked">
-          <span><i></i>Modifier un texte</span>
-          <span><i></i>Ajouter une page</span>
-          <span><i></i>Publier</span>
-        </div>
-
-        {signs.map((_, i) => <span class={`cs-pin cs-pin--${i + 1}`}>{i + 1}</span>)}
-      </div>
-
-      <ol class="cs-deliv" role="list">
-        {
-          signs.map((r, i) => (
-            <li>
-              <span class="cs-deliv-n" aria-hidden="true">{i + 1}</span>
-              <h3><R t={r.t} /></h3>
-              <p><R t={r.d} /></p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  {/* Les signes : la forme de « Ce que vous recevez » (page Création), une section claire sur le papier, une liste à puces, titre et phrase.
+      La scène de l'ancien site (SceneArt, repères numérotés) n'est plus montrée depuis le 17/12 ; ses styles et ses fichiers restent en place. */}
+  <Tile id="signes" title="Votre site ne fait plus le travail ?" sub="Certains problèmes se corrigent sans tout reconstruire.">
+    <ul class="cs-recu" role="list">
+      {signs.map((r) => (
+        <li>
+          <h3><R t={r.t} /></h3>
+          <p><R t={r.d} /></p>
+        </li>
+      ))}
+    </ul>
+  </Tile>
   </div>
 
   <Tile id="ampleur" wide title="Vous choisissez l’ampleur." sub="On ne refait que ce qui le mérite. Le niveau d’intervention se décide après la lecture de votre site, pas avant.">
-    {/* Ordinateur : un panneau bleu, trois lignes. Mobile : chaque ligne devient une carte bleue, dans un carrousel latéral (même composant que la page Création). */}
+    {/* Ordinateur : un panneau de verre, trois lignes. Mobile : chaque ligne devient une carte de verre, dans un carrousel latéral (même composant et mêmes réglages que « Vous gardez la main », page Création). */}
     <div class="cs-lv-panel cs-lv-panel--scaled panel-blue panel-blue--riso">
       <div class="cs-lv-axis" aria-hidden="true">
         <div class="cs-lv-axis-track"><span>Je touche peu</span><i></i><span>Je reconstruis tout</span></div>

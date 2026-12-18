@@ -9,6 +9,7 @@ import './CadreQuestions.css';
 import R from './R.astro';
 import Faq from './Faq.astro';
 import LinkUnder from './LinkUnder.astro';
+import NextOffers from './NextOffers.astro';
 
 interface Props {
   /** le cadre : titre (h2), chapô, engagements ; `link` : un lien posé à la fin d'un engagement (ancre vers une question, par exemple) */
@@ -55,21 +56,7 @@ const hasNote = Astro.slots.has('note');
         {faq.more && <p class="cq-more"><LinkUnder href={faq.more.href} label={faq.more.label} /></p>}
       </section>
 
-      <div class="cq-next">
-        <p class="cq-next-label"><R t={next.label} /></p>
-        <ul role="list">
-          {
-            next.items.map((o) => (
-              <li>
-                <a href={o.href}>
-                  <strong><R t={o.t} /></strong>
-                  <span><R t={o.d} /></span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <NextOffers label={next.label} items={next.items} />
     </div>
   </div>
 </div>

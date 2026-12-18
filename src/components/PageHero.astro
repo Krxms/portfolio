@@ -6,6 +6,20 @@ import './HeroAtelier.css';
 import './PageHero.css';
 import FrostedCTA from './FrostedCTA.astro';
 import LinkUnder from './LinkUnder.astro';
+import type { ImageMetadata } from 'astro';
+import { responsive } from '../lib/responsive';
+import sceneCreation from '../assets/entetes/creation.png';
+import rayonCreation from '../assets/entetes/creation/rayon.json';
+import sceneCreationTel from '../assets/entetes/creation-tel.png';
+import rayonCreationTel from '../assets/entetes/creation-tel.json';
+import sceneRefonte from '../assets/entetes/refonte.png';
+import rayonRefonte from '../assets/entetes/refonte/rayon.json';
+import sceneInterfaces from '../assets/entetes/interfaces.png';
+import rayonInterfaces from '../assets/entetes/interfaces/rayon.json';
+import sceneAudit from '../assets/entetes/audit.png';
+import rayonAudit from '../assets/entetes/audit/rayon.json';
+import sceneMantes from '../assets/entetes/mantes.png';
+import rayonMantes from '../assets/entetes/mantes/rayon.json';
 
 /* En-tête des pages de service. Plus de surtitre : le fil d'Ariane dit où l'on est (la page en cours, plus marquée), le titre dit la promesse,
    et le lieu passe dans la note sous les boutons. À droite (ordinateur), une petite composition propre à chaque service, faite des formes du
@@ -16,6 +30,8 @@ interface Props {
   line1: string;
   line2: string;
   lead: string;
+  /** l'accroche du téléphone, plus courte ; sans elle, l'accroche complète s'affiche partout */
+  leadShort?: string;
   ctaHref: string;
   ctaLabel: string;
   linkHref?: string;
@@ -27,11 +43,55 @@ interface Props {
       interfaces (la page devient un écran), audit (la forme qui freine remonte, isolée) */
   motif?: 'creation' | 'refonte' | 'interfaces' | 'audit';
   wideLead?: boolean;
+  /** l'en-tête en scène : le texte et un rendu Blender dans le panneau bleu de la charte (.panel-blue), à la place des formes du logo.
+      Le nom désigne le rendu (src/assets/entetes). Sans cette propriété, l'en-tête garde ses formes sur le papier.
+      Les quatre rendus partagent la dalle et le cadrage de Création ; sur chacun, le rayon fait autre chose (tools/blender/entetes_services.py). */
+  scene?: 'creation' | 'refonte' | 'interfaces' | 'audit' | 'mantes';
+  /** sur téléphone seulement (560 px et moins), l'en-tête en scène sans rendu : le texte seul dans le panneau bleu, d'un bord à l'autre (voir
+      PageHero.css). Pour les pages qui n'ont pas encore leur rendu : l'ordinateur et la tablette gardent leur composition sur le papier. */
+  telPanel?: boolean;
   /** gardé pour compatibilité : toutes les pages de service ont le traitement de l'accueil */
   modern?: boolean;
 }
-const { crumb, line1, line2, lead, ctaHref, ctaLabel, linkHref, linkLabel, note, place, motif = 'creation', wideLead } = Astro.props;
+const { crumb, line1, line2, lead, leadShort, ctaHref, ctaLabel, linkHref, linkLabel, note, place, motif = 'creation', wideLead, scene, telPanel } = Astro.props;
+// mantes : la collégiale, le vieux pont et la Seine, sur la même dalle ; sa propre caméra, de trois quarts (entetes_services.py)
+const SCENES = { creation: sceneCreation, refonte: sceneRefonte, interfaces: sceneInterfaces, audit: sceneAudit, mantes: sceneMantes };
+// La séquence, jouée une fois à l'arrivée sur ordinateur ; sa dernière image est l'image fixe. Sur les quatre pages : le même rendu, la
+// caméra tournant de quelques degrés (l'objet finit de tourner vers nous), en 13 images. Faire bouger les objets eux-mêmes d'une image à
+// l'autre a été essayé (cartes de Refonte, écrans d'Interfaces) et abandonné : le mouvement saccade et le verre clignote.
+// rayon.json dit où passe le rayon dans chaque image, pour la poussière qui dérive dedans.
+type Images = Record<string, { default: ImageMetadata }>;
+const SEQUENCES: Record<string, Images> = {
+  creation: import.meta.glob<{ default: ImageMetadata }>('../assets/entetes/creation/*.webp', { eager: true }),
+  refonte: import.meta.glob<{ default: ImageMetadata }>('../assets/entetes/refonte/*.webp', { eager: true }),
+  interfaces: import.meta.glob<{ default: ImageMetadata }>('../assets/entetes/interfaces/*.webp', { eager: true }),
+  audit: import.meta.glob<{ default: ImageMetadata }>('../assets/entetes/audit/*.webp', { eager: true }),
+  mantes: import.meta.glob<{ default: ImageMetadata }>('../assets/entetes/mantes/*.webp', { eager: true }),
+};
+const RAYONS = { creation: rayonCreation, refonte: rayonRefonte, interfaces: rayonInterfaces, audit: rayonAudit, mantes: rayonMantes };
+// la durée de l'arrivée et l'attente avant qu'elle commence (le temps que le rendu soit apparu), en millisecondes
+const ARRIVEES = { creation: [2200, 0], refonte: [2200, 0], interfaces: [2200, 0], audit: [2200, 0], mantes: [2200, 0] };
+// Sur téléphone, un autre rendu de la même scène (Création seulement) : les trois écrans seuls, sans la dalle, vus de plus près. Il n'est
+// plus montré : sur téléphone, l'en-tête en scène est le texte seul (PageHero.css).
+const SCENES_TEL: Record<string, ImageMetadata> = { creation: sceneCreationTel };
+const RAYONS_TEL: Record<string, unknown> = { creation: rayonCreationTel };
+const renderTel = scene && SCENES_TEL[scene] ? await responsive(SCENES_TEL[scene], [480, 750, 1000], '112vw') : null;
+const frames = scene
+  ? Object.entries(SEQUENCES[scene])
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, m]) => m.default.src)
+  : [];
+// la séquence va de -6° à la vue de face (sa dernière image), par des pas qui se resserrent : jouée à vitesse constante, la rotation
+// ralentit d'elle-même, et deux images voisines ne diffèrent presque plus quand elle se pose (pas de contours dédoublés)
+const arrivee = frames;
+// le rendu : sur ordinateur il occupe environ 60 % du panneau, sur téléphone toute sa largeur
+const render = scene ? await responsive(SCENES[scene], [640, 960, 1280], '(max-width: 900px) 100vw, 60vw') : null;
+// l'ombre portée du rendu : sa plus petite version, noircie et floutée en CSS, peinte une seule fois (un filtre d'ombre posé sur la
+// séquence serait recalculé à chaque image du pivot : c'est ce qui le faisait saccader)
+const ombre = render ? render.srcset.split(', ')[0].split(' ')[0] : '';
 const notes = note ? note.split(' · ') : [];
+// le panneau bleu : avec une scène (le rendu Blender à droite) ou sans (telPanel : même panneau, la place du rendu reste libre en attendant l'image)
+const panneau = Boolean(scene || telPanel);
 
 // Une même grammaire pour les quatre services : les trois formes du logo (la gélule bleue, le disque menthe, le quart de disque orange),
 // posées sur un plan invisible vu en vraie isométrie, en vue éclatée : chaque forme a son épaisseur et flotte à sa hauteur, son ombre portée
@@ -74,7 +134,7 @@ const MOTIFS: Record<string, Shape[]> = {
 const shapes = MOTIFS[motif] ?? MOTIFS.creation;
 ---
 
-<div class="hero-zone hero-zone--page ph-modern" data-sticky-watch data-ph>
+<div class:list={['hero-zone hero-zone--page ph-modern', panneau && 'ph-scene', !scene && telPanel && 'ph-sans-rendu']} data-sticky-watch data-ph>
   <div class="amb" aria-hidden="true">
     <div class="amb-atelier">
       <div class="at-paper"></div>
@@ -85,25 +145,43 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
     <nav class="ph-crumbs" aria-label="Fil d’Ariane">
       <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">{crumb}</span>
     </nav>
+    <!-- sans scène, ce bloc ne compte pas dans la mise en page (display: contents) ; en scène, c'est le panneau bleu -->
+    <div class:list={['ph-body', panneau && 'ph-panel panel-blue panel-blue--riso']}>
     <div class="ph-copy">
       <div class="ph-text">
         <h1>
           <span class="ph-l1"><span class="ph-ink"><R t={line1} /></span></span>{' '}
           <span class="ph-l2"><span class="ph-ink"><R t={line2} /></span></span>
         </h1>
-        <p class:list={['ph-lead', wideLead && 'ph-lead--wide']}><R t={lead} /></p>
+        <p class:list={['ph-lead', wideLead && 'ph-lead--wide', leadShort && 'ph-lead--long']}><R t={lead} /></p>
+        {leadShort && <p class="ph-lead ph-lead--short"><R t={leadShort} /></p>}
       </div>
       <div class="ph-actions hero-actions">
-        <FrostedCTA href={ctaHref} ink>{ctaLabel}</FrostedCTA>
+        {panneau ? <FrostedCTA href={ctaHref}>{ctaLabel}</FrostedCTA> : <FrostedCTA href={ctaHref} ink>{ctaLabel}</FrostedCTA>}
         {linkHref && linkLabel && <LinkUnder href={linkHref} label={linkLabel} glow arrow />}
       </div>
       {(place || notes.length > 0) && (
         <p class="ph-note">
           {place && <span class="ph-place"><R t={place} /></span>}
-          {notes.map((part) => <span><R t={part} /></span>)}
+          {/* la première mention (« Premier échange gratuit… ») est repérée : sur téléphone, en scène, elle passe sous le bouton */}
+          {/* ph-note-long : une mention longue, que le téléphone doit tenir sur une seule ligne dans sa pastille (PageHero.css) */}
+          {notes.map((part, i) => <span class:list={[i === 0 && 'ph-note-first', i > 0 && part.length > 44 && 'ph-note-long']}><R t={part} /></span>)}
         </p>
       )}
     </div>
+    {render ? (
+      <div class:list={['ph-render', `ph-render--${scene}`]} aria-hidden="true" data-frames={JSON.stringify(arrivee)} data-rayon={JSON.stringify(RAYONS[scene!])} data-rayon-tel={RAYONS_TEL[scene!] ? JSON.stringify(RAYONS_TEL[scene!]) : undefined} data-duree={ARRIVEES[scene!][0]} data-attente={ARRIVEES[scene!][1]}>
+        <div class="ph-render-obj">
+          <img class="ph-ombre" src={ombre} width={render.width} height={render.height} alt="" loading="lazy" decoding="async" draggable="false" />
+          <picture>
+            {renderTel && <source media="(max-width: 560px)" srcset={renderTel.srcset} sizes={renderTel.sizes} width={renderTel.width} height={renderTel.height} />}
+            <img src={render.src} srcset={render.srcset} sizes={render.sizes} width={render.width} height={render.height} alt="" decoding="async" fetchpriority="high" draggable="false" />
+          </picture>
+          <canvas class="ph-seq"></canvas>
+        </div>
+        <canvas class="ph-dust"></canvas>
+      </div>
+    ) : (
     <div class:list={['ph-art', `ph-art--${motif}`]} aria-hidden="true">
       <div class="ph-iso">
         {shapes.map((s, i) => (
@@ -113,6 +191,8 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
           />
         ))}
       </div>
+    </div>
+    )}
     </div>
   </div>
 </div>
@@ -142,5 +222,218 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
       py = 0;
       if (!raf) raf = requestAnimationFrame(paint);
     });
+  }
+
+  // ---------- En-tête en scène : l'objet finit de tourner à l'arrivée, puis la poussière dérive dans le rayon ----------
+  // À l'arrivée sur la page (ordinateur) : le rendu apparaît en fondu pendant que l'objet tourne de quelques degrés jusqu'à sa vue de
+  // face, puis la scène est fixe. Deux images voisines de la séquence sont fondues pour que la rotation soit continue.
+  // Ensuite, seule la poussière vit : des grains fins qui traversent lentement le rayon et ne s'allument que dedans (plus vifs au cœur).
+  // Avec « réduire les animations » : l'image fixe, et la poussière posée une fois, immobile.
+  type Repere = { debut: number[]; visible: number[]; rayon: number[] };
+  const stage = zone?.querySelector<HTMLElement>('.ph-render');
+  const dust = stage?.querySelector<HTMLCanvasElement>('.ph-dust');
+  const seq = stage?.querySelector<HTMLCanvasElement>('.ph-seq');
+  if (zone && stage && dust && seq) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // sur téléphone, l'image est une autre vue : ses propres repères. Ils sont relus si la fenêtre passe d'une vue à l'autre, sinon la
+    // poussière resterait à la place du rayon de l'autre image.
+    const phone = matchMedia('(max-width: 560px)');
+    const lire = (): Repere[] => JSON.parse((phone.matches && stage.dataset.rayonTel) || stage.dataset.rayon || '[]');
+    let reperes = lire();
+    const urls: string[] = JSON.parse(stage.dataset.frames || '[]');
+    const mid = Math.max(0, urls.length - 1); // la dernière image de la séquence : la vue de face, celle de l'image fixe
+    let pos = mid; // position dans la séquence (nombre à virgule : entre deux images)
+    let imgs: ImageBitmap[] = [];
+    let shown = -1;
+
+    const sctx = seq.getContext('2d');
+    const drawSeq = () => {
+      if (!sctx || !imgs.length || Math.abs(pos - shown) < 0.004) return;
+      shown = pos;
+      const a = Math.max(0, Math.min(imgs.length - 1, Math.floor(pos)));
+      const t = imgs[a + 1] ? Math.max(0, pos - a) : 0;
+      // fondu exact entre deux images détourées : chacune est ajoutée avec sa part (1 - t, puis t). Peindre la seconde par-dessus la
+      // première laisserait le contour de la première entier.
+      sctx.clearRect(0, 0, seq.width, seq.height);
+      sctx.globalCompositeOperation = 'lighter';
+      sctx.globalAlpha = 1 - t;
+      sctx.drawImage(imgs[a], 0, 0);
+      if (t > 0) {
+        sctx.globalAlpha = t;
+        sctx.drawImage(imgs[a + 1], 0, 0);
+      }
+    };
+    // L'arrivée : les images de la séquence (de -6° à la vue de face) sont chargées tout de suite ; dès qu'elles sont prêtes, le rendu
+    // apparaît en fondu pendant que l'objet finit de tourner vers nous, puis ne bouge plus. Si elles tardent (connexion lente), l'image
+    // fixe apparaît seule, sans rotation. Souris seulement, et rien avec « réduire les animations ».
+    const DUREE = Number(stage.dataset.duree) || 2200;
+    const ATTENTE = Number(stage.dataset.attente) || 0; // le rendu a le temps d'apparaître avant que la scène ne bouge
+    let depart = 0; // l'instant où la rotation commence (0 : pas de rotation en cours)
+    const montrer = () => stage.setAttribute('data-pret', '');
+    if (fine && !still && !phone.matches && urls.length > 1) {
+      const secours = setTimeout(montrer, 1500);
+      Promise.all(
+        // des images déjà décodées et prêtes pour la carte graphique : les dessiner ne coûte rien pendant la rotation
+        urls.map((u) =>
+          fetch(u)
+            .then((r) => r.blob())
+            .then((bl) => createImageBitmap(bl)),
+        ),
+      )
+        .then((list) => {
+          if (stage.hasAttribute('data-pret')) return; // trop tard : l'image fixe est déjà là
+          clearTimeout(secours);
+          imgs = list;
+          seq.width = list[0].width;
+          seq.height = list[0].height;
+          // chaque image est dessinée une fois avant le départ, pendant que rien n'est encore visible : elle est déjà dans la carte
+          // graphique quand son tour vient (sinon son premier affichage peut coûter une image du navigateur)
+          if (sctx) for (const im of list) sctx.drawImage(im, 0, 0);
+          pos = 0;
+          depart = performance.now() + ATTENTE;
+          drawSeq();
+          stage.setAttribute('data-pivot', '');
+          montrer();
+        })
+        .catch(montrer);
+    } else montrer();
+
+    // la poussière : u le long du rayon (0 au bord de l'image, 1 là où le premier verre le cache), v en travers (-1 à 1 = bords du voile), dérive lente
+    const dctx = dust.getContext('2d');
+    const N = 120;
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const grains = Array.from({ length: N }, () => ({
+      u: Math.random(),
+      v: rnd(-1.25, 1.25),
+      du: rnd(-0.012, 0.012),
+      dv: rnd(0.03, 0.11) * (Math.random() < 0.5 ? -1 : 1),
+      r: Math.random() < 0.1 ? rnd(1, 1.45) : rnd(0.4, 0.85),
+      a: rnd(0.35, 1),
+      ph: rnd(0, 6.28),
+      w: rnd(0.25, 0.9),
+    }));
+    let W = 0;
+    let H = 0;
+    let ox = 0; // le calque ne couvre que la zone du rayon (ox, oy : son coin dans l'image), pas toute l'image : bien moins à repeindre
+    let oy = 0;
+    const size = () => {
+      const k = Math.min(devicePixelRatio || 1, 2);
+      W = stage.clientWidth;
+      H = stage.clientHeight;
+      reperes = lire();
+      if (!reperes.length || !W) return;
+      const m = reperes[0].rayon[1] * W + 6;
+      const xs = reperes.flatMap((r) => [Math.min(r.debut[0], 1.02) * W, Math.max(r.visible[0], -0.02) * W]);
+      const ys = reperes.flatMap((r) => [r.debut[1] * H, Math.min(r.visible[1], 1.02) * H]);
+      ox = Math.max(0, Math.floor(Math.min(...xs) - m));
+      oy = Math.max(0, Math.floor(Math.min(...ys) - m));
+      const w = Math.min(W, Math.ceil(Math.max(...xs) + m)) - ox;
+      const h = Math.min(H, Math.ceil(Math.max(...ys) + m)) - oy;
+      dust.style.cssText = `left:${ox}px;top:${oy}px;width:${w}px;height:${h}px`;
+      dust.width = Math.round(w * k);
+      dust.height = Math.round(h * k);
+      dctx?.setTransform(k, 0, 0, k, -ox * k, -oy * k);
+    };
+    const mix = (key: 'debut' | 'visible', i: number) => {
+      const a = Math.max(0, Math.min(reperes.length - 1, Math.floor(pos)));
+      const b = Math.min(reperes.length - 1, a + 1);
+      const t = pos - a;
+      return reperes[a][key][i] * (1 - t) + reperes[b][key][i] * t;
+    };
+    const drawDust = (time: number, dt: number) => {
+      if (!dctx || !reperes.length || !W) return;
+      // le rayon à l'écran : du bord droit de l'image (x = 1) au point où il passe derrière le premier verre
+      let x0 = mix('debut', 0) * W;
+      let y0 = mix('debut', 1) * H;
+      let x1 = mix('visible', 0) * W;
+      let y1 = mix('visible', 1) * H;
+      const k = (W * 1.02 - x1) / (x0 - x1);
+      if (k < 1) {
+        x0 = x1 + (x0 - x1) * k;
+        y0 = y1 + (y0 - y1) * k;
+      }
+      // sur téléphone le rayon continue au-delà de l'image : on ne garde que la partie qui s'y trouve, pour que les grains y restent
+      const k1 = Math.min(1, x1 < x0 ? (x0 + W * 0.02) / (x0 - x1) : 1, y1 > y0 ? (H * 1.02 - y0) / (y1 - y0) : 1);
+      if (k1 < 1) {
+        x1 = x0 + (x1 - x0) * k1;
+        y1 = y0 + (y1 - y0) * k1;
+      }
+      const L = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const nx = -(y1 - y0) / L;
+      const ny = (x1 - x0) / L;
+      // la largeur où l'air montre le rayon : un peu plus de la moitié du voile (au-delà, il n'éclaire presque plus)
+      const half = reperes[0].rayon[1] * W * 0.6;
+      dctx.clearRect(ox, oy, W, H);
+      dctx.globalCompositeOperation = 'lighter';
+      for (const g of grains) {
+        g.u += g.du * dt;
+        g.v += g.dv * dt;
+        if (g.v > 1.3 || g.v < -1.3 || g.u < -0.04 || g.u > 1.02) {
+          g.u = Math.random();
+          g.v = g.dv > 0 ? -1.3 : 1.3;
+        }
+        const wob = Math.sin(time * g.w + g.ph);
+        const v = g.v + wob * 0.06;
+        // la lumière reçue : forte au cœur du rayon, nulle au bord ; un grain hors du rayon ne se voit pas
+        const lum = Math.exp(-v * v * 3.2) * g.a * (0.82 + 0.18 * Math.sin(time * g.w * 2.3 + g.ph * 2)) * Math.min(1, g.u * 8, (1 - g.u) * 12);
+        if (lum < 0.03) continue;
+        const x = x0 + (x1 - x0) * g.u + nx * v * half;
+        const y = y0 + (y1 - y0) * g.u + ny * v * half;
+        dctx.fillStyle = 'rgba(255, 233, 208, ' + Math.min(1, lum * 0.85).toFixed(3) + ')';
+        dctx.beginPath();
+        dctx.arc(x, y, g.r, 0, 6.2832);
+        dctx.fill();
+      }
+    };
+
+    let visible = true;
+    let last = 0;
+    let loop = 0;
+    const tick = (now: number) => {
+      loop = 0;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      if (depart) {
+        // les images sont jouées à vitesse constante (le ralenti est dans leurs angles) ; une fois la rotation posée, l'image fixe,
+        // plus fine, reprend la place de la séquence
+        // (l'heure d'une image peut précéder de peu celle du départ : jamais de position négative)
+        const t = Math.max(0, Math.min(1, (now - depart) / DUREE));
+        pos = mid * t;
+        drawSeq();
+        if (t >= 1) {
+          depart = 0;
+          pos = mid;
+          stage.removeAttribute('data-pivot');
+          // la séquence ne sert plus : sa mémoire est rendue (une centaine de Mo d'images décodées)
+          for (const im of imgs) im.close();
+          imgs = [];
+          seq.width = seq.height = 0;
+        }
+      }
+      drawDust(now / 1000, dt);
+      if (visible && !document.hidden) loop = requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (!loop && !still && visible && !document.hidden) {
+        last = performance.now();
+        loop = requestAnimationFrame(tick);
+      }
+    };
+    size();
+    phone.addEventListener('change', size);
+    new ResizeObserver(() => {
+      size();
+      if (still) drawDust(0, 0);
+    }).observe(stage);
+    if (still) drawDust(0, 0);
+    else {
+      new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+        wake();
+      }).observe(stage);
+      document.addEventListener('visibilitychange', wake);
+      wake();
+    }
   }
 </script>

@@ -115,6 +115,8 @@
   line-height: 1.55;
   color: var(--color-ink-700);
   counter-increment: cq-note;
+  /* pas de mot seul sur la dernière ligne d'un point */
+  text-wrap: pretty;
 }
 
 .cq-note-list li::before {
@@ -127,6 +129,14 @@
   font-weight: 600;
   line-height: calc(16px * 1.55);
   color: var(--color-cerulean-800);
+}
+
+/* Dans l'encart (ordinateur), les points s'arrêtent un peu avant le bord : aucune de leurs lignes ne dépasse la fin des lignes de la phrase
+   d'annonce, plus grasse, qui passe à la ligne plus tôt (mesuré de 1 024 à 1 920 px). */
+@media (min-width: 1024px) {
+  .cq-note-list {
+    padding-right: 40px;
+  }
 }
 
 /* Tant que la fiche et les questions sont l'une sous l'autre (moins de 1 024 px), la note suit la fiche : un second encart ferait doublon.

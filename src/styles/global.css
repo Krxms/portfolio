@@ -400,3 +400,35 @@ html {
   }
 
 }
+
+/* ---------- L'ouverture des pages (17/12) ----------
+   Sur ordinateur, toutes les pages intérieures s'ouvrent sur le même panneau bleu : même place, même largeur, même hauteur, même marge
+   intérieure (PageHero.css pour les pages de service, AboutHero.css pour « À propos » et l'étude de cas). La hauteur suit celle de l'écran
+   pour que le panneau tienne au-dessus de la ligne de flottaison ; un texte plus long l'agrandit (page Mantes). */
+:root {
+  --ouverture-h: clamp(572px, calc(100svh - 280px), 620px);
+  --ouverture-marge: clamp(36px, 4.4vw, 64px);
+}
+
+/* ---------- Le titre de la première section, en dégradé (17/12) ----------
+   Le dégradé des anciens titres d'en-tête (de l'encre au bleu clair, en passant par le bleu de la charte) : un seul titre par page, le
+   premier qu'on lit après le panneau bleu (pages de service, « À propos », étude de cas). La boîte du titre se resserre sur son texte, pour que le dégradé aille jusqu'au bout des lignes. */
+:is(#livrables, #signes, #situations, #perimetre, #parcours) .tile-head h2,
+.pj-brief #projet-title {
+  width: fit-content;
+  padding-bottom: 0.08em;
+  background-image: linear-gradient(100deg, var(--ink) 0%, #1b2a6b 30%, #2552d6 70%, #2f7fd8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  :is(#livrables, #signes, #situations, #perimetre, #parcours) .tile-head h2,
+  .pj-brief #projet-title {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+    color: CanvasText;
+  }
+}

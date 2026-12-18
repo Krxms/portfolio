@@ -86,22 +86,24 @@ schema['@graph'].push({
   <div class="curtain">
     <PageHero
       modern
-      wideLead
+      scene="mantes"
       crumb="Mantes-la-Jolie et Limay"
       motif="creation"
-      line1="Un site qui vous ressemble,"
-      line2="conçu près de chez vous."
-      lead={'Basé à Guitrancourt, entre Mantes-la-Jolie et Limay, je conçois et réalise les sites internet des entreprises du Mantois : clairs, rapides, et faits pour être trouvés dans votre secteur.'}
+      place="Mantes-la-Jolie, Limay et le Mantois"
+      line1="Votre site, conçu"
+      line2="près de chez vous."
+      lead={'Basé à Guitrancourt, entre Mantes-la-Jolie et Limay, je conçois et réalise les sites internet des entreprises du Mantois\u00a0: clairs, rapides, faciles à trouver.'}
       ctaHref="/contact/?sujet=site"
       ctaLabel="Parlons de votre site"
       linkHref="/projets/le-cuistologue/"
       linkLabel="Voir une réalisation"
-      note="Premier échange gratuit et sans engagement · En visio ou près de Mantes-la-Jolie"
+      note="Premier échange gratuit et sans engagement · En visio ou sur place"
     />
 
-    <Tile tone="dark" wide id="mantois" label="Dans le Mantois" title="Un interlocuteur, du premier échange à la mise en ligne.">
-      <div class="cs-follow">
-        <ul class="cs-commit" role="list">
+    {/* 17/12 : même structure que les autres pages de service, une section claire avec la liste à puces (le bleu reste à l'en-tête, à la méthode et au contact) */}
+    <Tile id="mantois" label="Dans le Mantois" title="Un interlocuteur, du premier échange à la mise en ligne.">
+      <div class="cs-onlight">
+        <ul class="cs-recu" role="list">
           {points.map((c) => <li><h3><R t={c.t} /></h3><p><R t={c.d} /></p></li>)}
         </ul>
         <div class="cs-start">

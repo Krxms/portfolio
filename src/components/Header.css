@@ -620,3 +620,11 @@
     animation-range: 0 70svh;
   }
 }
+
+/* « Accueil » n'est montré que dans le menu en feuille (téléphone, tablette) : sur ordinateur, le logo et le nom mènent à l'accueil, et la barre
+   est déjà pleine */
+@media (min-width: 1201px) {
+  .header-nav .nav-links .nav-accueil {
+    display: none;
+  }
+}

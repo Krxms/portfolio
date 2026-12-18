@@ -1021,7 +1021,8 @@
 
 /* Les deux sections claires qui se suivent se lisent d'un trait : l'espace entre elles est celui d'un changement de sujet, pas d'une
    page. Le titre des étapes (xp--plain) a son propre air au-dessus. */
-#livrables {
+/* (même chose sur les autres pages de service : la liste du haut, puis les formules en verre) */
+:is(#livrables, #signes, #situations, #perimetre, #mantois) {
   padding-bottom: clamp(40px, 5vw, 72px);
 }
 
@@ -2201,5 +2202,256 @@
   .cs-sample dl > div {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+
+/* ---------- La liste à puces des sections claires (.cs-recu) ----------
+   Des lignes séparées par un filet léger, sans trait au début ni à la fin : une puce d'émail, le titre, la phrase dessous. */
+/* la section passe par-dessus l'en-tête au défilement (le rideau) : il lui faut un fond plein, le papier de la page, pour le recouvrir.
+   Ajouter ici la section claire qui suit l'en-tête sur chaque page de service. */
+.curtain > :is(#livrables, #signes, #situations, #perimetre, #mantois) {
+  background: var(--paper);
+}
+
+.cs-recu {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-recu > li {
+  position: relative;
+  padding: clamp(20px, 2.4vw, 30px) 0 clamp(20px, 2.4vw, 30px) 30px;
+}
+
+.cs-recu > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.cs-recu > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: calc(clamp(20px, 2.4vw, 30px) + 0.5 * var(--h3-size) * 1.15 - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-cerulean-600);
+}
+
+.cs-recu h3 {
+  margin: 0;
+  font-size: var(--h3-size);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.cs-recu p {
+  margin: 6px 0 0;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .cs-recu > li {
+    padding-block: 18px;
+    padding-left: 24px;
+  }
+
+  .cs-recu > li::before {
+    top: calc(18px + 0.5 * var(--h3-size) * 1.15 - 4px);
+  }
+
+  .cs-recu p {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Le rythme de la page (17/12) ----------
+   Le bleu plein ne marque que trois temps : l'en-tête, la démarche, le contact. Entre deux temps bleus, tout est posé sur le clair, et ce
+   qui flotte dessus est en verre (les formules ici, la fiche du cadre en fin de page). Les sections claires se répondent de part et d'autre
+   de la démarche : un titre à gauche et une liste à droite (ce que vous recevez / le cadre et les questions), puis un objet (les formules /
+   la réalisation). Les sections concernées sont nommées dans les :is(…) ci-dessous : y ajouter celles des autres pages de service. */
+@media (min-width: 1024px) {
+  :is(#livrables, #signes, #situations, #perimetre, #mantois) > .tile-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(40px, 4.4vw, 72px);
+    align-items: start;
+  }
+
+  :is(#livrables, #signes, #situations, #perimetre, #mantois) .tile-head {
+    position: sticky;
+    top: 132px;
+    align-items: flex-start;
+    margin-bottom: 0;
+    text-align: left;
+  }
+
+  :is(#livrables, #signes, #situations, #perimetre, #mantois) .cs-recu {
+    max-width: none;
+    margin: 0;
+  }
+
+  :is(#livrables, #signes, #situations, #perimetre, #mantois) .cs-recu > li:first-child {
+    padding-top: 6px;
+  }
+
+  :is(#livrables, #signes, #situations, #perimetre, #mantois) .cs-recu > li:first-child::before {
+    top: calc(6px + 0.5 * var(--h3-size) * 1.15 - 4px);
+  }
+}
+
+/* les formules : le verre sur le clair, à la place du panneau bleu */
+@media (min-width: 701px) {
+  :is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-panel.panel-blue {
+    background: rgb(255 255 255 / 0.58);
+    box-shadow:
+      inset 0 0 0 1px rgb(18 32 43 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 30px 50px -40px rgb(11 26 74 / 0.35);
+  }
+
+  :is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-panel.panel-blue::before,
+  :is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-panel.panel-blue::after {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  :is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv {
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.62);
+    box-shadow:
+      inset 0 0 0 1px rgb(18 32 43 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 22px 34px -28px rgb(11 26 74 / 0.4);
+  }
+
+  :is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv::after {
+    display: none;
+  }
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-axis {
+  color: var(--signal-deep);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-axis-track i {
+  background: linear-gradient(90deg, rgb(26 60 191 / 0.25), #ee8532);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-axis-track i::after {
+  border-color: #ee8532;
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-list {
+  border-top-color: rgb(18 32 43 / 0.14);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv {
+  border-bottom-color: rgb(18 32 43 / 0.12);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv .cs-level-n,
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv .cs-share-legend span:first-child {
+  color: #b4520c;
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv h3 {
+  color: var(--ink);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv-main p:not(.cs-level-n) {
+  color: var(--ink-soft);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv .cs-share {
+  background: rgb(26 60 191 / 0.14);
+  box-shadow: none;
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv .cs-share i {
+  box-shadow: none;
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv .cs-share::after {
+  box-shadow:
+    0 0 0 1px rgb(18 32 43 / 0.14),
+    0 2px 5px rgb(4 10 56 / 0.25);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-lv .cs-share-legend {
+  color: var(--signal-deep);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-fit {
+  border-color: rgb(18 32 43 / 0.14);
+  color: var(--ink);
+}
+
+:is(#autonomie, #ampleur, #collaboration, #quand) .cs-fit span {
+  color: var(--muted);
+}
+
+/* Audit, « Quand un audit est utile » : la phrase de chaque situation, écrite en blanc pour le panneau bleu, passe à l'encre sur le verre */
+#quand .cs-cases .cs-case-d {
+  color: var(--ink-soft);
+}
+
+/* ---------- Un seul fond clair (17/12) ----------
+   Sur les pages de service, le clair n'a plus qu'une couleur : le papier de la page, avec son grain. Avant, quatre crèmes se suivaient (le
+   voile bleuté de l'en-tête, le papier, le crème chaud de la réalisation, le grès du cadre). La seule autre couleur de fond est le bleu. */
+main .hero-zone.hero-zone--page {
+  background: var(--paper);
+}
+
+main .hero-zone--page .amb {
+  display: none;
+}
+
+main .tile.project-tile {
+  background: none;
+}
+
+main .tile--gres.matter-gres {
+  background: none;
+}
+
+/* le même grain que les sections claires (Tile.css), à la même force */
+main .tile--gres.matter-gres::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--tx-stoneware) 0 0 / 512px 512px repeat;
+  opacity: 0.55;
+}
+
+/* ---------- Téléphone : tout le texte est calé à gauche (17/12) ----------
+   Les titres de section étaient centrés alors que l'en-tête, les listes, les cartes et la fiche du cadre sont à gauche : l'œil changeait
+   d'axe à chaque section. Un seul axe, à gauche ; seul le bloc de contact, en fin de page, reste centré. */
+@media (max-width: 700px) {
+  main .tile-head {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  main .cs-more {
+    text-align: left;
+  }
+}
+
+/* ---------- Téléphone : la section qui suit l'en-tête remonte sur le bleu comme une feuille (17/12) ----------
+   Deux coins arrondis et un léger recouvrement : on voit dès le premier écran que la page continue sous l'en-tête. */
+@media (max-width: 560px) {
+  .curtain > :is(#livrables, #signes, #situations, #perimetre, #mantois) {
+    margin-top: -28px;
+    border-radius: 28px 28px 0 0;
+    overflow: clip;
+    box-shadow: 0 -14px 30px -18px rgb(2 8 44 / 0.55);
   }
 }

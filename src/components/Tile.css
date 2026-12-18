@@ -28,7 +28,21 @@
    Elle suit une section sur papier (la preuve) : bord net, sans fondu ; un filet d'encre très léger en haut marque la jonction, comme l'arête
    d'une dalle posée sous le papier. Le texte est à l'encre, comme sur le papier. */
 .tile--gres {
-  box-shadow: inset 0 1px 0 rgb(18 32 43 / 0.1);
+  box-shadow: none;
+}
+
+/* Depuis le 17/12 : plus de filet ni de bord net. Le passage du papier au grès se fait en fondu : le haut de la section part de la couleur de
+   la page et rejoint le grès, avec le même grain par-dessus (.matter-gres, kit.css). */
+.tile--gres.matter-gres {
+  --gres-from: var(--paper);
+  background:
+    var(--tx-stoneware) 0 0 / 512px 512px repeat,
+    linear-gradient(180deg, var(--gres-from) 0, var(--color-paper-soft) clamp(160px, 20vw, 300px));
+}
+
+/* après la réalisation, dont le bas est un crème plus chaud que le papier (ProjectTeaser.css), le fondu part de ce crème */
+.project-tile + .tile--gres.matter-gres {
+  --gres-from: #f7efdf;
 }
 
 /* Performance : le verre dépoli des grandes zones sombres n'utilise PAS backdrop-filter. Flouter un dégradé déjà
@@ -250,6 +264,10 @@
    - l'appel final : de l'air au-dessus (le disque orange de l'encart dépasse par le haut) et en dessous (avant le pied de page). */
 :root {
   --rhythm-link: clamp(40px, 5vw, 72px);
+  /* sous l'en-tête bleu d'une page : l'air au-dessus de la première section, puis au-dessus de la deuxième (les valeurs des pages de service,
+     scenes.css et creation-site-web.css ; « À propos » et l'étude de cas les reprennent dans AboutHero.css) */
+  --rhythm-open: clamp(72px, 11vw, 148px);
+  --rhythm-after-open: clamp(64px, 8vw, 120px);
   --rhythm-before-cta: clamp(56px, 7vw, 96px);
   --rhythm-cta-top: clamp(96px, 11vw, 160px);
   --rhythm-cta-bottom: clamp(96px, 11vw, 160px);

@@ -1,6 +1,5 @@
 ---
 import R from '../components/R.astro';
-import SceneArt from '../components/SceneArt.astro';
 import { plain } from '../lib/fmt';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Tile from '../components/Tile.astro';
@@ -53,7 +52,7 @@ const cases = [
   { t: 'Un produit qu’on ne voit plus', d: 'À force de le côtoyer, on s’y habitue : un regard neuf remarque ce qui gêne vos utilisateurs.' },
 ];
 
-// Les cinq points examinés, dans l'ordre des repères numérotés de la scène (voir .cs-pin).
+// Les cinq points examinés, dans la liste à puces de la section « Ce que j'examine ».
 const examined = [
   { t: 'Les parcours qui comptent', d: 'De la page d’arrivée jusqu’à l’action attendue : contact, achat, inscription, formulaires compris.' },
   { t: 'La clarté des pages', d: 'Titres, hiérarchie, vocabulaire, appels à l’action : comprend-on en quelques secondes ce que la page propose ?' },
@@ -133,12 +132,13 @@ schema['@graph'].push({
 ---
 
 <BaseLayout title="Audit UX/UI de site web ou de logiciel" description={description} schema={schema}>
-  {/* Alternance clair / sombre, comme les autres pages de service : la Hero (clair), ce que j'examine (sombre, qui passe par-dessus la Hero :
-      le rideau), quand un audit est utile (clair), la démarche (sombre), le rapport annoté (clair), les questions (grès), puis l'appel final,
-      seul bloc sombre de la fin. */}
+  {/* Le rythme de la page Création : le bleu plein ne marque que l'en-tête, la démarche et le contact. Sur le clair : ce que j'examine (une
+      liste, qui passe par-dessus l'en-tête : le rideau), quand un audit est utile (en verre) ; après la démarche, le rapport annoté (clair),
+      puis les questions (grès). */}
   <div class="curtain">
   <PageHero
     modern
+    scene="audit"
     crumb="Audit UX/UI"
     motif="audit"
     line1="Voir ce qui freine."
@@ -151,81 +151,24 @@ schema['@graph'].push({
     note="Premier échange gratuit et sans engagement · 50 % de l’audit déduit si le projet suit dans les 3 mois"
   />
 
-  <section class="tile tile--dark tile--mesh-a cs-dark" id="perimetre" aria-labelledby="perimetre-title">
-    <div class="wrap wrap--wide tile-inner">
-      <header class="tile-head">
-        <p class="tile-label">Ce que j’examine</p>
-        <h2 id="perimetre-title">Ce qui fonctionne, ce qui freine,<br> et ce qu’il faut revoir.</h2>
-        <p class="tile-sub">Une revue structurée de vos parcours et de vos écrans.</p>
-      </header>
-
-      <!-- La scène montre une page en cours d'examen ; chaque repère orange désigne un point examiné, détaillé dans la liste dessous sous le même numéro. -->
-      <div class="cs-stage cs-stage--audit" aria-hidden="true">
-        <SceneArt scene="audit" />
-        <span class="cs-shape cs-disc concrete"></span>
-        <span class="cs-shape cs-arch concrete"></span>
-        <span class="cs-shape cs-quarter concrete"></span>
-
-        <div class="cs-site">
-          <div class="cs-site-bar">
-            <i></i><i></i><i></i>
-            <span class="cs-addr">
-              <svg viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 6V4.5a3 3 0 0 1 6 0V6M2 6h8v6H2z" /></svg>
-              votre-site.fr
-            </span>
-            <span class="cs-live cs-live--audit">Audit en cours</span>
-          </div>
-          <div class="cs-site-body">
-            <div class="cs-site-nav"><b></b><span></span><span></span><span></span><em></em></div>
-            <div class="cs-site-hero">
-              <div class="cs-site-copy">
-                <strong>Votre activité, bien présentée.</strong>
-                <p>Ce que vous proposez, en deux lignes.</p>
-                <span class="cs-site-cta">Demander un devis</span>
-              </div>
-              <div class="cs-site-img"></div>
-            </div>
-            <div class="cs-site-cards"><i></i><i></i><i></i></div>
-          </div>
-        </div>
-
-        <div class="cs-phone"><i class="cs-site-img cs-phone-hero"></i><i class="cs-phone-line"></i><i class="cs-phone-line s"></i><i class="cs-phone-btn"></i></div>
-
-        <div class="cs-serp">
-          <span class="cs-serp-url"><i></i>Constat 1 · priorité haute</span>
-          <b>Le bouton d’action se perd dans la page</b>
-          <i class="cs-serp-line"></i>
-          <i class="cs-serp-line s"></i>
-        </div>
-
-        <div class="cs-guide">
-          <span><i></i>Contraste 7,2 : 1</span>
-          <span><i></i>Navigation au clavier</span>
-          <span><i></i>Titres dans l’ordre</span>
-        </div>
-
-        {examined.map((_, i) => <span class={`cs-pin cs-pin--${i + 1}`}>{i + 1}</span>)}
-      </div>
-
-      <ol class="cs-deliv" role="list">
-        {
-          examined.map((r, i) => (
-            <li>
-              <span class="cs-deliv-n" aria-hidden="true">{i + 1}</span>
-              <h3><R t={r.t} /></h3>
-              <p><R t={r.d} /></p>
-            </li>
-          ))
-        }
-      </ol>
-
-    </div>
-  </section>
+  {/* Ce que j'examine : la forme de « Ce que vous recevez » (page Création), une section claire sur le papier, une liste à puces, titre et
+      phrase. La scène de la page en cours d'examen (SceneArt, repères numérotés) n'est plus montrée depuis le 17/12 ; ses styles et ses
+      fichiers restent en place. */}
+  <Tile id="perimetre" title="Ce qui fonctionne, ce qui freine,<br> et ce qu’il faut revoir." sub="Une revue structurée de vos parcours et de vos écrans.">
+    <ul class="cs-recu" role="list">
+      {examined.map((r) => (
+        <li>
+          <h3><R t={r.t} /></h3>
+          <p><R t={r.d} /></p>
+        </li>
+      ))}
+    </ul>
+  </Tile>
   </div>
 
-  {/* Quand un audit est utile : présenté comme « Vous choisissez l'ampleur » (page Refonte). Ordinateur : un panneau bleu, trois lignes (la situation,
-      puis ce que l'audit apporte). Téléphone : trois cartes bleues l'une sous l'autre, sans réglette ni affiche : ce sont trois situations, pas
-      une échelle, et elles se lisent sans geste. */}
+  {/* Quand un audit est utile : présenté comme « Vous choisissez l'ampleur » (page Refonte), en verre. Ordinateur : un panneau, trois lignes (la
+      situation, puis ce que l'audit apporte). Téléphone : trois cartes l'une sous l'autre, sans réglette ni affiche : ce sont trois situations,
+      pas une échelle, et elles se lisent sans geste. */}
   <section class="tile tile--light cs-quand" id="quand" aria-labelledby="quand-title">
     <div class="wrap wrap--wide tile-inner">
       <header class="tile-head">

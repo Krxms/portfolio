@@ -191,7 +191,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // le lire (seulement tant qu'il change), et la progression de lecture (--page-p) directement sur l'en-tête, le seul à la lire.
   const header = document.querySelector('.site-header');
   // accueil : .hero ; pages de service au traitement de l'accueil (rideau) : le texte de l'en-tête
-  const heroText = document.querySelector('.hero') || document.querySelector('.curtain > .hero-zone--page .ph-copy');
+  const heroText = document.querySelector('.hero') || document.querySelector('.curtain > .hero-zone--page :is(.ph-copy, .ah-copy)');
   // l'en-tête d'une page de service est plus court que l'écran : son fondu suit la hauteur réelle de l'en-tête, en script (--hp), même quand le
   // navigateur sait jouer animation-timeline (une plage fixe en svh ne correspondrait pas)
   const hpByScript = !cssScroll || (heroText && !heroText.classList.contains('hero'));

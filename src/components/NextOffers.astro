@@ -1,0 +1,30 @@
+---
+// Les autres portes d'entrée : une liste de liens, le nom de l'offre puis son bénéfice, sous un filet (règles .cq-next de CadreQuestions.css).
+// En bas des pages de service (dans CadreQuestions) et de la page projet : la même forme partout, le contact reste l'action principale.
+import './CadreQuestions.css';
+import R from './R.astro';
+
+interface Props {
+  /** le petit intitulé au-dessus de la liste ; absent quand un titre de section l'annonce déjà */
+  label?: string;
+  items: { t: string; d: string; href: string }[];
+  class?: string;
+}
+const { label, items, class: extra } = Astro.props;
+---
+
+<div class:list={['cq-next', extra]}>
+  {label && <p class="cq-next-label"><R t={label} /></p>}
+  <ul role="list">
+    {
+      items.map((o) => (
+        <li>
+          <a href={o.href}>
+            <strong><R t={o.t} /></strong>
+            <span><R t={o.d} /></span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

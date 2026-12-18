@@ -9,15 +9,18 @@
 .logo-mark {
   display: block;
   width: auto;
-  height: 53px;
-  aspect-ratio: 1650 / 2401;
+  /* la gélule seule : à peine plus haute qu'elle ne l'était entre ses deux formes (42 px sur les 53 de l'ancienne image) */
+  height: 44px;
+  aspect-ratio: 39.6 / 76.2;
   flex: none;
+  /* le bleu de la charte, celui du favicon */
+  color: #19287c;
 }
 
 @media (max-width: 560px) {
   .logo-mark {
     width: auto;
-    height: 40px;
+    height: 36px;
   }
   /* cible tactile de 44 px sans déplacer le logo à l'écran */
   .logo {

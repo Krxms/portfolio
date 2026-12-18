@@ -14,15 +14,22 @@
   padding-block: 4px clamp(40px, 7vw, 64px);
 }
 
-/* l'écran d'ordinateur de l'entête : une capture au format d'un portable (16 / 10), de largeur mesurée ; le téléphone garde la hauteur d'un téléphone */
-.pj-stage .laptop {
-  max-width: 540px;
+/* l'image de l'en-tête : l'ordinateur et le téléphone rendus (fond transparent), sur toute la largeur de la scène */
+.pj-stage .pj-render {
+  display: block;
+  width: 100%;
+  max-width: 660px;
+  height: auto;
   margin-inline: auto;
 }
 
-.pj-stage .phone--float {
-  right: 2%;
-  width: clamp(84px, 19%, 132px);
+@media (min-width: 901px) {
+  /* sur ordinateur, le rendu déborde un peu vers la droite du panneau, comme ceux des pages de service */
+  .pj-stage .pj-render {
+    width: 108%;
+    max-width: none;
+    margin-right: -6%;
+  }
 }
 
 @media (min-width: 901px) {
@@ -36,57 +43,6 @@
     padding-block: clamp(36px, 4vw, 56px);
     padding-right: clamp(0px, 2vw, 24px);
   }
-}
-
-/* Écran d'ordinateur : cadre sobre, simple liseré sombre */
-.laptop {
-  --pad: clamp(6px, 1vw, 12px);
-  padding: var(--pad) var(--pad) 0;
-  border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-xs);
-  background: #0e1a22;
-  box-shadow: 0 40px 70px -36px rgb(2 8 40 / 0.7);
-}
-
-.laptop img {
-  width: 100%;
-  height: auto;
-  /* emboîtement : rayon du cadre − son padding */
-  border-radius: max(var(--radius-xs), calc(var(--radius-md) - var(--pad))) max(var(--radius-xs), calc(var(--radius-md) - var(--pad))) 0 0;
-}
-
-.laptop::after {
-  content: '';
-  display: block;
-  height: clamp(8px, 1.2vw, 14px);
-  margin: 0 -4%;
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-  background: linear-gradient(#cfd5d8, #9aa3a8);
-}
-
-.phone {
-  --pad: clamp(5px, 0.7vw, 8px);
-  margin: 0;
-  padding: var(--pad);
-  border-radius: var(--radius-lg);
-  background: #0e1a22;
-  box-shadow: 0 30px 50px -28px rgb(8 20 30 / 0.6);
-}
-
-.phone img {
-  width: 100%;
-  height: auto;
-  /* emboîtement : rayon du cadre − son padding */
-  border-radius: calc(var(--radius-lg) - var(--pad));
-}
-
-/* le téléphone passe devant l'ordinateur : l'ombre dure orange du site */
-.phone--float {
-  position: absolute;
-  right: -1%;
-  bottom: clamp(20px, 4vw, 36px);
-  width: clamp(88px, 22%, 170px);
-  transform: rotate(3deg);
-  box-shadow: 4px 4px 0 #ee8532, 0 30px 50px -28px rgb(2 8 40 / 0.7);
 }
 
 /* ---------- Les mesures : le panneau bleu du site, les chiffres en grand ---------- */
@@ -188,10 +144,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(36px, 4.4vw, 72px);
   align-items: start;
-}
-
-.pj-brief-copy .tile-label {
-  margin: 0 0 var(--space-3);
 }
 
 .pj-brief-copy h2 {
@@ -349,10 +301,6 @@
   margin-block: 0 clamp(28px, 4vw, 56px);
 }
 
-.pj-sec-head .tile-label {
-  margin: 0 0 var(--space-2);
-}
-
 .pj-sec-head h2 {
   margin: 0;
   font-size: var(--h2-size);
@@ -371,6 +319,20 @@
 
 .pj-print ~ #suite {
   padding-top: var(--rhythm-link);
+}
+
+/* la liste des services sous « Pour votre projet » : le titre de la section l'annonce déjà, elle le suit sans l'écart qu'elle prend sous les questions */
+.pj-next {
+  margin-top: 0;
+}
+
+/* tablette et ordinateur : deux colonnes de deux, sous le titre centré (à trois colonnes, le quatrième service restait seul sur sa ligne) */
+@media (min-width: 701px) {
+  .pj-next ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 820px;
+    margin-inline: auto;
+  }
 }
 
 .pj-strip-track {
@@ -513,6 +475,30 @@
   overflow: clip;
 }
 
+/* « Du premier plan aux écrans. » suit la première section : son titre arrive au même écart que la deuxième section des autres pages
+   (--rhythm-after-open, Tile.css). Le cadre épinglé a déjà son propre air au-dessus du titre : la section ne garde que la différence, sinon
+   les deux s'additionnaient (274 px au lieu de 187 sur ordinateur, 18/12/2026). */
+@media (min-width: 701px) {
+  html main :is(.curtain--simple + .pj-visit-tile.tile, .ah + .tile + .pj-visit-tile.tile) {
+    padding-top: max(0px, calc(var(--rhythm-after-open) - clamp(40px, 6vw, 88px)));
+  }
+
+  html main :is(.curtain--simple + .pj-visit-tile.tile, .ah + .tile + .pj-visit-tile.tile):has(.pj-visit-track.is-pinned) {
+    padding-top: max(0px, calc(var(--rhythm-after-open) - clamp(12px, 3vh, 32px)));
+  }
+}
+
+@media (max-width: 700px) {
+  /* téléphone : 56 px au-dessus de chaque section (Tile.css), l'air du cadre compris */
+  html body main #figma.pj-visit-tile:not(.cta-final):not(.tile--dark):not(.xp) {
+    padding-top: max(0px, calc(56px - clamp(40px, 6vw, 88px)));
+  }
+
+  html body main #figma.pj-visit-tile:has(.pj-visit-track.is-pinned):not(.cta-final):not(.tile--dark):not(.xp) {
+    padding-top: max(0px, calc(56px - clamp(12px, 3vh, 32px)));
+  }
+}
+
 .pj-visit-track {
   position: relative;
 }
@@ -545,10 +531,6 @@
   justify-content: space-between;
   gap: 16px 32px;
   flex-wrap: wrap;
-}
-
-.pj-visit-head .tile-label {
-  margin: 0 0 var(--space-2);
 }
 
 .pj-visit-head h2 {
@@ -1454,5 +1436,49 @@
 @media (prefers-reduced-motion: reduce) {
   .pj-reel-toggle {
     transition: none;
+  }
+}
+
+/* l'ouverture commune (global.css) : un écart un peu plus court entre les blocs du texte, pour que ce panneau, qui a un lien en plus, garde
+   la hauteur des autres */
+@media (min-width: 901px) {
+  .pj-panel .ah-copy {
+    gap: 16px;
+  }
+}
+
+/* sur ordinateur, l'accroche tient sur deux lignes (le titre en prend trois) : la fin de la phrase n'est montrée que sur téléphone et tablette */
+@media (min-width: 901px) {
+  .pj-lead-suite {
+    display: none;
+  }
+}
+
+/* téléphone : le lien vers le site suit les pastilles, calé à gauche ; les écrans du projet tiennent en entier dans le bleu, avec de l'air
+   avant la section suivante (ils ne sont plus posés sur son bord : elle les coupait à la base) */
+@media (max-width: 560px) {
+  html .pj-panel .pj-live {
+    align-self: flex-start;
+    margin: 18px 0 0;
+  }
+
+  html .pj-panel .pj-stage {
+    margin-top: 30px;
+    padding-block: 0 36px;
+  }
+}
+
+/* ---------- Téléphone : tout le texte est calé à gauche (17/12) ----------
+   Comme sur les pages de service (creation-site-web.css) : l'en-tête, les listes et les cartes sont à gauche, les titres de section aussi.
+   Un seul axe ; seul le bloc de contact, en fin de page, reste centré. */
+@media (max-width: 700px) {
+  main .tile-head {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  main .rv-tile :is(.rv-score, .rv-score-meta, .rv-links) {
+    justify-content: flex-start;
+    text-align: left;
   }
 }

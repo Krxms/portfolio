@@ -542,28 +542,28 @@
    serrés, gagnent de l'air ; les sections sombres gardent leurs 148 px. (D'autres pages chargent ce fichier : les règles visent le main qui contient le rideau, propre à l'accueil.) */
 @media (max-width: 700px) {
   /* :not(…) : la même force que la règle commune des sections claires (Tile.css), qu'elle doit remplacer ici */
-  html body main:has(> .curtain) :is(#services, #autonomie, #ampleur, #collaboration, #interventions, #experience, #quand, #livrable, #perimetre, #methode, #projet, #manifeste, #qui-suis-je, #faq):not(.cta-final):not(.xp):not(.x-home) {
+  html body main:has(> .curtain:not(.curtain--simple)) :is(#services, #autonomie, #ampleur, #collaboration, #interventions, #experience, #quand, #livrable, #perimetre, #methode, #projet, #manifeste, #qui-suis-je, #faq):not(.cta-final):not(.xp):not(.x-home) {
     padding-block: 72px;
   }
 
-  html body main:has(> .curtain) #projet:not(.cta-final):not(.xp):not(.x-home) {
+  html body main:has(> .curtain:not(.curtain--simple)) #projet:not(.cta-final):not(.xp):not(.x-home) {
     padding-top: calc(72px + var(--blend, 0px));
   }
 }
 
 @media (min-width: 701px) {
   /* « Vous gardez la main », « Vous choisissez l'ampleur » (pages de service) ont les mêmes espaces, en haut et en bas, que la section du projet */
-  html body main:has(> .curtain) :is(#autonomie, #ampleur, #collaboration, #experience, #quand) {
+  html body main:has(> .curtain:not(.curtain--simple)) :is(#autonomie, #ampleur, #collaboration, #experience, #quand) {
     padding-top: clamp(64px, 8vw, 120px);
     padding-bottom: clamp(96px, 11vw, 160px);
   }
 
-  html body main:has(> .curtain) #projet {
+  html body main:has(> .curtain:not(.curtain--simple)) #projet {
     padding-top: calc(clamp(64px, 8vw, 120px) + var(--blend, 0px));
     padding-bottom: clamp(96px, 11vw, 160px);
   }
 
-  html body main:has(> .curtain) #qui-suis-je {
+  html body main:has(> .curtain:not(.curtain--simple)) #qui-suis-je {
     padding-block: clamp(88px, 11vw, 156px);
   }
 }
@@ -582,12 +582,30 @@
 }
 
 /* Pages de service : la composition de droite s'estompe comme le texte, au même rythme (--hp, posé sur la zone) */
-.has-scenes .curtain > .hero-zone--page.ph-modern .ph-art {
+.has-scenes .curtain > .hero-zone--page.ph-modern :is(.ph-art, .ph-render) {
   opacity: clamp(0, 1 - var(--hp, 0) * 1.087, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .has-scenes .curtain > .hero-zone--page.ph-modern .ph-art {
+  .has-scenes .curtain > .hero-zone--page.ph-modern :is(.ph-art, .ph-render) {
+    opacity: 1;
+  }
+}
+
+/* ---------- À propos et Réalisations : le même rideau, à l'essai (.curtain--simple, 18/12/2026) ----------
+   Leur en-tête est le même panneau bleu que celui des pages de service : il se fige, son texte et son image s'estompent, la première section
+   claire monte par-dessus (il lui faut un fond plein, le papier de la page). .curtain--simple : les réglages d'espacement que les pages à
+   rideau reçoivent plus haut (main:has(> .curtain)) ne s'appliquent pas à ces deux pages. */
+.has-scenes .curtain--simple > :not(.hero-zone) {
+  background: var(--paper);
+}
+
+.has-scenes .curtain--simple > .hero-zone--page :is(.ah-copy, .ah-stage, .pj-stage) {
+  opacity: clamp(0, 1 - var(--hp, 0) * 1.087, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-scenes .curtain--simple > .hero-zone--page :is(.ah-copy, .ah-stage, .pj-stage) {
     opacity: 1;
   }
 }
@@ -608,7 +626,8 @@
     opacity: 1;
   }
 
-  .has-scenes .curtain > .hero-zone--page.ph-modern :is(.ph-copy, .ph-art) {
+  .has-scenes .curtain > .hero-zone--page.ph-modern :is(.ph-copy, .ph-art, .ph-render),
+  .has-scenes .curtain--simple > .hero-zone--page :is(.ah-copy, .ah-stage, .pj-stage) {
     opacity: 1;
   }
 

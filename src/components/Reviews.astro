@@ -11,8 +11,10 @@ import LinkUnder from './LinkUnder.astro';
 interface Props {
   project?: string;
   title?: string;
+  /** le surtitre « Avis clients » au-dessus du titre ; retiré sur l'étude de cas */
+  label?: boolean;
 }
-const { project, title = 'Ils en parlent' } = Astro.props;
+const { project, title = 'Ils en parlent', label = true } = Astro.props;
 const list = project ? reviews.filter((r) => r.project === project) : reviews;
 
 // La note affichée est celle de la fiche Google : la moyenne et le nombre des avis Google recopiés dans les données.
@@ -36,7 +38,7 @@ const scoreAt = google.length === 0 ? '' : few ? 'after' : 'head';
       <div class="wrap tile-inner rv-grid">
         <div class="rv-aside">
           <div class="rv-head">
-          <p class="tile-label">Avis clients</p>
+          {label && <p class="tile-label">Avis clients</p>}
           <h2 id="avis-title">{title}</h2>
           {scoreAt === 'head' && (
             <p class="rv-score">

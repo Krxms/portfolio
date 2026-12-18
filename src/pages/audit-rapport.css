@@ -356,3 +356,11 @@
     background: #f7f6f0;
   }
 }
+
+/* l'ouverture commune (global.css) : cette page a une mention de moins que les autres sous les boutons ; son accroche, un peu plus étroite,
+   prend une ligne de plus pour que le panneau soit rempli comme ceux des autres pages */
+@media (min-width: 901px) {
+  .ph-scene .ph-lead {
+    max-width: 26em;
+  }
+}

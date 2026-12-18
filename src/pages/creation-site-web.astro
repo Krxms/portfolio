@@ -4,7 +4,6 @@ import { plain } from '../lib/fmt';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Tile from '../components/Tile.astro';
 import LvScale from '../components/LvScale.astro';
-import Deliverables from '../components/Deliverables.astro';
 import PageHero from '../components/PageHero.astro';
 import Manifesto from '../components/Manifesto.astro';
 import ProjectTeaser from '../components/ProjectTeaser.astro';
@@ -123,9 +122,11 @@ schema['@graph'].push({
     crumb="Création de site"
     place="Mantes-la-Jolie, Yvelines"
     motif="creation"
+    scene="creation"
     line1="Un site qui explique"
     line2="ce que vous faites."
     lead={'Je conçois et réalise votre site, de l’organisation des contenus à la mise en ligne, pour que vos clients comprennent votre offre dès la première page.'}
+    leadShort={'Je conçois et réalise votre site, pour que vos clients comprennent votre offre dès la première page.'}
     ctaHref="/contact/?sujet=site"
     ctaLabel="Parlons de votre site"
     linkHref="/projets/le-cuistologue/"
@@ -133,16 +134,18 @@ schema['@graph'].push({
     note="Premier échange gratuit et sans engagement · Réponse sous deux jours ouvrés en général"
   />
 
-  <section class="tile tile--dark tile--mesh-a cs-dark" id="livrables" aria-labelledby="livrables-title">
-    <div class="wrap wrap--wide tile-inner">
-      <header class="tile-head">
-        <h2 id="livrables-title">Tout ce qu’il faut pour un site qui tient la route.</h2>
-        <p class="tile-sub">De la structure aux derniers réglages avant publication.</p>
-      </header>
-
-      <Deliverables items={received} />
-    </div>
-  </section>
+  {/* « Ce que vous recevez » : sur le même fond que la section suivante (pas de changement de couleur entre elles), une liste à puces, titre et phrase. Les pièces d'atelier (composant Deliverables) ne sont plus
+      montrées : jugées hors sujet le 17/12. L'illustration de chaque ligne se décidera ensuite. */}
+  <Tile id="livrables" title="Tout ce qu’il faut pour un site qui tient la route." sub="De la structure aux derniers réglages avant publication.">
+    <ul class="cs-recu" role="list">
+      {received.map((r) => (
+        <li>
+          <h3><R t={r.t} /></h3>
+          <p><R t={r.d} /></p>
+        </li>
+      ))}
+    </ul>
+  </Tile>
   </div>
 
   <Tile id="autonomie" wide title="Vous gardez la main." sub="Vous choisissez ce que vous souhaitez gérer vous-même.">
@@ -199,7 +202,18 @@ schema['@graph'].push({
       more: { href: '/#faq', label: 'Toutes les questions' },
     }}
     next={{ label: 'Autres façons de commencer', items: nextOffers }}
-  />
+  >
+    {/* la note sous « Avant de vous lancer » : ce que le site doit rapporter, et les trois choses mesurées dès la mise en ligne. Aucun
+        chiffre de client ici (décidé le 18/12/2026) : on dit ce qui est mesuré, la preuve chiffrée viendra d'une réalisation qui a du recul. */}
+    <Fragment slot="note">
+      <p class="cq-note-lead">Ce que le site doit rapporter : des appels, des demandes, des réservations. Dès la mise en ligne, je mesure trois choses, et vous y avez accès :</p>
+      <ol class="cq-note-list" role="list">
+        <li>Qui vous trouve : les recherches Google où vous apparaissez, et à quelle&nbsp;place.</li>
+        <li>Qui vient : le nombre de visiteurs et leur origine, Google, réseaux sociaux ou assistants&nbsp;IA.</li>
+        <li>Qui vous contacte : les clics sur votre téléphone, votre adresse et votre&nbsp;formulaire.</li>
+      </ol>
+    </Fragment>
+  </CadreQuestions>
 
   {/* l'appel final, seul bloc sombre de la fin de page */}
   <div class="dark-zone">

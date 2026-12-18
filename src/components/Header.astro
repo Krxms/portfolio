@@ -4,6 +4,8 @@ import Logo from './Logo.astro';
 
 // Le logo mène à l'accueil ; la FAQ est dans le pied de page.
 const links = [
+  /* « Accueil » : seulement dans le menu du téléphone et de la tablette (.nav-accueil, Header.css). Sur ordinateur, le logo et le nom y mènent déjà. */
+  { href: '/', label: 'Accueil', cls: 'nav-accueil' },
   { href: '/creation-site-web/', label: 'Création de site', cls: '' },
   { href: '/refonte-site-web/', label: 'Refonte de site', cls: '' },
   { href: '/interfaces-logiciels/', label: 'Interfaces et logiciels', cls: '' },
