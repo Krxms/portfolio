@@ -1305,3 +1305,504 @@
     animation-play-state: paused;
   }
 }
+
+/* ---------- Les scènes en matière (DemarcheScene.astro) et la lumière dans le verre ----------
+   Les quatre scènes de la démarche sont des rendus posés en calques : le fond, les pièces mobiles, la lueur. Le mouvement reprend celui des
+   dessins (ce qui flotte, ce qui se pose, ce qui se coche, ce qui respire, ce qui se remplit), calé sur la lumière du lien : chaque scène joue
+   quand la lumière y arrive (--t), sur la même boucle (--boucle). Uniquement transform, opacity et, pour la barre de mise en ligne (une image de
+   quelques dizaines de pixels), clip-path. */
+.mat {
+  position: relative;
+  aspect-ratio: 1 / 0.88;
+}
+.mat-cadre {
+  position: absolute;
+  aspect-ratio: 1;
+}
+.mat img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.mat .mat-base {
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+.mat-pile {
+  position: absolute;
+  inset: 0;
+}
+.mat .mat-lueur {
+  opacity: 0;
+}
+/* l'intensité de la lueur à son maximum, par scène (la dalle de Réaliser et le devis de Cadrer en prennent beaucoup) */
+.mat--cadrer {
+  --pic: 0.7;
+}
+.mat--realiser {
+  --pic: 0.55;
+}
+/* l'audit : la source derrière l'écran (Revue) et derrière le tableau (Restitution) déborde sur la dalle, comme à Réaliser */
+.mat--audit-revue,
+.mat--audit-restitution,
+.mat--il-comprendre,
+.mat--il-accompagner {
+  --pic: 0.45;
+}
+.mat--audit-cadrage,
+.mat--audit-priorisation {
+  --pic: 0.7;
+}
+/* Le tube de verre vers la scène suivante : posé sur le cadre de la scène qu'il quitte, tourné et mis à l'échelle autour de son point de départ
+   (--r, --s, posés par le script de Manifesto.astro). Ordinateur : il arrive par un côté avant du socle suivant, donc devant lui : chaque étape
+   passe au-dessus de celle qui la suit. Téléphone : il arrive par un côté arrière, derrière la scène suivante : l'ordre naturel suffit. */
+@media (min-width: 761px) {
+  .proof:has(.mat) {
+    z-index: calc(8 - var(--i, 0));
+  }
+}
+.mat-tube {
+  position: absolute;
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform-origin: var(--ox) var(--oy);
+  transform: rotate(var(--r, 0rad)) scale(var(--s, 1));
+}
+.mat .mat-tube img {
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+/* téléphone, tube extensible : le corps et la lueur sont chacun sept fenêtres sur la même image, placées par le script ; rien ne s'affiche avant */
+.mat-tube--ext:not([data-pret]) {
+  visibility: hidden;
+}
+.mat-tube--ext > div {
+  position: absolute;
+  top: 0;
+}
+.mat-tube-f,
+.mat-tube-f > span {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+}
+.mat-tube-f > span {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+}
+/* L'arrivée, jouée une fois et sans suivre le défilement : la première étape se pose, le tube grandit depuis son socle jusqu'à la suivante, qui
+   apparaît quand il la touche, et ainsi de suite. Chaque étape reçoit .is-in à son entrée dans l'écran (scenes.js) : sur ordinateur, où les quatre
+   entrent ensemble, les délais s'enchaînent (2,5 s en tout) ; sur téléphone, chaque étape lance son tube puis arrive, à mesure qu'on descend.
+   Le tube grandit par un masque qui avance le long de son axe (--tg, de son départ --p0 à son arrivée --p1). */
+@property --tg {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@media (max-width: 760px) {
+  .has-scenes.has-reveal .proof:has(.mat):not(:first-child) {
+    --dl: 0.35s;
+  }
+}
+@media (min-width: 761px) {
+  .has-scenes.has-reveal .proof:has(.mat) {
+    --dl: calc(var(--i, 0) * 0.65s);
+    --dt: calc(0.3s + var(--i, 0) * 0.65s);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .has-scenes.has-reveal .mat-tube-corps {
+    --tg: calc(var(--p0, 0%) - 6%);
+    -webkit-mask-image: linear-gradient(var(--ang, 180deg), #000 calc(var(--tg) - 6%), transparent var(--tg));
+    mask-image: linear-gradient(var(--ang, 180deg), #000 calc(var(--tg) - 6%), transparent var(--tg));
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube-corps {
+    --tg: calc(var(--p1, 100%) + 8%);
+    transition: --tg 0.45s cubic-bezier(0.45, 0, 0.3, 1) var(--dt, 0s);
+  }
+  /* la lueur ne circule qu'une fois le tube arrivé */
+  .has-scenes.has-reveal .mat-tube-lueur {
+    visibility: hidden;
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube-lueur {
+    visibility: visible;
+    transition: visibility 0s linear calc(var(--dt, 0s) + 0.5s);
+  }
+}
+/* la lueur : le même tube allumé de l'intérieur, vu à travers une fenêtre qui court d'un bout à l'autre (--p, le long de l'axe du tube) */
+@property --q {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.mat .mat-tube-lueur {
+  --pp: calc(var(--p0) + (var(--p1) - var(--p0)) * var(--q));
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(var(--ang), transparent calc(var(--pp) - var(--l)), #000 var(--pp), transparent calc(var(--pp) + var(--l)));
+  mask-image: linear-gradient(var(--ang), transparent calc(var(--pp) - var(--l)), #000 var(--pp), transparent calc(var(--pp) + var(--l)));
+}
+/* téléphone : une tache de lumière qui suit le tube, la descente (--d1), la traversée (--d2 en travers, --dm en hauteur), la descente (--d3) */
+.mat .mat-tube--ext .mat-tube-lueur {
+  --u1: clamp(0, var(--q) / var(--q1), 1);
+  --u2: clamp(0, (var(--q) - var(--q1)) / (var(--q2) - var(--q1)), 1);
+  --u3: clamp(0, (var(--q) - var(--q2)) / (1 - var(--q2)), 1);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent) no-repeat;
+  mask: radial-gradient(closest-side, #000 30%, transparent) no-repeat;
+  -webkit-mask-size: var(--ts) var(--ts);
+  mask-size: var(--ts) var(--ts);
+  -webkit-mask-position: calc(var(--x0) + var(--d2) * var(--u2) - var(--ts) / 2) calc(var(--y0) + var(--d1) * var(--u1) + var(--dm) * var(--u2) + var(--d3) * var(--u3) - var(--ts) / 2);
+  mask-position: calc(var(--x0) + var(--d2) * var(--u2) - var(--ts) / 2) calc(var(--y0) + var(--d1) * var(--u1) + var(--dm) * var(--u2) + var(--d3) * var(--u3) - var(--ts) / 2);
+}
+.mat-tube--tel {
+  display: none;
+}
+@media (max-width: 760px) {
+  .mat-tube--ordi {
+    display: none;
+  }
+  /* la diagonale, sauf là où le script a constaté qu'elle ne tient pas (data-trace) */
+  .mat-tube--diag,
+  [data-trace='ext'] .mat-tube--ext {
+    display: block;
+  }
+  [data-trace='ext'] .mat-tube--diag {
+    display: none;
+  }
+}
+/* la flaque de lumière sous le socle, à l'arrivée : chaude, comme le rayon */
+.proof-art::before {
+  background: radial-gradient(closest-side, rgb(255 176 110 / 0.34), rgb(255 150 80 / 0.12) 55%, rgb(255 150 80 / 0) 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steps {
+    --boucle: calc(var(--nl, 3) * 2.2s + 1.4s);
+  }
+  .proof {
+    --t: calc(var(--i, 0) * 2.2s);
+  }
+  /* les quatre scènes flottent ensemble : les tubes restent raccordés d'une dalle à l'autre */
+  .proof-float:has(.mat) {
+    animation-delay: 0s;
+  }
+  /* l'énergie traverse le tube juste avant que la scène suivante ne s'anime */
+  .mat .mat-tube-lueur {
+    animation: tube-passe var(--boucle) linear calc(var(--t) + 1.2s) infinite both;
+  }
+  .steps :is(.mat img, .mat-pile, .mat-tube-lueur) {
+    animation-play-state: paused;
+  }
+  .steps[data-play] :is(.mat img, .mat-pile, .mat-tube-lueur) {
+    animation-play-state: running;
+  }
+  /* ce qui flotte : les bulles, les calques de la vue éclatée (le verre s'écarte plus que la couche du dessous) */
+  .mat .mat-bulle-a {
+    animation: mat-flotte 5.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  }
+  .mat .mat-bulle-b {
+    animation: mat-flotte 6.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) -2s infinite alternate;
+  }
+  .mat .mat-couche {
+    --d: 2.5px;
+    animation: mat-flotte 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  }
+  .mat-pile {
+    --d: 5.5px;
+    animation: mat-flotte 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  }
+  .mat .mat-drapeau {
+    animation: mat-drapeau 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  }
+  /* ce qui joue à l'arrivée de la lumière */
+  .mat .mat-fiche {
+    animation: mat-pose var(--boucle) calc(var(--t) - 0.7s) infinite both;
+  }
+  .mat .mat-coche {
+    animation: mat-coche var(--boucle) calc(var(--t) + var(--k, 0) * 0.22s) infinite both;
+  }
+  .mat .mat-signature {
+    animation: mat-apparait var(--boucle) calc(var(--t) + 1.1s) infinite both;
+  }
+  .mat .mat-date {
+    animation: mat-pulse var(--boucle) calc(var(--t) + 1.6s) infinite both;
+  }
+  .mat .mat-bloc {
+    animation: mat-pose var(--boucle) calc(var(--t) + 0.4s) infinite both;
+  }
+  .mat .mat-bouton {
+    animation: mat-appui var(--boucle) calc(var(--t) + 0.3s) infinite both;
+  }
+  .mat .mat-barre {
+    animation: mat-remplit var(--boucle) var(--t) infinite both;
+  }
+  .mat .mat-en-ligne {
+    animation: mat-pulse var(--boucle) calc(var(--t) + 1.3s) infinite both;
+  }
+  .mat .mat-lueur {
+    animation: mat-lueur var(--boucle) calc(var(--t) - 0.3s) infinite both;
+  }
+  /* les scènes de l'audit : le viseur de verre et la loupe flottent ; la cible, les constats, la capture, la recommandation, les barres et la
+     pastille du rapport jouent à l'arrivée de la lumière */
+  .mat .mat-viseur {
+    --d: 3.5px;
+    animation: mat-flotte 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  }
+  .mat .mat-loupe {
+    animation: mat-loupe 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  }
+  .mat .mat-cible {
+    animation: mat-pulse var(--boucle) calc(var(--t) + 0.9s) infinite both;
+  }
+  .mat--audit-revue .mat-coche {
+    animation-delay: calc(var(--t) + var(--k, 0) * 0.45s);
+  }
+  .mat .mat-capture {
+    animation: mat-pose var(--boucle) calc(var(--t) + 1.3s) infinite both;
+  }
+  .mat .mat-jeton {
+    animation: mat-pulse var(--boucle) calc(var(--t) + 0.2s) infinite both;
+  }
+  .mat .mat-reco {
+    animation: mat-pose var(--boucle) calc(var(--t) + 0.7s) infinite both;
+  }
+  .mat .mat-barres {
+    animation: mat-monte var(--boucle) var(--t) infinite both;
+  }
+  .mat .mat-valide {
+    animation: mat-coche var(--boucle) calc(var(--t) + 1.3s) infinite both;
+  }
+  /* les scènes d'Interfaces et logiciels : la courbe se trace, les écrans de l'arborescence se posent l'un après l'autre, le curseur clique,
+     la carte de verre se pose, le bouton s'enfonce, le paquet arrive */
+  .mat .mat-courbe {
+    animation: mat-remplit var(--boucle) var(--t) infinite both;
+  }
+  .mat .mat-ecran-b {
+    animation: mat-pose var(--boucle) calc(var(--t) + 0.3s) infinite both;
+  }
+  .mat .mat-ecran-c {
+    animation: mat-pose var(--boucle) calc(var(--t) + 0.75s) infinite both;
+  }
+  .mat .mat-curseur {
+    animation: mat-appui var(--boucle) calc(var(--t) + 0.5s) infinite both;
+  }
+  .mat .mat-clic {
+    animation: mat-pulse var(--boucle) calc(var(--t) + 0.62s) infinite both;
+  }
+  .mat .mat-carte {
+    animation: mat-pose var(--boucle) calc(var(--t) + 0.3s) infinite both;
+  }
+  .mat .mat-appui {
+    animation: mat-appui var(--boucle) calc(var(--t) + 1.2s) infinite both;
+  }
+  .mat .mat-paquet {
+    animation: mat-pose var(--boucle) calc(var(--t) + 0.4s) infinite both;
+  }
+}
+@keyframes mat-flotte {
+  from {
+    transform: translate3d(0, var(--d, 3px), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--d, 3px) * -1), 0);
+  }
+}
+@keyframes mat-loupe {
+  from {
+    transform: translate3d(-3px, 2px, 0);
+  }
+  to {
+    transform: translate3d(3px, -2px, 0);
+  }
+}
+@keyframes mat-monte {
+  0% {
+    opacity: 1;
+    clip-path: inset(100% 0 0 0);
+  }
+  16%,
+  84% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes mat-drapeau {
+  from {
+    transform: rotate(-3deg) skewY(-2deg);
+  }
+  to {
+    transform: rotate(3deg) skewY(2deg);
+  }
+}
+@keyframes mat-pose {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  5% {
+    opacity: 1;
+  }
+  9% {
+    transform: translate3d(0, 0, 0);
+  }
+  10.5% {
+    transform: translate3d(0, -2px, 0);
+  }
+  12%,
+  86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  93%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes mat-coche {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  3% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  5.5%,
+  84% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  91%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes mat-apparait {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6px, -3px, 0);
+  }
+  6%,
+  80% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes mat-pulse {
+  0%,
+  7%,
+  14%,
+  100% {
+    transform: scale(1);
+  }
+  3% {
+    transform: scale(1.3);
+  }
+  10.5% {
+    transform: scale(1.16);
+  }
+}
+@keyframes mat-appui {
+  0%,
+  7%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  3% {
+    transform: translate3d(0, 3px, 0) scale(0.9);
+  }
+}
+@keyframes mat-remplit {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  16%,
+  84% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes mat-lueur {
+  0% {
+    opacity: 0;
+  }
+  7% {
+    opacity: var(--pic, 0.85);
+  }
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tube-passe {
+  0% {
+    opacity: 0;
+    --q: 0;
+  }
+  1.5%,
+  10.5% {
+    opacity: 1;
+  }
+  12%,
+  100% {
+    opacity: 0;
+    --q: 1;
+  }
+}
+
+/* Le numéro de l'étape : dans le bloc de texte, au-dessus du titre (il n'est plus posé au coin de la scène). */
+.proof-body > .proof-n {
+  position: static;
+  display: block;
+  margin-bottom: 8px;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+}
+@media (max-width: 760px) {
+  .proof-body > .proof-n {
+    margin-bottom: 6px;
+    font-size: 1.75rem;
+  }
+}
+/* sous 340 px, le numéro passe sur la ligne du titre, à sa petite taille : au-dessus, le bloc de texte dépasserait la scène et la cascade de
+   l'accueil ne tiendrait plus entre deux étapes */
+@media (max-width: 340px) {
+  .proof-body > .proof-n {
+    display: inline;
+    margin: 0 0.3em 0 0;
+    font-size: 1.3rem;
+  }
+  .proof-body > .proof-n + h3 {
+    display: inline;
+  }
+}
+
+/* Déjà à l'écran à l'ouverture de la page (.is-direct, scenes.js) : l'étape et son tube sont là d'un coup, la séquence ne se joue qu'en défilant. */
+.has-scenes.has-reveal .proof.is-in.is-direct,
+.has-scenes.has-reveal .proof:has(+ .proof.is-in.is-direct) .mat-tube-corps,
+.has-scenes.has-reveal .proof:has(+ .proof.is-in.is-direct) .mat-tube-lueur {
+  transition: none;
+}

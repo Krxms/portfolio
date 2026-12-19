@@ -12,7 +12,7 @@ import '../styles/scenes.css';
 // Même langage visuel et mêmes composants que les pages « Création » et « Refonte » : on réutilise leur feuille de style (préfixe cs-)
 import './creation-site-web.css';
 import Manifesto from '../components/Manifesto.astro';
-import { interfaceScenes } from '../lib/isoScenes';
+// (les dessins d'avant : import { interfaceScenes } from '../lib/isoScenes'; puis arts={interfaceScenes} sur Manifesto)
 import './interfaces-logiciels.css';
 
 const site = 'https://antoinebruneau.fr';
@@ -189,7 +189,7 @@ schema['@graph'].push({
     title="De la compréhension du besoin aux écrans."
     sub="Une partie ou l’ensemble, selon votre équipe et votre projet."
     steps={tasks}
-    arts={interfaceScenes}
+    matiere={['il-comprendre', 'il-organiser', 'il-prototyper', 'il-concevoir', 'il-accompagner']}
     after="Je travaille avec les informations et les utilisateurs auxquels vous me donnez accès. Quand une question mérite d’être testée auprès d’eux, je vous le signale."
   />
   {/*

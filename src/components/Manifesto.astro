@@ -4,6 +4,7 @@ import R from './R.astro';
 import './Manifesto.css';
 import LinkUnder from './LinkUnder.astro';
 import { isoScenes } from '../lib/isoScenes';
+import DemarcheScene from './DemarcheScene.astro';
 
 /* La démarche en quatre étapes, chacune avec sa scène isométrique (src/lib/isoScenes.ts) : écouter, cadrer sur un plan, empiler les calques de
    l'interface, mettre en ligne. Deux usages :
@@ -26,6 +27,8 @@ interface Props {
   /** sans les scènes isométriques (page Audit, en attendant ses illustrations) : un grand numéro orange par étape, reliés par la même ligne
       en pointillés et la même lumière */
   plain?: boolean;
+  /** les scènes en matière (une par étape) à la place de celles de la démarche de conception (dossiers de src/assets/demarche/, page Audit) */
+  matiere?: string[];
   /** les quatre scènes (SVG), à la place de celles de la démarche de conception (page Audit : isoScenes.auditScenes) */
   arts?: string[];
   /** l'étiquette au-dessus du titre (pages de service) */
@@ -39,8 +42,11 @@ const homeSteps: Step[] = [
   { t: 'Concevoir', d: 'Le plan, puis les écrans, ajustés avec vous.' },
   { t: 'Réaliser', d: 'Le site en ligne, ou les écrans transmis.' },
 ];
-const { id = 'manifeste', title, sub, steps: given, more = !title, plain = false, arts: givenArts, label, after } = Astro.props;
+const { id = 'manifeste', title, sub, steps: given, more = !title, plain = false, arts: givenArts, matiere, label, after } = Astro.props;
 const arts = givenArts ?? [isoScenes.comprendre, isoScenes.cadrer, isoScenes.concevoir, isoScenes.realiser];
+// la démarche de conception (accueil, Création, Refonte) : les quatre scènes rendues en matière ; les autres pages gardent leurs dessins (arts)
+const MATIERE = ['comprendre', 'cadrer', 'concevoir', 'realiser'] as const;
+const enMatiere = matiere ? matiere.length === (given ?? homeSteps).length : !givenArts && (given ?? homeSteps).length === 4;
 const steps = (given ?? homeSteps).map((s, i) => ({ ...s, art: arts[i] }));
 const headId = `${id}-title`;
 const quote = ['Avant', 'les', 'écrans,', 'il', 'y', 'a', 'vos'];
@@ -90,10 +96,11 @@ const links = pairs.map((i) => {
       )
     }
 
-    {/* les liens entre les étapes : une ligne en pointillés, discrète, que parcourt une lueur blanche avec sa traînée, d'une scène à la
-        suivante ; à son arrivée, le socle s'éclaire. Décoratif. */}
+    {/* les liens entre les étapes : une baguette de verre, fine, que traverse une lumière orange (le rayon des en-têtes) avec sa traînée, d'une
+        scène à la suivante ; à son passage de petits éclats s'allument, à son arrivée le verre de la scène s'éclaire. Décoratif. */}
     <div class="steps">
-    <svg class="steps-links" viewBox={plain ? '0 0 1000 72' : `0 0 1000 ${H.toFixed(1)}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    {/* les scènes en matière sont reliées par des tubes de verre rendus (DemarcheScene.astro) : pas de trait dessiné */}
+    {!enMatiere && <svg class="steps-links" viewBox={plain ? '0 0 1000 72' : `0 0 1000 ${H.toFixed(1)}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
       {
         (plain ? plainLinks : links).map((d, i) => (
           <g class="link" style={`--i:${i}`}>
@@ -104,13 +111,13 @@ const links = pairs.map((i) => {
           </g>
         ))
       }
-    </svg>
+    </svg>}
     <ol class="proofs" role="list" aria-label="La démarche, en quatre étapes">
       {
         steps.map((p, i) => (
           <li class={`proof proof--${i + 1}`} style={`--i:${i}`}>
             {/* téléphone : le lien vers l'étape suivante, une courbe en S d'une scène à l'autre (elles alternent de côté) */}
-            {i < N - 1 && (
+            {i < N - 1 && !enMatiere && (
               <svg class="proof-link" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path class="link-line" d={plain ? 'M50 0V100' : i % 2 ? 'M100 0C88 32 18 42 0 100' : 'M0 0C12 32 82 42 100 100'} />
                 <path class="link-light link-halo" d={plain ? 'M50 0V100' : i % 2 ? 'M100 0C88 32 18 42 0 100' : 'M0 0C12 32 82 42 100 100'} pathLength="1" />
@@ -119,10 +126,11 @@ const links = pairs.map((i) => {
               </svg>
             )}
             <div class="proof-art" aria-hidden="true">
-              {!plain && <div class="proof-float"><Fragment set:html={p.art} /></div>}
-              <span class="proof-n">{String(i + 1).padStart(2, '0')}</span>
+              {!plain && <div class="proof-float">{enMatiere ? <DemarcheScene nom={(matiere ?? MATIERE)[i]} rang={i} suite={N} /> : <Fragment set:html={p.art} />}</div>}
+              {plain && <span class="proof-n">{String(i + 1).padStart(2, '0')}</span>}
             </div>
             <div class="proof-body">
+              {!plain && <span class="proof-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
               <h3><R t={p.t} /></h3>
               <p><R t={p.d} /></p>
               {p.gets && <p class="proof-gets"><span>Vous recevez</span> <R t={p.gets} /></p>}
@@ -184,10 +192,128 @@ const links = pairs.map((i) => {
       paths.forEach((pth) => pth.setAttribute('d', d));
     });
   };
-  fitLinks();
-  addEventListener('resize', fitLinks);
-  addEventListener('load', fitLinks);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLinks);
+  // Les tubes de verre entre les scènes en matière (DemarcheScene.astro) : chacun est posé sur la scène qu'il quitte, à l'échelle du rendu. L'écart
+  // jusqu'à la scène suivante dépend de la mise en page (largeur de l'écran, hauteur des textes sur téléphone) : le tube est donc tourné et mis à
+  // l'échelle autour de son point de départ, de quelques pour cent, pour que son autre bout tombe exactement sur la dalle suivante.
+  // Téléphone : selon la page, les rangées sont plus ou moins hautes et les scènes plus ou moins écartées. Le tube y est rendu au plus court, avec trois
+  // tronçons droits (une descente, un passage horizontal, une descente) que l'on étire à la demande : sept fenêtres sur la même image, quatre fixes et
+  // trois étirées. Le passage horizontal se place en face de l'écart entre les deux rangées, là où il n'y a pas de texte. Le tube garde ainsi son
+  // diamètre, quelle que soit la distance.
+  const place = (el: HTMLElement) => {
+    let x = 0;
+    let y = 0;
+    for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) {
+      x += e.offsetLeft;
+      y += e.offsetTop;
+    }
+    return { x, y };
+  };
+  const borne = (v: number, bas: number, haut: number) => Math.min(haut, Math.max(bas, v));
+  const fitTubes = () => {
+    // Téléphone : le tube en diagonale partout où il tient. Si, sur une page, il fallait l'agrandir ou le tourner pour joindre deux scènes (textes plus
+    // hauts, scènes plus petites), toute la section passe au tube extensible : les trois tubes d'une page gardent ainsi le même tracé.
+    document.querySelectorAll<HTMLElement>('.proofs').forEach((ol) => {
+      const diag = [...ol.querySelectorAll<HTMLElement>('.mat-tube--diag')];
+      if (!diag.length) return;
+      const tient = diag.every((t) => {
+        const cadre = t.parentElement;
+        const suiv = (t.closest('.proof')?.nextElementSibling as HTMLElement | null | undefined)?.querySelector<HTMLElement>('.mat-cadre');
+        if (!cadre || !suiv) return true;
+        const [ax, ay, vx, vy, bx, by] = (t.dataset.tube || '').split(',').map(Number);
+        const a = place(cadre);
+        const b = place(suiv);
+        const w = cadre.offsetWidth;
+        const X = b.x + bx * suiv.offsetWidth - (a.x + ax * w);
+        const Y = b.y + by * suiv.offsetWidth - (a.y + ay * w);
+        return Math.abs(Math.hypot(X, Y) / (Math.hypot(vx, vy) * w) - 1) <= 0.12 && Math.abs(Math.atan2(Y, X) - Math.atan2(vy, vx)) <= 0.07;
+      });
+      ol.dataset.trace = tient ? 'diag' : 'ext';
+    });
+    document.querySelectorAll<HTMLElement>('.mat-tube').forEach((t) => {
+      const cadre = t.parentElement;
+      const li = t.closest<HTMLElement>('.proof');
+      const next = li?.nextElementSibling as HTMLElement | null | undefined;
+      const suiv = next?.querySelector<HTMLElement>('.mat-cadre');
+      if (!cadre || !li || !next || !suiv || !t.offsetParent) return; // (le tube de l'autre vue, caché)
+      const [ax, ay, vx, vy, bx, by] = (t.dataset.tube || '').split(',').map(Number);
+      const a = place(cadre);
+      const b = place(suiv);
+      const w = cadre.offsetWidth;
+      const X = b.x + bx * suiv.offsetWidth - (a.x + ax * w);
+      const Y = b.y + by * suiv.offsetWidth - (a.y + ay * w);
+      const tx = vx * w; // le tracé tel qu'il est rendu
+      const ty = vy * w;
+      let ex = 0; // ce qu'on ajoute au tracé rendu, en largeur et en hauteur (téléphone)
+      let ey = 0;
+      if (t.dataset.coupes) {
+        const [xa, ya, xb, yb, xh, yh, dx, dy, sens] = t.dataset.coupes.split(',').map(Number);
+        const W = t.offsetWidth;
+        const H = t.offsetHeight;
+        const XA = xa * W;
+        const YA = Math.round(ya * W);
+        const XB = xb * W;
+        const YB = Math.round(yb * W);
+        const XH = Math.round(xh * W);
+        const YH = yh * W;
+        ex = Math.max(0, Math.round(Math.abs(X) - Math.abs(tx)));
+        ey = Math.max(0, Math.round(Y - ty));
+        // la descente du haut s'allonge jusqu'à amener le passage horizontal en face de l'écart entre les deux rangées ; celle du bas prend le reste
+        const ecart = (place(li).y + li.offsetHeight + place(next).y) / 2 - (a.y + ay * w);
+        const eA = Math.round(borne(ecart - (YH - dy * W), 0, ey));
+        const eB = ey - eA;
+        const dec = sens * ex; // le décalage de tout ce qui suit le passage horizontal
+        const o = sens < 0 ? ex : 0; // (vers la gauche, la boîte s'étend à gauche du tube rendu)
+        const hm = YB - YA;
+        const [x1, w1, x2, w2] = sens > 0 ? [0, XH, XH, W - XH] : [XH, W - XH, 0, XH];
+        // chaque fenêtre : gauche, haut, largeur, hauteur, puis le point de l'image montré en haut à gauche, et l'étirement (0 : aucun)
+        const fenetres = [
+          [0, 0, W, YA, 0, 0, 0, 0],
+          [0, YA - 1, W, eA + 2, 0, YA - 1, 0, (eA + 2) / 2],
+          [x1, YA + eA, w1, hm, x1, YA, 0, 0],
+          [sens > 0 ? XH - 1 : XH - ex - 1, YA + eA, ex + 2, hm, XH - 1, YA, (ex + 2) / 2, 0],
+          [x2 + dec, YA + eA, w2, hm, x2, YA, 0, 0],
+          [dec, YB + eA - 1, W, eB + 2, 0, YB - 1, 0, (eB + 2) / 2],
+          [dec, YB + ey, W, H - YB, 0, YB, 0, 0],
+        ];
+        t.querySelectorAll<HTMLElement>(':scope > div').forEach((calque) => {
+          calque.style.cssText = `left:${-o}px;width:${W + ex}px;height:${H + ey}px`;
+          calque.querySelectorAll<HTMLElement>('.mat-tube-f').forEach((f, i) => {
+            const [l, haut, larg, h, ix, iy, kx, ky] = fenetres[i];
+            f.style.cssText = `left:${l + o}px;top:${haut}px;width:${larg}px;height:${h}px`;
+            const dedans = f.firstElementChild as HTMLElement;
+            dedans.style.cssText = kx ? `width:2px;transform:scaleX(${kx})` : ky ? `height:2px;transform:scaleY(${ky})` : '';
+            (dedans.firstElementChild as HTMLElement).style.cssText = `left:${-ix}px;top:${-iy}px;width:${W}px`;
+          });
+        });
+        // la lueur : une tache qui suit le tube, descente, passage, descente (voir Manifesto.css)
+        const lueur = t.querySelector<HTMLElement>('.mat-tube-lueur');
+        if (lueur) {
+          const y0 = (ya - 0.1) * W;
+          const d1 = YA + eA - y0; // la descente du haut
+          const d2 = XB + dec - XA; // la traversée, d'une descente à l'autre : en travers…
+          const dm = YB - YA; // … et en hauteur
+          const d3 = 0.1 * W + eB; // la descente du bas
+          const tr = Math.hypot(d2, dm);
+          const L = d1 + tr + d3;
+          const v: Record<string, string> = { x0: `${XA + o}px`, y0: `${y0}px`, d1: `${d1}px`, d2: `${d2}px`, dm: `${dm}px`, d3: `${d3}px`, q1: (d1 / L).toFixed(4), q2: ((d1 + tr) / L).toFixed(4), ts: `${Math.round(w * 0.62)}px` };
+          for (const k in v) lueur.style.setProperty(`--${k}`, v[k]);
+        }
+        t.dataset.pret = '';
+      }
+      const fx = tx + Math.sign(tx) * ex; // le tracé tel qu'il est montré
+      const fy = ty + ey;
+      t.style.setProperty('--s', (Math.hypot(X, Y) / Math.hypot(fx, fy)).toFixed(4));
+      t.style.setProperty('--r', `${(Math.atan2(Y, X) - Math.atan2(fy, fx)).toFixed(4)}rad`);
+    });
+  };
+  const fit = () => {
+    fitLinks();
+    fitTubes();
+  };
+  fit();
+  addEventListener('resize', fit);
+  addEventListener('load', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.querySelectorAll('.manifesto .steps').forEach((list) => {

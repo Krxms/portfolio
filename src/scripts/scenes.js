@@ -86,7 +86,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // (voir ProjectTeaser.css) : il ne dépend plus de la vitesse du défilement
     { sel: '.sc-scores', timed: true, trigger: 0.92, dur: 2600 },
     { sel: '.cards', start: 1.02, end: 0.45, stagger: true },
-    { sel: '.proofs', start: 1.02, end: 0.42, stagger: true, css: true },
+    // les étapes de la démarche : chacune arrive une fois, à son entrée dans l'écran (.is-in, comme les titres), plus de montée liée au défilement
+    { sel: '.proof' },
     { sel: '.proc-wrap[data-scene]', start: 1.04, end: 0.6, stagger: true, in: '.proc' },
     { sel: '.proc-after', start: 1.04, end: 0.85 },
     // (la scène « .about » est retirée : elle écrivait trois variables sur toute la section à chaque image, et aucune règle ne les lisait)
@@ -98,7 +99,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // Seule exception : le manifeste de l'accueil sur ordinateur, dont les mots s'allument au défilement (animation-timeline, scenes.css).
   // Téléphone : le carrousel des formules ne suit plus le défilement ; il reçoit .is-in à son arrivée (la première carte se remplit, voir creation-site-web.css).
   const reveal = true;
-  const REVEAL_SEL = new Set(['.tile-head', '.sc-title', '.il-xp-copy', '.il-tasks', '.about-copy > .tile-label', '.about-lead', '.manifesto-quote', '.manifesto-lead', '.about-follow', '.cs-follow']);
+  const REVEAL_SEL = new Set(['.tile-head', '.sc-title', '.il-xp-copy', '.il-tasks', '.about-copy > .tile-label', '.about-lead', '.manifesto-quote', '.manifesto-lead', '.about-follow', '.cs-follow', '.proof']);
   // les jauges des formules (« Vous gardez la main ») : remplies une seule fois, à la première arrivée du panneau dans l'écran (creation-site-web.css)
   REVEAL_SEL.add('.cs-lv-panel');
   const revealEls = [];
@@ -139,10 +140,20 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   scenes.forEach((s) => io.observe(s.el));
 
   if (revealEls.length) {
+    // Ce qui est déjà à l'écran quand la page s'ouvre (lien direct, rechargement au milieu de la page) s'affiche d'un coup : la séquence des étapes
+    // ne se joue que si on arrive en défilant. « Déjà là » = à l'écran dès la première mesure, ou avant tout geste du visiteur dans la première seconde
+    // et demie (le navigateur remet parfois la position de défilement un peu après le chargement).
+    const t0 = performance.now();
+    let geste = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => addEventListener(t, () => (geste = true), { once: true, passive: true, capture: true }));
+    const vus = new WeakSet();
     const rio = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => {
+          const premiere = !vus.has(en.target);
+          vus.add(en.target);
           if (!en.isIntersecting) return;
+          if (premiere || (!geste && performance.now() - t0 < 1500)) en.target.classList.add('is-direct');
           en.target.classList.add('is-in');
           rio.unobserve(en.target);
         });

@@ -243,14 +243,26 @@
   }
 }
 
-/* ---------- 4. Les trois preuves : elles montent l'une après l'autre ----------
-   Chaque colonne part un peu plus bas et un peu plus claire, puis se pose ; le décalage suit leur rang (--i). */
+/* ---------- 4. Les étapes de la démarche : elles arrivent une fois ----------
+   Même logique que les titres (.is-in posée à l'entrée dans l'écran) : l'étape monte et se pose, puis ne bouge plus. Sur ordinateur, où les quatre
+   arrivent ensemble, elles se suivent (--dl). Plus rien n'est lié à la position du défilement. */
+.has-scenes.has-reveal .proof {
+  opacity: 0;
+  translate: 0 22px;
+}
+
+/* la transition n'existe qu'à l'arrivée : au chargement, l'étape se cache d'un coup, sans attendre son délai */
+.has-scenes.has-reveal .proof.is-in {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.55s ease var(--dl, 0ms),
+    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--dl, 0ms);
+}
+
 @media (min-width: 761px) {
-  .has-scenes .proof {
-    --k0: clamp(0, calc((var(--e, 0) - var(--i, 0) * 0.12) * 1.8), 1);
-    --k: calc(var(--k0) * var(--k0) * (3 - 2 * var(--k0)));
-    opacity: var(--k);
-    translate: 0 calc((1 - var(--k)) * 36px);
+  .has-scenes.has-reveal .proof {
+    --dl: calc(var(--i, 0) * 110ms);
   }
 }
 
@@ -474,14 +486,6 @@
     timeline-scope: --mf-quote;
   }
 
-  /* les étapes : chacune sur sa propre entrée dans l'écran */
-  .css-view .proof {
-    opacity: 0;
-    transition: none;
-    animation: mf-rise linear both;
-    animation-timeline: view(block);
-    animation-range: entry 0% entry 70%;
-  }
 }
 
 

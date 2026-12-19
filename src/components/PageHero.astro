@@ -84,6 +84,8 @@ const frames = scene
 // la séquence va de -6° à la vue de face (sa dernière image), par des pas qui se resserrent : jouée à vitesse constante, la rotation
 // ralentit d'elle-même, et deux images voisines ne diffèrent presque plus quand elle se pose (pas de contours dédoublés)
 const arrivee = frames;
+// la taille des images de la séquence, pour que le navigateur les décode à la taille affichée (script plus bas)
+const seqMeta = scene ? Object.values(SEQUENCES[scene])[0]?.default : null;
 // le rendu : sur ordinateur il occupe environ 60 % du panneau, sur téléphone toute sa largeur
 const render = scene ? await responsive(SCENES[scene], [640, 960, 1280], '(max-width: 900px) 100vw, 60vw') : null;
 // l'ombre portée du rendu : sa plus petite version, noircie et floutée en CSS, peinte une seule fois (un filtre d'ombre posé sur la
@@ -170,7 +172,11 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
       )}
     </div>
     {render ? (
-      <div class:list={['ph-render', `ph-render--${scene}`]} aria-hidden="true" data-frames={JSON.stringify(arrivee)} data-rayon={JSON.stringify(RAYONS[scene!])} data-rayon-tel={RAYONS_TEL[scene!] ? JSON.stringify(RAYONS_TEL[scene!]) : undefined} data-duree={ARRIVEES[scene!][0]} data-attente={ARRIVEES[scene!][1]}>
+      <Fragment>
+      {/* la première image de la rotation, annoncée au navigateur dès la lecture de la page (ordinateur, souris, animations permises) :
+          elle est déjà là quand le script la demande */}
+      {arrivee.length > 1 && <link rel="preload" as="fetch" href={arrivee[0]} crossorigin="anonymous" media="(min-width: 561px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />}
+      <div class:list={['ph-render', `ph-render--${scene}`]} aria-hidden="true" data-seq={seqMeta ? `${seqMeta.width}x${seqMeta.height}` : undefined} data-frames={JSON.stringify(arrivee)} data-rayon={JSON.stringify(RAYONS[scene!])} data-rayon-tel={RAYONS_TEL[scene!] ? JSON.stringify(RAYONS_TEL[scene!]) : undefined} data-duree={ARRIVEES[scene!][0]} data-attente={ARRIVEES[scene!][1]}>
         <div class="ph-render-obj">
           <img class="ph-ombre" src={ombre} width={render.width} height={render.height} alt="" loading="lazy" decoding="async" draggable="false" />
           <picture>
@@ -181,6 +187,7 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
         </div>
         <canvas class="ph-dust"></canvas>
       </div>
+      </Fragment>
     ) : (
     <div class:list={['ph-art', `ph-art--${motif}`]} aria-hidden="true">
       <div class="ph-iso">
@@ -264,39 +271,83 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
         sctx.drawImage(imgs[a + 1], 0, 0);
       }
     };
-    // L'arrivée : les images de la séquence (de -6° à la vue de face) sont chargées tout de suite ; dès qu'elles sont prêtes, le rendu
-    // apparaît en fondu pendant que l'objet finit de tourner vers nous, puis ne bouge plus. Si elles tardent (connexion lente), l'image
-    // fixe apparaît seule, sans rotation. Souris seulement, et rien avec « réduire les animations ».
+    // L'arrivée (ordinateur, souris) : le rendu apparaît dès que la PREMIÈRE image de la séquence est là (une quarantaine de Ko, demandée
+    // en priorité et annoncée au navigateur dès la page, voir le <link rel="preload"> plus haut) ; les autres se chargent derrière, puis
+    // l'objet finit de tourner vers nous et ne bouge plus. Avant le 18/12/2026, rien n'apparaissait tant que toute la séquence n'était pas
+    // téléchargée et décodée : c'était le délai à l'arrivée sur la page.
+    // Pas de rotation, l'image fixe seule : avec « réduire les animations », sans souris, sur un appareil modeste (2 cœurs ou 2 Go au
+    // plus), en économie de données ou sur une connexion lente, et si la première image tarde plus d'une seconde et demie.
     const DUREE = Number(stage.dataset.duree) || 2200;
-    const ATTENTE = Number(stage.dataset.attente) || 0; // le rendu a le temps d'apparaître avant que la scène ne bouge
+    const ATTENTE = Number(stage.dataset.attente) || 0;
     let depart = 0; // l'instant où la rotation commence (0 : pas de rotation en cours)
     const montrer = () => stage.setAttribute('data-pret', '');
-    if (fine && !still && !phone.matches && urls.length > 1) {
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+    const modeste =
+      (nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency ?? 8) <= 2 || nav.connection?.saveData === true || /2g|3g/.test(nav.connection?.effectiveType ?? '');
+    if (fine && !still && !phone.matches && !modeste && urls.length > 1) {
       const secours = setTimeout(montrer, 1500);
-      Promise.all(
-        // des images déjà décodées et prêtes pour la carte graphique : les dessiner ne coûte rien pendant la rotation
-        urls.map((u) =>
-          fetch(u)
-            .then((r) => r.blob())
-            .then((bl) => createImageBitmap(bl)),
-        ),
-      )
-        .then((list) => {
-          if (stage.hasAttribute('data-pret')) return; // trop tard : l'image fixe est déjà là
+      // Les images sont décodées à la taille où elles s'affichent, pas plus : moins de mémoire, moins à envoyer à la carte graphique et
+      // moins à peindre à chaque image de la rotation (sur un écran ordinaire, à peu près moitié moins de points).
+      const [sl, sh] = (stage.dataset.seq || '').split('x').map(Number);
+      const large = Math.round(stage.clientWidth * Math.min(devicePixelRatio || 1, 2));
+      const taille = sl && sh && large && large * 1.15 < sl ? { resizeWidth: large, resizeHeight: Math.round((sh * large) / sl), resizeQuality: 'high' as const } : null;
+      const decode = async (u: string, i: number) => {
+        const bl = await (await fetch(u, { priority: i ? 'low' : 'high' } as RequestInit)).blob();
+        if (taille) {
+          try {
+            return await createImageBitmap(bl, taille);
+          } catch {
+            /* un navigateur qui ne sait pas réduire au décodage : l'image entière */
+          }
+        }
+        return createImageBitmap(bl);
+      };
+      const lot = urls.map(decode);
+      for (const p of lot) p.catch(() => {});
+      lot[0]
+        .then((premiere) => {
+          if (stage.hasAttribute('data-pret')) return null; // trop tard : l'image fixe est déjà là
           clearTimeout(secours);
-          imgs = list;
-          seq.width = list[0].width;
-          seq.height = list[0].height;
-          // chaque image est dessinée une fois avant le départ, pendant que rien n'est encore visible : elle est déjà dans la carte
-          // graphique quand son tour vient (sinon son premier affichage peut coûter une image du navigateur)
-          if (sctx) for (const im of list) sctx.drawImage(im, 0, 0);
+          imgs = [premiere];
+          seq.width = premiere.width;
+          seq.height = premiere.height;
           pos = 0;
-          depart = performance.now() + ATTENTE;
+          shown = -1;
           drawSeq();
           stage.setAttribute('data-pivot', '');
           montrer();
+          return Promise.all(lot);
         })
-        .catch(montrer);
+        .then((list) => {
+          if (!list || !sctx) return;
+          imgs = list;
+          // La chauffe : chaque image restante est dessinée une fois par-dessus la première, presque transparente (elle ne change pas un
+          // point de ce qu'on voit), trois par image du navigateur. Elle passe ainsi par la carte graphique AVANT la rotation. Sans cela,
+          // chaque image coûtait 30 à 150 ms à son premier affichage, en pleine rotation (mesuré : des à-coups au départ puis à chaque
+          // nouvelle image). Les dessiner toutes d'un coup sous un rendu encore invisible ne servait à rien : le navigateur ne prépare
+          // pas ce qui ne se voit pas.
+          let i = 1;
+          const chauffe = () => {
+            if (i < list.length) {
+              sctx.globalCompositeOperation = 'source-atop'; // seulement là où la première image est déjà peinte : aucun liseré autour
+              sctx.globalAlpha = 0.004;
+              for (let n = 0; n < 3 && i < list.length; n++) sctx.drawImage(list[i++], 0, 0);
+              return void requestAnimationFrame(chauffe);
+            }
+            // deux images du navigateur de plus, le temps que les dernières soient passées, puis le départ
+            if (i++ < list.length + 2) return void requestAnimationFrame(chauffe);
+            shown = -1;
+            preparer().then(() => {
+              depart = performance.now() + ATTENTE;
+            });
+          };
+          requestAnimationFrame(chauffe);
+        })
+        .catch(() => {
+          // une image manque : pas de rotation, l'image fixe
+          stage.removeAttribute('data-pivot');
+          montrer();
+        });
     } else montrer();
 
     // la poussière : u le long du rayon (0 au bord de l'image, 1 là où le premier verre le cache), v en travers (-1 à 1 = bords du voile), dérive lente
@@ -389,10 +440,75 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
 
     let visible = true;
     let last = 0;
+    let poussiere = 0; // l'heure de la dernière peinture de la poussière
     let loop = 0;
+    // La fin de la rotation : l'image fixe (plus fine) est préparée à la taille exacte de l'écran, puis la séquence fond vers elle dans
+    // le même calque, exactement comme entre deux images de la rotation, et le calque la garde affichée. Rien ne change donc de place à
+    // la fin. Avant, l'image fixe remplaçait la séquence d'un coup : le navigateur s'arrêtait un quart de seconde pour la préparer, puis
+    // tout changeait en une seule image (netteté, grain), ce qui se voyait comme un petit flash (mesuré le 18/12/2026 : cinq à dix fois
+    // le changement d'une image de la rotation). Les superposer le temps d'un fondu ne va pas non plus : le voile du rayon, translucide,
+    // compterait double. L'image fixe ne reprend sa place que si la fenêtre change de taille (voir rendre), où cela ne se voit pas.
+    const fixe = stage.querySelector<HTMLImageElement>('picture img');
+    const FONDU = 450;
+    let net: ImageBitmap | null = null; // l'image fixe, à la taille du calque
+    let fonduT0 = 0;
+    let tenue = false; // le calque affiche l'image fixe
+    const liberer = () => {
+      // la séquence ne sert plus : sa mémoire est rendue (une centaine de Mo d'images décodées)
+      for (const im of imgs) im.close();
+      imgs = [];
+      net?.close();
+      net = null;
+    };
+    const rendre = () => {
+      tenue = false;
+      liberer();
+      stage.removeAttribute('data-pivot');
+      seq.width = seq.height = 0;
+    };
+    seq.addEventListener('contextlost', rendre);
+    // l'image fixe est préparée AVANT le départ de la rotation (pendant que la première image est déjà à l'écran) : à la fin, rien à
+    // attendre, le fondu part dans la même image. Préparée à la fin, elle figeait tout un quart de seconde.
+    const preparer = (): Promise<void> => {
+      const l = Math.round(stage.clientWidth * Math.min(devicePixelRatio || 1, 2));
+      if (!fixe || !seq.width || !l) return Promise.resolve();
+      const h = Math.round((l * seq.height) / seq.width);
+      return (fixe.decode ? fixe.decode() : Promise.resolve())
+        .then(() => createImageBitmap(fixe, { resizeWidth: l, resizeHeight: h, resizeQuality: 'high' }))
+        .then(
+          (b) => {
+            net = b;
+          },
+          () => {},
+        );
+    };
+    const poser = () => {
+      if (!net || !imgs.length) return rendre();
+      // le calque passe à la taille de l'écran si la séquence est plus petite : redessiné aussitôt, dans la même image
+      if (seq.width !== net.width || seq.height !== net.height) {
+        seq.width = net.width;
+        seq.height = net.height;
+      }
+      fonduT0 = performance.now();
+      fondre(fonduT0);
+    };
+    const fondre = (now: number) => {
+      if (!fonduT0 || !net || !sctx || !imgs.length) return;
+      const t = Math.max(0, Math.min(1, (now - fonduT0) / FONDU));
+      sctx.clearRect(0, 0, seq.width, seq.height);
+      sctx.globalCompositeOperation = 'lighter';
+      sctx.globalAlpha = 1 - t;
+      if (t < 1) sctx.drawImage(imgs[imgs.length - 1], 0, 0, seq.width, seq.height);
+      sctx.globalAlpha = t;
+      sctx.drawImage(net, 0, 0);
+      if (t >= 1) {
+        tenue = true;
+        fonduT0 = 0;
+        liberer();
+      }
+    };
     const tick = (now: number) => {
       loop = 0;
-      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
       if (depart) {
         // les images sont jouées à vitesse constante (le ralenti est dans leurs angles) ; une fois la rotation posée, l'image fixe,
@@ -404,14 +520,16 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
         if (t >= 1) {
           depart = 0;
           pos = mid;
-          stage.removeAttribute('data-pivot');
-          // la séquence ne sert plus : sa mémoire est rendue (une centaine de Mo d'images décodées)
-          for (const im of imgs) im.close();
-          imgs = [];
-          seq.width = seq.height = 0;
+          poser();
         }
       }
-      drawDust(now / 1000, dt);
+      fondre(now);
+      // la poussière dérive lentement : une trentaine d'images par seconde lui suffisent, quel que soit l'écran (sur un écran à 144 ou
+      // 240 Hz, elle était repeinte autant de fois par seconde, pour rien). Pendant la rotation, elle suit chaque image.
+      if (depart || now - poussiere >= 31) {
+        drawDust(now / 1000, Math.min(0.05, (now - poussiere) / 1000 || 0.016));
+        poussiere = now;
+      }
       if (visible && !document.hidden) loop = requestAnimationFrame(tick);
     };
     const wake = () => {
@@ -423,6 +541,7 @@ const shapes = MOTIFS[motif] ?? MOTIFS.creation;
     size();
     phone.addEventListener('change', size);
     new ResizeObserver(() => {
+      if (tenue) rendre(); // la fenêtre change de taille : l'image fixe, qui s'adapte seule, reprend sa place
       size();
       if (still) drawDust(0, 0);
     }).observe(stage);

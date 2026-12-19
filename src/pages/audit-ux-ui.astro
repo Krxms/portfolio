@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Tile from '../components/Tile.astro';
 import PageHero from '../components/PageHero.astro';
 import Manifesto from '../components/Manifesto.astro';
-import { auditScenes } from '../lib/isoScenes';
+// (les dessins d'avant : import { auditScenes } from '../lib/isoScenes'; puis arts={auditScenes} sur Manifesto)
 import Faq from '../components/Faq.astro';
 import LinkUnder from '../components/LinkUnder.astro';
 import FinalCta from '../components/FinalCta.astro';
@@ -191,7 +191,7 @@ schema['@graph'].push({
     </div>
   </section>
 
-  <Manifesto id="methode" arts={auditScenes} title="Comment je procède" sub="Quatre étapes, et à chacune quelque chose de concret à valider." steps={steps} />
+  <Manifesto id="methode" matiere={['audit-cadrage', 'audit-revue', 'audit-priorisation', 'audit-restitution']} title="Comment je procède" sub="Quatre étapes, et à chacune quelque chose de concret à valider." steps={steps} />
 
   {/* Ce que contient le rapport, sur le papier : l'exemple de constat en grand, dans un cadre d'écran en verre, et ce que contient le rapport
       en annotations. Chaque annotation porte le numéro du repère posé sur la partie de l'exemple qu'elle décrit (audit-rapport.css). */}
