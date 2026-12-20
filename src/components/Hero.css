@@ -1346,3 +1346,166 @@
     animation-delay: 0.28s;
   }
 }
+
+/* ---------- Téléphone : l'arche et son cadre, le grand titre dessous (21/12) ----------
+   Premier écran : la photo en arche, le titre et le chapô, ensemble, et le bouton principal quand il y tient. Ensuite : le lien centré
+   sous le bouton, les trois repères et l'avis.
+   - L'identité (nom, métier, lieu) est dans un cadre de verre posé en bas de la photo, sur deux lignes : le nom et le métier, puis le
+     lieu. Ses corps suivent la largeur de la colonne pour tenir sur une ligne chacun à toutes les largeurs.
+   - La hauteur de la photo (--ph) est ce qui reste de l'écran (100svh : avec les barres du navigateur) une fois comptés l'en-tête, le
+     titre et le chapô. Au plus court (--pmin), elle montre le visage entier au-dessus du cadre ; au plus haut (--pmax), elle s'arrête
+     juste sous les épaules.
+   - Le titre remplit la colonne : sa ligne la plus longue, « comprennent. », fait la largeur de la page (6,56 : sa largeur en corps du
+     titre, plus 1,5 % de marge). Quatre lignes : 0,5976 colonne de haut. Sur un écran court, il descend pour que le chapô reste visible,
+     sans passer sous la taille de l'échelle (36 px).
+   - Le bouton principal entre dans le premier écran quand il y tient sans réduire le titre ni la photo ; sinon il commence juste dessous.
+   - La carte et le bloc des boutons s'effacent de la mise en page (display: contents) : leurs éléments se rangent dans la grille de la Hero.
+   Aucun texte ni balisage ne change. */
+@media (max-width: 560px) {
+  .hero-zone--portrait .hero--arche {
+    --col: calc(100vw - 2 * var(--edge));
+    --hs: 72px;
+    /* le cadre : 52 px de haut, à 8 px du bas de la photo ; le visage (du haut du crâne au menton) fait 52,8 % de la colonne */
+    --pmin: calc(var(--col) * 0.608 + 60px);
+    --pmax: calc(var(--col) * 0.74 + 60px);
+    /* --haut : la hauteur que l'écran laisse à la photo et au titre, une fois comptés l'en-tête et sa marge (70 px), les trois écarts minimaux (16, 8
+       et 16 px) et le chapô. Le titre la remplit d'abord à sa pleine taille (--th, quatre lignes) ; si l'écran est trop court, la photo se
+       resserre sur le visage, puis le titre descend. */
+    --haut: calc(100svh - 70px - 40px - var(--hs));
+    --th: clamp(141px, var(--haut) - var(--pmin), var(--col) * 0.5976);
+    /* Le bouton entre dans le premier écran dès qu'il y tient sans rien réduire : il lui faut 90 px (22 d'écart, 54 de bouton, 14 dessous)
+       avec le titre à sa pleine taille et la photo au plus court. --p2 : la hauteur qui resterait alors à la photo ; --sans : immense
+       quand ça ne tient pas, négatif quand ça tient (il sert d'interrupteur dans les min() ci-dessous). */
+    --cta: 90px;
+    --p2: calc(var(--haut) - var(--cta) - var(--col) * 0.5976);
+    --sans: calc((var(--pmin) - var(--p2)) * 9999);
+    --ph: max(clamp(var(--pmin), var(--p2), var(--pmax)), min(clamp(var(--pmin), var(--haut) - var(--th), var(--pmax)), var(--sans)));
+    /* la tête : à 6 % de la colonne sous le sommet de l'arche quand la photo est au plus court, 14 % quand elle a sa hauteur */
+    --tete: clamp(var(--col) * 0.06, var(--col) * 0.06 + (var(--ph) - var(--pmin)) * 0.6, var(--col) * 0.14);
+    /* l'air : ce qui reste ensuite, avec le bouton (--air-b) ou sans lui (--air-a). Il est réparti au-dessus de la photo (15 %), entre la
+       photo et le titre (15 %), entre le titre et le chapô (10 %) et sous le chapô (--bas). Quand le bouton ne tient pas, tout le reste
+       passe sous le chapô : le bouton commence alors sous le bas du premier écran, jamais coupé par lui. */
+    --air-b: max(0px, var(--haut) - var(--cta) - var(--th) - var(--ph));
+    --air-a: max(0px, var(--haut) - var(--th) - var(--ph));
+    --air: max(var(--air-b), min(var(--air-a), var(--sans)));
+    --bas: max(var(--air-b) * 0.15, min(var(--air-a) * 0.4 + 2px, var(--sans)));
+  }
+
+  .hero-zone--portrait .hero--arche :is(.hero-deck, .hero-more) {
+    display: contents;
+  }
+
+  /* le bloc remonte : 6 px sous l'en-tête au lieu de 16 */
+  .hero-zone.hero-zone--portrait .hero.hero--arche {
+    padding-top: 6px;
+  }
+
+  .hero-zone--portrait .hero--arche .hero-arche {
+    position: relative;
+    order: 0;
+    display: block;
+    justify-self: stretch;
+    margin: calc(var(--air) * 0.15) 0 calc(16px + var(--air) * 0.15);
+  }
+
+  .hero-zone--portrait .hero--arche .hero-arche img {
+    height: var(--ph);
+    aspect-ratio: auto;
+    object-position: 50% calc(var(--tete) - var(--col) * 0.269);
+  }
+
+  /* le cadre : le nom et le métier sur une ligne, le lieu sur la suivante */
+  .hero-zone--portrait .hero--arche .hero-arche figcaption {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    display: block;
+    padding: 8px 12px 9px;
+    border: 1px solid rgb(255 255 255 / 0.72);
+    border-radius: 14px;
+    background: rgb(250 251 255 / 0.92);
+    box-shadow:
+      0 12px 24px -14px rgb(12 22 80 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.9);
+    color: var(--ink);
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .hero-zone--portrait .hero--arche .hero-arche figcaption {
+      background: rgb(250 251 255 / 0.7);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+    }
+  }
+
+  .hero-zone--portrait .hero--arche .hero-arche figcaption b {
+    margin-right: 0.45em;
+    font-size: calc(var(--col) * 0.036);
+  }
+
+  .hero-zone--portrait .hero--arche .hero-arche figcaption span {
+    font-size: calc(var(--col) * 0.0326);
+  }
+
+  .hero-zone--portrait .hero--arche .hero-arche figcaption span:last-child {
+    display: block;
+    font-size: calc(var(--col) * 0.0318);
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche h1 {
+    order: 1;
+    font-size: calc(var(--th) / 3.92);
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche .hero-sub {
+    order: 2;
+    margin-top: calc(8px + var(--air) * 0.1);
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche .hero-actions {
+    order: 3;
+    justify-self: stretch;
+    margin-top: calc(22px + var(--bas));
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche .hero-actions .link-under {
+    align-self: center;
+    margin-inline: auto;
+  }
+
+  /* les trois repères : sans puces, à la marge, sous un filet */
+  .hero-zone--portrait .hero--arche .hero-facts {
+    order: 5;
+    justify-self: stretch;
+    gap: 7px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .hero-zone--portrait .hero--arche .hero-facts li {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .hero-zone--portrait .hero--arche .hero-facts li::before {
+    content: none;
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche .hero-trust {
+    order: 6;
+    justify-self: stretch;
+  }
+}
+
+/* colonne étroite : le chapô prend une ligne de plus */
+@media (max-width: 369px) {
+  .hero-zone--portrait .hero--arche {
+    --hs: 96px;
+  }
+}
