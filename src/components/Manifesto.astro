@@ -285,9 +285,9 @@ const links = pairs.map((i) => {
             (dedans.firstElementChild as HTMLElement).style.cssText = `left:${-ix}px;top:${-iy}px;width:${W}px`;
           });
         });
-        // la lueur : une tache qui suit le tube, descente, passage, descente (voir Manifesto.css)
-        const lueur = t.querySelector<HTMLElement>('.mat-tube-lueur');
-        if (lueur) {
+        // le tracé : descente, traversée, descente. Le corps du tube grandit le long de lui, son bout lumineux le suit, puis la lueur y circule
+        // (voir Manifesto.css). Posé sur le tube : ses trois calques en héritent.
+        {
           const y0 = (ya - 0.1) * W;
           const d1 = YA + eA - y0; // la descente du haut
           const d2 = XB + dec - XA; // la traversée, d'une descente à l'autre : en travers…
@@ -295,8 +295,14 @@ const links = pairs.map((i) => {
           const d3 = 0.1 * W + eB; // la descente du bas
           const tr = Math.hypot(d2, dm);
           const L = d1 + tr + d3;
-          const v: Record<string, string> = { x0: `${XA + o}px`, y0: `${y0}px`, d1: `${d1}px`, d2: `${d2}px`, dm: `${dm}px`, d3: `${d3}px`, q1: (d1 / L).toFixed(4), q2: ((d1 + tr) / L).toFixed(4), ts: `${Math.round(w * 0.62)}px` };
-          for (const k in v) lueur.style.setProperty(`--${k}`, v[k]);
+          const r = Math.round(w * 0.09); // la marge de part et d'autre de la traversée (le tube a une épaisseur)
+          const v: Record<string, string> = {
+            x0: `${XA + o}px`, y0: `${y0}px`, d1: `${d1}px`, d2: `${d2}px`, dm: `${dm}px`, d3: `${d3}px`,
+            q1: (d1 / L).toFixed(4), q2: ((d1 + tr) / L).toFixed(4), ts: `${Math.round(w * 0.62)}px`,
+            // la traversée : la boîte où le tube passe d'une descente à l'autre, et le sens dans lequel il y avance
+            bax: `${Math.min(XA + o, XA + o + d2) - r}px`, baw: `${Math.abs(d2) + 2 * r}px`, ga: `${Math.atan2(d2, -dm).toFixed(4)}rad`,
+          };
+          for (const k in v) t.style.setProperty(`--${k}`, v[k]);
         }
         t.dataset.pret = '';
       }

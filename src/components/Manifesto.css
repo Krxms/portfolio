@@ -1417,6 +1417,11 @@
    apparaît quand il la touche, et ainsi de suite. Chaque étape reçoit .is-in à son entrée dans l'écran (scenes.js) : sur ordinateur, où les quatre
    entrent ensemble, les délais s'enchaînent (2,5 s en tout) ; sur téléphone, chaque étape lance son tube puis arrive, à mesure qu'on descend.
    Le tube grandit par un masque qui avance le long de son axe (--tg, de son départ --p0 à son arrivée --p1). */
+@property --g {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 @property --tg {
   syntax: '<percentage>';
   inherits: false;
@@ -1448,14 +1453,14 @@
 /* --tgd : le temps que met le tube à atteindre la scène suivante */
 /* Le bout du tube avance exactement comme la lumière qui circule ensuite : la même course (de --p0 à --p1, les deux bouts sous les bagues),
    la même durée (1,8 s) et la même courbe. Il sort de la bague après 0,5 s, traverse la partie visible en 0,6 s et touche la scène suivante
-   aux 62 % de la durée (--kc). Tube extensible (téléphone, pages de service) : sa course est toute visible, il touche à la fin. */
+   aux 62 % de la durée (--kc). Tube extensible (téléphone, pages de service) : la même durée, sa course est presque toute visible, il touche
+   la scène suivante aux 90 %. */
 .has-scenes.has-reveal .proof:has(.mat) {
   --tgd: 1.8s;
   --kc: 0.62;
 }
 .has-scenes.has-reveal [data-trace='ext'] .proof:has(.mat) {
-  --tgd: 0.95s;
-  --kc: 1;
+  --kc: 0.9;
 }
 /* les scènes qui suivent la première ne montent pas : elles paraissent là où le tube les rejoint, et c'est lui qui les fait bouger */
 .has-scenes.has-reveal .proof:has(.mat):not(:first-child) {
@@ -1506,6 +1511,54 @@
   .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube-corps {
     --tg: calc(var(--p1, 100%) + var(--fondu, 6%));
     transition: --tg var(--tgd, 0.45s) cubic-bezier(0.4, 0, 0.3, 1) var(--dt, 0s);
+  }
+  /* Tube extensible (téléphone, pages de service) : la même mécanique que la diagonale de l'accueil. Le tube grandit le long de son tracé
+     (--g, de 0 à 1 : la descente, la traversée, la descente), avec son bout lumineux, et la scène suivante s'allume quand il la touche.
+     Trois masques, un par tronçon : le premier descend jusqu'à la traversée, le deuxième avance en biais dans la boîte de la traversée
+     (--bax, --baw, --ga, posés par le script), le troisième descend jusqu'à la scène. */
+  .has-scenes.has-reveal .mat-tube--ext :is(.mat-tube-corps, .mat-tube-pointe) {
+    --g: 0;
+    --u1: clamp(0, var(--g) / var(--q1), 1);
+    --u2: clamp(0, (var(--g) - var(--q1)) / (var(--q2) - var(--q1)), 1);
+    --u3: clamp(0, (var(--g) - var(--q2)) / (1 - var(--q2)), 1);
+  }
+  .has-scenes.has-reveal .mat-tube--ext .mat-tube-corps {
+    --fa: calc(var(--y0) + (var(--d1) + 14px) * var(--u1));
+    --fc: calc((100% + 14px) * var(--u3));
+    --m:
+      linear-gradient(180deg, #000 calc(var(--fa) - 14px), transparent var(--fa)),
+      linear-gradient(var(--ga), #000 calc(var(--u2) * 112% - 12%), transparent calc(var(--u2) * 112%)),
+      linear-gradient(180deg, #000 calc(var(--fc) - 14px), transparent var(--fc));
+    -webkit-mask-image: var(--m);
+    mask-image: var(--m);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 0, var(--bax) calc(var(--y0) + var(--d1)), 0 calc(var(--y0) + var(--d1) + var(--dm));
+    mask-position: 0 0, var(--bax) calc(var(--y0) + var(--d1)), 0 calc(var(--y0) + var(--d1) + var(--dm));
+    -webkit-mask-size: 100% calc(var(--y0) + var(--d1)), var(--baw) var(--dm), 100% calc(100% - var(--y0) - var(--d1) - var(--dm));
+    mask-size: 100% calc(var(--y0) + var(--d1)), var(--baw) var(--dm), 100% calc(100% - var(--y0) - var(--d1) - var(--dm));
+  }
+  /* le bout qui avance : une tache blanche de la lueur du tube, au point où il en est */
+  .has-scenes.has-reveal .mat-tube--ext .mat-tube-pointe {
+    --tp: calc(var(--ts) * 0.5);
+    -webkit-mask: radial-gradient(closest-side, #000 34%, transparent) no-repeat;
+    mask: radial-gradient(closest-side, #000 34%, transparent) no-repeat;
+    -webkit-mask-size: var(--tp) var(--tp);
+    mask-size: var(--tp) var(--tp);
+    -webkit-mask-position: calc(var(--x0) + var(--d2) * var(--u2) - var(--tp) / 2) calc(var(--y0) + var(--d1) * var(--u1) + var(--dm) * var(--u2) + var(--d3) * var(--u3) - var(--tp) / 2);
+    mask-position: calc(var(--x0) + var(--d2) * var(--u2) - var(--tp) / 2) calc(var(--y0) + var(--d1) * var(--u1) + var(--dm) * var(--u2) + var(--d3) * var(--u3) - var(--tp) / 2);
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube--ext .mat-tube-corps {
+    --g: 1;
+    transition: --g var(--tgd, 1.8s) cubic-bezier(0.4, 0, 0.3, 1) var(--dt, 0s);
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in:not(.is-direct)) .mat-tube--ext .mat-tube-pointe {
+    --g: 1;
+    transition: --g var(--tgd, 1.8s) cubic-bezier(0.4, 0, 0.3, 1) var(--dt, 0s);
+    animation: tube-pointe-ext var(--tgd, 1.8s) linear var(--dt, 0s) both;
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube--ext .mat-tube-lueur {
+    transition-delay: calc(var(--dt, 0s) + var(--tgd, 1.8s) + 0.1s);
   }
   /* la lueur ne circule qu'une fois le tube arrivé */
   .has-scenes.has-reveal .mat-tube-lueur {
@@ -2238,6 +2291,21 @@
     opacity: 1;
   }
   70%,
+  100% {
+    opacity: 0;
+  }
+}
+/* tube extensible : sa course est visible presque d'un bout à l'autre */
+@keyframes tube-pointe-ext {
+  0%,
+  6% {
+    opacity: 0;
+  }
+  16%,
+  84% {
+    opacity: 1;
+  }
+  94%,
   100% {
     opacity: 0;
   }
