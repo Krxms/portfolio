@@ -1437,14 +1437,14 @@
     transition-delay: 1s;
   }
 }
-/* --tgd : le temps que met le tube à atteindre la scène suivante (téléphone : 1,5 s ; ordinateur : 1,3 s, plus bas ; la lumière qui circule
+/* --tgd : le temps que met le tube à atteindre la scène suivante (téléphone : 1,25 s ; ordinateur : 1,1 s, plus bas ; la lumière qui circule
    ensuite garde son rythme, 1,8 s) */
 /* Le bout du tube avance exactement comme la lumière qui circule ensuite : la même course (de --p0 à --p1, les deux bouts sous les bagues),
    la même durée (1,8 s) et la même courbe. Il sort de la bague après 0,5 s, traverse la partie visible en 0,6 s et touche la scène suivante
    aux 62 % de la durée (--kc). Tube extensible (téléphone, pages de service) : la même durée, sa course est presque toute visible, il touche
    la scène suivante aux 90 %. */
 .has-scenes.has-reveal .proof:has(.mat) {
-  --tgd: 1.5s;
+  --tgd: 1.25s;
   --kc: 0.62;
 }
 .has-scenes.has-reveal [data-trace='ext'] .proof:has(.mat) {
@@ -1459,13 +1459,13 @@
   --dp: 0s;
   --tc: calc(var(--dp) + var(--tgd, 0.45s) * var(--kc, 1));
 }
-/* ordinateur : la première connexion est plus vive que la lumière qui circule ensuite (1,3 s au lieu de 1,8 s, les départs resserrés d'autant) */
+/* ordinateur : la première connexion est plus vive que la lumière qui circule ensuite (1,1 s au lieu de 1,8 s, les départs resserrés d'autant) */
 @media (min-width: 761px) {
   .has-scenes.has-reveal .proof:has(.mat) {
-    --tgd: 1.3s;
-    --dl: calc(var(--i, 0) * 0.65s);
-    --dt: calc(0.3s + var(--i, 0) * 0.65s);
-    --dp: calc(0.3s + (var(--i, 0) - 1) * 0.65s);
+    --tgd: 1.1s;
+    --dl: calc(var(--i, 0) * 0.55s);
+    --dt: calc(0.3s + var(--i, 0) * 0.55s);
+    --dp: calc(0.3s + (var(--i, 0) - 1) * 0.55s);
   }
 }
 /* Le raccord : la scène suivante paraît pendant que le tube avance vers elle, avec sa bague, et elle est entièrement là quand il la touche */
