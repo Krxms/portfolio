@@ -1377,11 +1377,26 @@
   top: 0;
   width: 100%;
 }
+/* les bagues d'émail bleu : une seule image pour les deux bouts d'un tube d'ordinateur, montrée par moitié */
+.mat-tube--ordi .mat-bague--a {
+  clip-path: inset(0 50% 0 0);
+}
+.mat-tube--ordi .mat-bague--b {
+  clip-path: inset(0 0 0 50%);
+}
+.mat-tube-a,
+.mat-tube-b,
+.mat-tube-c {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: var(--ox) var(--oy);
+}
 /* téléphone, tube extensible : le corps et la lueur sont chacun sept fenêtres sur la même image, placées par le script ; rien ne s'affiche avant */
 .mat-tube--ext:not([data-pret]) {
   visibility: hidden;
 }
-.mat-tube--ext > div {
+.mat-tube--ext .mat-tube-c > div {
   position: absolute;
   top: 0;
 }
@@ -1409,24 +1424,88 @@
 }
 @media (max-width: 760px) {
   .has-scenes.has-reveal .proof:has(.mat):not(:first-child) {
-    --dl: 0.35s;
+    --dl: 0.45s;
   }
+  /* téléphone : une arrivée plus douce. L'étape monte de moins haut et se pose longuement (fin de course très amortie), le tube grandit plus
+     lentement avec un bout fondu, et l'étape suivante commence à paraître avant qu'il ait fini : les deux mouvements se recouvrent. */
+  .has-scenes.has-reveal .proof:has(.mat) {
+    translate: 0 12px;
+    --fondu: 20%;
+  }
+  .has-scenes.has-reveal .proof:has(.mat).is-in {
+    translate: 0 0;
+    transition:
+      opacity 1s cubic-bezier(0.33, 0, 0.2, 1) var(--dl, 0ms),
+      translate 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--dl, 0ms);
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in) :is(.mat-tube-corps, .mat-tube-pointe) {
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube-lueur {
+    transition-delay: 1s;
+  }
+}
+/* --tgd : le temps que met le tube à atteindre la scène suivante */
+/* Le bout du tube avance exactement comme la lumière qui circule ensuite : la même course (de --p0 à --p1, les deux bouts sous les bagues),
+   la même durée (1,8 s) et la même courbe. Il sort de la bague après 0,5 s, traverse la partie visible en 0,6 s et touche la scène suivante
+   aux 62 % de la durée (--kc). Tube extensible (téléphone, pages de service) : sa course est toute visible, il touche à la fin. */
+.has-scenes.has-reveal .proof:has(.mat) {
+  --tgd: 1.8s;
+  --kc: 0.62;
+}
+.has-scenes.has-reveal [data-trace='ext'] .proof:has(.mat) {
+  --tgd: 0.95s;
+  --kc: 1;
+}
+/* les scènes qui suivent la première ne montent pas : elles paraissent là où le tube les rejoint, et c'est lui qui les fait bouger */
+.has-scenes.has-reveal .proof:has(.mat):not(:first-child) {
+  translate: 0 0;
+}
+/* --dt : le départ du tube qui quitte cette scène ; --dp : le départ de celui qui y arrive ; --tc : l'instant où il la touche */
+.has-scenes.has-reveal .proof:has(.mat) {
+  --dp: 0s;
+  --tc: calc(var(--dp) + var(--tgd, 0.45s) * var(--kc, 1));
 }
 @media (min-width: 761px) {
   .has-scenes.has-reveal .proof:has(.mat) {
-    --dl: calc(var(--i, 0) * 0.65s);
-    --dt: calc(0.3s + var(--i, 0) * 0.65s);
+    --dl: calc(var(--i, 0) * 0.9s);
+    --dt: calc(0.3s + var(--i, 0) * 0.9s);
+    --dp: calc(0.3s + (var(--i, 0) - 1) * 0.9s);
   }
+}
+/* Le raccord : la scène suivante paraît pendant que le tube avance vers elle, avec sa bague, et elle est entièrement là quand il la touche */
+.has-scenes.has-reveal .proof:has(.mat).is-in:not(.is-direct):not(:first-child) {
+  transition: opacity calc(var(--tgd, 0.45s) * var(--kc, 1) * 0.5) cubic-bezier(0.4, 0, 0.6, 1) calc(var(--dp) + var(--tgd, 0.45s) * var(--kc, 1) * 0.5);
+}
+.has-scenes.has-reveal .mat-bague--b {
+  opacity: 0;
+}
+.has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-bague--b {
+  opacity: 1;
+  transition: opacity calc(var(--tgd, 0.45s) * var(--kc, 1) * 0.5) cubic-bezier(0.4, 0, 0.6, 1) calc(var(--dt, 0s) + var(--tgd, 0.45s) * var(--kc, 1) * 0.5);
 }
 @media (prefers-reduced-motion: no-preference) {
   .has-scenes.has-reveal .mat-tube-corps {
-    --tg: calc(var(--p0, 0%) - 6%);
-    -webkit-mask-image: linear-gradient(var(--ang, 180deg), #000 calc(var(--tg) - 6%), transparent var(--tg));
-    mask-image: linear-gradient(var(--ang, 180deg), #000 calc(var(--tg) - 6%), transparent var(--tg));
+    --tg: var(--p0, 0%);
+    -webkit-mask-image: linear-gradient(var(--ang, 180deg), #000 calc(var(--tg) - var(--fondu, 6%)), transparent var(--tg));
+    mask-image: linear-gradient(var(--ang, 180deg), #000 calc(var(--tg) - var(--fondu, 6%)), transparent var(--tg));
+  }
+  /* le bout qui avance : la lueur du tube, blanche, lue juste derrière le front du masque, avec son halo */
+  .has-scenes.has-reveal .mat-tube-pointe {
+    --tg: var(--p0, 0%);
+    --m: linear-gradient(var(--ang, 180deg), transparent calc(var(--tg) - var(--fondu, 6%) - 34px), rgb(0 0 0 / 0.5) calc(var(--tg) - var(--fondu, 6%) - 10px), #000 calc(var(--tg) - var(--fondu, 6%) * 0.7), #000 calc(var(--tg) - var(--fondu, 6%) * 0.35), transparent var(--tg));
+    filter: brightness(1.5) drop-shadow(0 0 3px rgb(255 255 255 / 0.9)) drop-shadow(0 0 9px rgb(214 228 255 / 0.6));
+    -webkit-mask-image: var(--m);
+    mask-image: var(--m);
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in:not(.is-direct)) .mat-tube-pointe {
+    --tg: calc(var(--p1, 100%) + var(--fondu, 6%));
+    transition: --tg var(--tgd, 0.45s) cubic-bezier(0.4, 0, 0.3, 1) var(--dt, 0s);
+    animation: tube-pointe var(--tgd, 0.45s) linear var(--dt, 0s) both;
   }
   .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube-corps {
-    --tg: calc(var(--p1, 100%) + 8%);
-    transition: --tg 0.45s cubic-bezier(0.45, 0, 0.3, 1) var(--dt, 0s);
+    --tg: calc(var(--p1, 100%) + var(--fondu, 6%));
+    transition: --tg var(--tgd, 0.45s) cubic-bezier(0.4, 0, 0.3, 1) var(--dt, 0s);
   }
   /* la lueur ne circule qu'une fois le tube arrivé */
   .has-scenes.has-reveal .mat-tube-lueur {
@@ -1434,7 +1513,322 @@
   }
   .has-scenes.has-reveal .proof:has(+ .proof.is-in) .mat-tube-lueur {
     visibility: visible;
-    transition: visibility 0s linear calc(var(--dt, 0s) + 0.5s);
+    transition: visibility 0s linear calc(var(--dt, 0s) + var(--tgd, 0.45s) + 0.1s);
+  }
+}
+/* L'allumage : quand le tube la touche, la scène s'allume une fois (sa lueur monte d'un coup puis retombe, un halo chaud s'ouvre derrière le
+   socle), à l'instant du contact (--tc). Rien de tout cela si la section est déjà à l'écran à l'ouverture (.is-direct) ni en mouvement réduit. */
+.mat .mat-allume,
+.mat-feu i,
+.mat-feu b,
+.mat-feu::before {
+  opacity: 0;
+}
+.mat-cadre::before {
+  content: '';
+  position: absolute;
+  inset: 4% -6% 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 170 / 0.5), rgb(255 170 100 / 0.2) 50%, rgb(255 160 90 / 0) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Le feu d'artifice doré de la dernière scène : une fusée monte, puis trois gerbes s'ouvrent l'une après l'autre. Chaque gerbe : un éclair au
+   centre (b), des traits qui filent en ralentissant puis retombent (i), et des étincelles qui clignotent (i.e). Tailles en largeurs de scène. */
+.mat-feux {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.mat-feu {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.mat-feu i,
+.mat-feu b,
+.mat-feu::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* un trait : un filet d'or pâle, la tête presque blanche, la queue qui s'efface */
+.mat-feu i {
+  width: 7cqw;
+  height: max(1px, 0.6cqw);
+  margin-top: calc(max(1px, 0.6cqw) / -2);
+  border-radius: 99px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgb(238 168 60 / 0), rgb(244 186 84 / 0.75) 45%, #ffe2a0 82%, #fff6dc);
+}
+.mat-feu i.e {
+  width: max(2px, 1.15cqw);
+  height: max(2px, 1.15cqw);
+  margin-top: calc(max(2px, 1.15cqw) / -2);
+  background: radial-gradient(closest-side, #fff6dc 30%, #ffd77a 60%, rgb(245 176 70 / 0));
+}
+.mat-feu b {
+  width: 7cqw;
+  height: 7cqw;
+  margin: -3.5cqw 0 0 -3.5cqw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff8e2, rgb(255 216 130 / 0.7) 36%, rgb(245 176 70 / 0));
+}
+/* la fusée : un trait qui monte du socle jusqu'à la première gerbe */
+.mat-feu:first-child::before {
+  content: '';
+  width: max(1px, 0.55cqw);
+  height: 16cqw;
+  margin-left: calc(max(1px, 0.55cqw) / -2);
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fff6dc, rgb(244 186 84 / 0.8) 30%, rgb(238 168 60 / 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct):not(:first-child) .mat .mat-allume {
+    animation: mat-allume 1.4s cubic-bezier(0.3, 0, 0.2, 1) var(--tc, 0s) both;
+  }
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct):not(:first-child) .mat-cadre::before {
+    animation: mat-halo 1.6s cubic-bezier(0.3, 0, 0.2, 1) var(--tc, 0s) both;
+  }
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct) .mat-feu {
+    --f0: calc(var(--tc, 0s) + 0.25s);
+    --f1: calc(var(--f0) + 0.36s + var(--ft, 0s));
+  }
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct) .mat-feu:first-child::before {
+    animation: feu-fusee 0.42s cubic-bezier(0.2, 0.6, 0.3, 1) var(--f0) both;
+  }
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct) .mat-feu b {
+    animation: feu-eclair 0.38s ease-out var(--f1) both;
+  }
+  /* une seule animation par trait (il file et s'éteint), et la gerbe entière retombe : le moins d'animations possible au départ */
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct) .mat-feu {
+    animation: feu-chute 1.9s cubic-bezier(0.5, 0, 0.9, 0.6) var(--f1) both;
+  }
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct) .mat-feu i {
+    animation: feu-file 1.45s cubic-bezier(0.1, 0.75, 0.2, 1) var(--f1) both;
+  }
+  .has-scenes.has-reveal .proof.is-in:not(.is-direct) .mat-feu i.e {
+    animation: feu-etincelle 1.9s cubic-bezier(0.1, 0.75, 0.2, 1) var(--f1) both;
+  }
+}
+/* téléphone : le texte de l'étape précédente est juste au-dessus, le feu d'artifice se tient plus bas et plus serré */
+@media (max-width: 760px) {
+  .mat-feux {
+    translate: 0 11%;
+    --fk: 0.8;
+  }
+}
+@keyframes mat-allume {
+  0% {
+    opacity: 0;
+  }
+  24% {
+    opacity: calc(var(--pic, 0.85) * 1.12);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mat-halo {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  26% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.12;
+  }
+}
+@keyframes feu-fusee {
+  0% {
+    opacity: 0;
+    transform: translateY(34cqw) scaleY(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scaleY(0.25);
+  }
+}
+@keyframes feu-eclair {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+@keyframes feu-file {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--fa)) translateX(1cqw) scaleX(0.5);
+  }
+  8% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 1;
+    transform: rotate(var(--fa)) translateX(calc(var(--fR) * var(--fr) * var(--fk, 1) * 0.7cqw)) scaleX(1);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+  }
+  62% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--fa)) translateX(calc(var(--fR) * var(--fr) * var(--fk, 1) * 1cqw)) scaleX(0.12);
+  }
+}
+/* une étincelle : elle file comme un trait, puis clignote en s'éteignant */
+@keyframes feu-etincelle {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--fa)) translateX(1cqw);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: rotate(var(--fa)) translateX(calc(var(--fR) * var(--fr) * var(--fk, 1) * 0.68cqw));
+    animation-timing-function: linear;
+  }
+  48% {
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.25;
+  }
+  84% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--fa)) translateX(calc(var(--fR) * var(--fr) * var(--fk, 1) * 1cqw));
+  }
+}
+@keyframes feu-chute {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 10cqw;
+  }
+}
+/* La souplesse des tubes. Les scènes flottent chacune à son rythme (décalées de 1,7 s) : le départ du tube tient à sa scène, et son bout suit la
+   suivante, par deux inclinaisons qui s'ajoutent (l'une annule le flottement de sa scène, l'autre applique celui de la suivante ; --kf : 4 px
+   rapportés à la longueur du tube, posé par le script). Le tube plie aussi autour de son axe (--th) : il respire au repos, se tend pendant qu'il
+   avance, et ondule légèrement, en s'amortissant, au moment du raccord. */
+@media (prefers-reduced-motion: no-preference) {
+  /* chaque scène flotte à son rythme (--fd) et à son moment (--fo) : rien ne monte ni ne descend ensemble. --fdn, --fon : ceux de la scène
+     suivante, que le bout du tube suit. */
+  .proof:nth-child(5n + 1) {
+    --fd: 6s;
+    --fo: -0.4s;
+    --fdn: 7.4s;
+    --fon: -5.1s;
+  }
+  .proof:nth-child(5n + 2) {
+    --fd: 7.4s;
+    --fo: -5.1s;
+    --fdn: 5.3s;
+    --fon: -1.6s;
+  }
+  .proof:nth-child(5n + 3) {
+    --fd: 5.3s;
+    --fo: -1.6s;
+    --fdn: 6.8s;
+    --fon: -9.3s;
+  }
+  .proof:nth-child(5n + 4) {
+    --fd: 6.8s;
+    --fo: -9.3s;
+    --fdn: 5.8s;
+    --fon: -3.4s;
+  }
+  .proof:nth-child(5n + 5) {
+    --fd: 5.8s;
+    --fo: -3.4s;
+    --fdn: 6s;
+    --fon: -0.4s;
+  }
+  .proof-float:has(.mat) {
+    animation-duration: var(--fd, 6s);
+    animation-delay: var(--fo, 0s);
+  }
+  .mat-tube-a {
+    animation: tube-suit var(--fd, 6s) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--fo, 0s) infinite alternate-reverse;
+  }
+  .mat-tube-b {
+    animation: tube-suit var(--fdn, 6s) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--fon, 0s) infinite alternate;
+  }
+  .mat-tube-c {
+    animation: tube-respire 5.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) calc(var(--i, 0) * -1.3s) infinite alternate;
+  }
+  .has-scenes.has-reveal .proof:has(+ .proof.is-in:not(.is-direct)) .mat-tube-c {
+    animation:
+      tube-raccord 1.8s cubic-bezier(0.4, 0, 0.5, 1) calc(var(--dt, 0s) + var(--tgd, 0.45s) * var(--kc, 1)) both,
+      tube-respire 5.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) calc(var(--dt, 0s) + var(--tgd, 0.45s) * var(--kc, 1) + 1.8s) infinite alternate;
+  }
+  .steps :is(.mat-tube-a, .mat-tube-b, .mat-tube-c) {
+    animation-play-state: paused;
+  }
+  .steps[data-play] :is(.mat-tube-a, .mat-tube-b, .mat-tube-c) {
+    animation-play-state: running;
+  }
+  .steps.is-accord :is(.proof-float, .mat-tube-a, .mat-tube-b) {
+    animation: none;
+  }
+}
+@keyframes tube-suit {
+  from {
+    transform: skewY(calc(var(--kf, 0) * 1rad));
+  }
+  to {
+    transform: skewY(calc(var(--kf, 0) * -1rad));
+  }
+}
+@keyframes tube-respire {
+  from {
+    transform: rotate(var(--th, 0rad)) scaleY(1) rotate(calc(var(--th, 0rad) * -1));
+  }
+  to {
+    transform: rotate(var(--th, 0rad)) scaleY(1.025) rotate(calc(var(--th, 0rad) * -1));
+  }
+}
+/* au raccord : une ondulation légère, qui s'amortit */
+@keyframes tube-raccord {
+  0% {
+    transform: rotate(var(--th, 0rad)) scaleY(1) rotate(calc(var(--th, 0rad) * -1));
+  }
+  22% {
+    transform: rotate(var(--th, 0rad)) scaleY(1.04) rotate(calc(var(--th, 0rad) * -1));
+  }
+  48% {
+    transform: rotate(var(--th, 0rad)) scaleY(0.985) rotate(calc(var(--th, 0rad) * -1));
+  }
+  72% {
+    transform: rotate(var(--th, 0rad)) scaleY(1.01) rotate(calc(var(--th, 0rad) * -1));
+  }
+  100% {
+    transform: rotate(var(--th, 0rad)) scaleY(1) rotate(calc(var(--th, 0rad) * -1));
   }
 }
 /* la lueur : le même tube allumé de l'intérieur, vu à travers une fenêtre qui court d'un bout à l'autre (--p, le long de l'axe du tube) */
@@ -1443,17 +1837,40 @@
   inherits: false;
   initial-value: 0;
 }
+/* La lumière qui passe : une traînée fine et longue derrière (le filet central de la lueur, qui s'éteint peu à peu), puis la boule, son halo
+   et son cœur. Blanc chaud plutôt qu'orange. Les trois lisent la lueur du tube, chacune par sa fenêtre. */
 .mat .mat-tube-lueur {
   --pp: calc(var(--p0) + (var(--p1) - var(--p0)) * var(--q));
+  --m: linear-gradient(var(--ang), transparent calc(var(--pp) - 130px), rgb(0 0 0 / 0.14) calc(var(--pp) - 92px), rgb(0 0 0 / 0.4) calc(var(--pp) - 56px), rgb(0 0 0 / 0.8) calc(var(--pp) - 24px), #000 calc(var(--pp) - 8px), transparent calc(var(--pp) + 2px));
   opacity: 0;
-  -webkit-mask-image: linear-gradient(var(--ang), transparent calc(var(--pp) - var(--l)), #000 var(--pp), transparent calc(var(--pp) + var(--l)));
-  mask-image: linear-gradient(var(--ang), transparent calc(var(--pp) - var(--l)), #000 var(--pp), transparent calc(var(--pp) + var(--l)));
+  filter: sepia(0.5) saturate(1.5);
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+}
+.mat-tube-flamme {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0.86;
+}
+.mat .mat-tube-lueur--halo {
+  --m: linear-gradient(var(--ang), transparent calc(var(--pp) - 22px), #000 calc(var(--pp) - 7px), #000 var(--pp), transparent calc(var(--pp) + 11px));
+  filter: sepia(0.3) saturate(1.3) drop-shadow(0 0 4px rgb(255 236 200 / 0.75)) drop-shadow(0 0 10px rgb(255 204 140 / 0.4));
+}
+.mat .mat-tube-lueur--coeur {
+  --m: linear-gradient(var(--ang), transparent calc(var(--pp) - 9px), #000 calc(var(--pp) - 2px), #000 var(--pp), transparent calc(var(--pp) + 5px));
+  filter: brightness(1.3) drop-shadow(0 0 2px rgb(255 251 238 / 0.85));
+}
+/* le bout du tube : caché, sauf pendant qu'il avance (plus bas) */
+.mat-tube-pointe {
+  opacity: 0;
 }
 /* téléphone : une tache de lumière qui suit le tube, la descente (--d1), la traversée (--d2 en travers, --dm en hauteur), la descente (--d3) */
 .mat .mat-tube--ext .mat-tube-lueur {
   --u1: clamp(0, var(--q) / var(--q1), 1);
   --u2: clamp(0, (var(--q) - var(--q1)) / (var(--q2) - var(--q1)), 1);
   --u3: clamp(0, (var(--q) - var(--q2)) / (1 - var(--q2)), 1);
+  filter: saturate(1.6) brightness(1.5) drop-shadow(0 0 5px rgb(255 160 50 / 0.85));
   -webkit-mask: radial-gradient(closest-side, #000 30%, transparent) no-repeat;
   mask: radial-gradient(closest-side, #000 30%, transparent) no-repeat;
   -webkit-mask-size: var(--ts) var(--ts);
@@ -1488,18 +1905,21 @@
   .proof {
     --t: calc(var(--i, 0) * 2.2s);
   }
-  /* les quatre scènes flottent ensemble : les tubes restent raccordés d'une dalle à l'autre */
-  .proof-float:has(.mat) {
-    animation-delay: 0s;
-  }
   /* l'énergie traverse le tube juste avant que la scène suivante ne s'anime */
   .mat .mat-tube-lueur {
-    animation: tube-passe var(--boucle) linear calc(var(--t) + 1.2s) infinite both;
+    animation: tube-passe var(--boucle) linear calc(var(--t) + 0.4s) infinite both;
   }
-  .steps :is(.mat img, .mat-pile, .mat-tube-lueur) {
+  .manifesto[style*='--n:5'] .mat .mat-tube-lueur {
+    animation-name: tube-passe-5;
+  }
+  /* l'éclat de la boule bat doucement */
+  .mat-tube-flamme {
+    animation: feu-vacille 0.9s ease-in-out infinite;
+  }
+  .steps :is(.mat img, .mat-pile, .mat-tube-lueur, .mat-tube-flamme) {
     animation-play-state: paused;
   }
-  .steps[data-play] :is(.mat img, .mat-pile, .mat-tube-lueur) {
+  .steps[data-play] :is(.mat img, .mat-pile, .mat-tube-lueur, .mat-tube-flamme) {
     animation-play-state: running;
   }
   /* ce qui flotte : les bulles, les calques de la vue éclatée (le verre s'écarte plus que la couche du dessous) */
@@ -1758,19 +2178,68 @@
     opacity: 0;
   }
 }
+@keyframes feu-vacille {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  30% {
+    opacity: 0.72;
+  }
+  62% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.78;
+  }
+}
+/* la lumière traverse en 1,8 s, au rythme de la première connexion : 22,5 % d'une boucle de 8 s (quatre étapes), 17,65 % d'une boucle de
+   10,2 s (cinq étapes). Départ et arrivée en douceur, la même courbe que le tube qui avance. */
 @keyframes tube-passe {
   0% {
     opacity: 0;
     --q: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
   }
-  1.5%,
-  10.5% {
+  2.5%,
+  19.5% {
     opacity: 1;
   }
-  12%,
+  22.5%,
   100% {
     opacity: 0;
     --q: 1;
+  }
+}
+@keyframes tube-passe-5 {
+  0% {
+    opacity: 0;
+    --q: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  2%,
+  15.3% {
+    opacity: 1;
+  }
+  17.65%,
+  100% {
+    opacity: 0;
+    --q: 1;
+  }
+}
+/* le bout du tube s'allume en partant et s'éteint en touchant la scène */
+@keyframes tube-pointe {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  29%,
+  58% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -1803,6 +2272,7 @@
 /* Déjà à l'écran à l'ouverture de la page (.is-direct, scenes.js) : l'étape et son tube sont là d'un coup, la séquence ne se joue qu'en défilant. */
 .has-scenes.has-reveal .proof.is-in.is-direct,
 .has-scenes.has-reveal .proof:has(+ .proof.is-in.is-direct) .mat-tube-corps,
+.has-scenes.has-reveal .proof:has(+ .proof.is-in.is-direct) .mat-bague--b,
 .has-scenes.has-reveal .proof:has(+ .proof.is-in.is-direct) .mat-tube-lueur {
   transition: none;
 }

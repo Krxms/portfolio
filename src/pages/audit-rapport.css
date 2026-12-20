@@ -109,6 +109,10 @@
 
 #livrable .ar-row--prio,
 #livrable .ar-row--effort {
+  /* l'intitulé et son étiquette sur le même axe : une colonne à la largeur du plus large des deux, chacun centré dedans */
+  display: grid;
+  justify-content: start;
+  justify-items: center;
   grid-column: auto;
   background: var(--color-paper-soft);
 }
@@ -161,8 +165,10 @@
   background: var(--color-corail-200);
 }
 
+/* l'effort : le bleu de la charte, lisible sur la bande claire (la menthe s'y perdait) */
 #livrable .ar-row--effort dd {
-  background: var(--color-mint-100);
+  background: var(--color-klein-200);
+  color: var(--color-klein-800);
 }
 
 /* ---------- Les repères (tablette et téléphone) ----------

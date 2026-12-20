@@ -13,6 +13,8 @@ import { responsive } from '../lib/responsive';
    Le titre porte le nom (surtitre) ; l'arche menthe est décorative (aria-hidden). */
 interface Props {
   kicker: string;
+  /** false : le surtitre reste dans le titre pour les lecteurs d'écran et les moteurs, mais ne s'affiche plus (À propos) */
+  kickerVisible?: boolean;
   line1: string;
   line2: string;
   /** un « \n » dans le texte devient un retour à la ligne : écrire lead={'Première phrase.\nSeconde phrase.'} */
@@ -22,7 +24,7 @@ interface Props {
   /** le fil d'Ariane (dernier élément : la page) */
   crumb?: string;
 }
-const { kicker, line1, line2, lead, zones, alt, crumb = 'À propos' } = Astro.props;
+const { kicker, kickerVisible = true, line1, line2, lead, zones, alt, crumb = 'À propos' } = Astro.props;
 // téléphone : environ 240 px de large ; ordinateur : jusqu'à 30 % de la largeur de l'écran
 const portrait = await responsive(portraitSrc, [360, 480, 720], '(max-width: 700px) 60vw, 30vw');
 ---
@@ -42,7 +44,7 @@ const portrait = await responsive(portraitSrc, [360, 480, 720], '(max-width: 700
     <div class="ah-panel panel-blue panel-blue--riso">
       <div class="ah-copy">
         <h1>
-          <span class="ah-kicker"><R t={kicker} /></span><span class="visually-hidden">. </span>{' '}
+          {kickerVisible ? <><span class="ah-kicker"><R t={kicker} /></span><span class="visually-hidden">. </span></> : <span class="visually-hidden"><R t={kicker} />. </span>}{' '}
           <span class="ah-l1"><R t={line1} /></span>{' '}
           <span class="ah-l2"><R t={line2} /></span>
         </h1>

@@ -55,11 +55,11 @@ const situations = [
 
 // Ce que je peux prendre en charge, selon le besoin : une partie ou l'ensemble.
 const tasks = [
-  { t: 'Comprendre l’existant', d: 'Audit de l’interface, analyse des parcours et des retours dont vous disposez.' },
+  { t: 'Comprendre l’existant', d: 'L’interface, les parcours et les retours dont vous disposez.' },
   { t: 'Organiser l’information', d: 'Architecture des écrans, navigation, priorités de chaque vue.' },
-  { t: 'Prototyper', d: 'Wireframes et prototypes pour valider les parcours avant de les développer.' },
-  { t: 'Concevoir l’interface', d: 'Maquettes, composants et design system pour garder des écrans cohérents.' },
-  { t: 'Accompagner le développement', d: 'Spécifications et échanges avec les développeurs. Intégration front-end lorsque je réalise le projet.' },
+  { t: 'Prototyper', d: 'Des prototypes pour valider les parcours avant de développer.' },
+  { t: 'Concevoir l’interface', d: 'Maquettes, composants et design system, pour des écrans cohérents.' },
+  { t: 'Accompagner le développement', d: 'Spécifications et échanges avec les développeurs. Intégration si je réalise le projet.' },
 ];
 
 
@@ -185,7 +185,6 @@ schema['@graph'].push({
       interfaceScenes) : mêmes dispositions, même lumière d'une scène à l'autre. Les cartes de verre qui la précédaient sont gardées en commentaire. */}
   <Manifesto
     id="interventions"
-    label="Ce que je peux prendre en charge"
     title="De la compréhension du besoin aux écrans."
     sub="Une partie ou l’ensemble, selon votre équipe et votre projet."
     steps={tasks}
@@ -224,7 +223,6 @@ schema['@graph'].push({
   <section class="tile tile--light il-xp" id="experience" aria-labelledby="experience-title">
     <div class="wrap wrap--wide tile-inner il-xp-grid">
       <div class="il-xp-copy">
-        <p class="tile-label">Expérience</p>
         <h2 id="experience-title">Environ deux ans sur un logiciel de maintenance.</h2>
         <p>
           Avant de me mettre à mon compte, j’ai été designer UX/UI pendant environ deux ans sur un logiciel SaaS de gestion de maintenance (GMAO), chez

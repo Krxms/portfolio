@@ -75,6 +75,12 @@ interface Tube {
   p1?: number;
   l?: number;
 }
+// le feu d'artifice de la dernière scène : le centre de chaque gerbe (en % du cadre), son rayon (en % de sa largeur), ses rayons, son retard
+const FEUX = [
+  { x: 56, y: 6, R: 27, n: 16, t: 0 },
+  { x: 21, y: 19, R: 17, n: 11, t: 0.42 },
+  { x: 89, y: 17, R: 15, n: 9, t: 0.72 },
+];
 const rang = Astro.props.rang ?? ['comprendre', 'cadrer', 'concevoir', 'realiser'].indexOf(nom);
 const tubes = (
   rang < (Astro.props.suite ?? 4) - 1
@@ -124,9 +130,13 @@ const tube = (f: string) => IMAGES[`../assets/demarche/liaison/${f}.webp`].defau
       )
     }
     <img class="mat-lueur" src={src('lueur')} width={Math.round(m.lueur.w * m.taille)} height={Math.round(m.lueur.h * m.taille)} alt="" loading="lazy" decoding="async" style={pose(m.lueur)} />
+    {/* l'allumage : la même lueur, jouée une fois quand le tube touche la scène (la première est déjà là, elle n'en a pas) */}
+    {rang > 0 && <img class="mat-allume" src={src('lueur')} width={Math.round(m.lueur.w * m.taille)} height={Math.round(m.lueur.h * m.taille)} alt="" loading="lazy" decoding="async" style={pose(m.lueur)} />}
     {
       tubes.map((t) => (
         <div class={`mat-tube mat-tube--${t.vue}`} style={t.style} data-tube={t.data} data-coupes={t.coupes}>
+          {/* trois enveloppes : les deux premières font suivre au bout du tube le flottement de la scène suivante, la troisième (le tube sans ses bagues) le fait onduler */}
+          <span class="mat-tube-a"><span class="mat-tube-b"><span class="mat-tube-c">
           {t.coupes ? (
             ['corps', 'lueur'].map((c) => (
               <div class={`mat-tube-${c}`}>
@@ -140,11 +150,38 @@ const tube = (f: string) => IMAGES[`../assets/demarche/liaison/${f}.webp`].defau
           ) : (
             <>
               <img class="mat-tube-corps" src={tube(t.piece)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />
-              <img class="mat-tube-lueur" src={tube(`${t.piece}-lueur`)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />
+              {/* la lumière qui traverse : la traînée, puis la boule de feu (son halo et son cœur), trois lectures de la même image */}
+              {/* le bout du tube, lumineux tant qu'il avance vers la scène suivante */}
+              <img class="mat-tube-pointe" src={tube(`${t.piece}-lueur`)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />
+              <img class="mat-tube-lueur" src={tube(`${t.piece}-fil`)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />
+              <span class="mat-tube-flamme">
+                <img class="mat-tube-lueur mat-tube-lueur--halo" src={tube(`${t.piece}-lueur`)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />
+                <img class="mat-tube-lueur mat-tube-lueur--coeur" src={tube(`${t.piece}-lueur`)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />
+              </span>
             </>
           )}
+          </span>
+          {/* les bagues d'émail bleu restent fixées aux dalles : celle du départ avec cette scène, celle de l'arrivée (ordinateur) avec la suivante */}
+          <img class="mat-bague mat-bague--a" src={tube(`${t.piece}-bagues`)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />
+          {t.vue === 'ordi' && <img class="mat-bague mat-bague--b" src={tube(`${t.piece}-bagues`)} width={t.taille} height={t.haut} alt="" loading="lazy" decoding="async" />}
+          </span></span>
         </div>
       ))
+    }
+    {/* la dernière scène : un petit feu d'artifice doré, une seule fois, quand elle s'allume (une fusée, puis trois gerbes) */}
+    {
+      rang === (Astro.props.suite ?? 4) - 1 && (
+        <span class="mat-feux" aria-hidden="true">
+          {FEUX.map((f, j) => (
+            <span class="mat-feu" style={`left:${f.x}%;top:${f.y}%;--ft:${f.t}s;--fR:${f.R}`}>
+              <b />
+              {Array.from({ length: f.n }, (_, k) => (
+                <i class={k % 3 === 1 ? 'e' : undefined} style={`--fa:${Math.round((k * 360) / f.n + ((k * 37 + j * 11) % 17) - 8)}deg;--fr:${(0.5 + (((k * 5 + j * 3) % 7) / 7) * 0.56).toFixed(2)}`} />
+              ))}
+            </span>
+          ))}
+        </span>
+      )
     }
   </div>
 </div>

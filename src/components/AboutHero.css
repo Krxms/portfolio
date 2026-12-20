@@ -131,17 +131,6 @@ html :is(.ah + .tile + .tile, .curtain--simple + .tile) {
   color: rgb(255 255 255 / 0.94);
 }
 
-.ah-kicker::before {
-  content: '';
-  flex: none;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  /* centrée sur la première ligne quand l'intitulé passe sur plusieurs lignes */
-  margin-top: calc(0.65em - 5.5px);
-  background: #ee8532;
-}
-
 .ah-l1,
 .ah-l2 {
   display: block;
@@ -486,7 +475,7 @@ html :is(.ah + .tile + .tile, .curtain--simple + .tile) {
     text-align: left;
   }
 
-  /* le surtitre retrouve sa pastille orange, comme sur ordinateur */
+  /* le surtitre, sans pastille (retirée le 19/12) */
   html .ah .ah-kicker {
     display: flex;
     align-items: flex-start;
@@ -495,13 +484,6 @@ html :is(.ah + .tile + .tile, .curtain--simple + .tile) {
     font-size: 14px;
     text-align: left;
     color: rgb(255 255 255 / 0.86);
-  }
-
-  html .ah .ah-kicker::before {
-    display: block;
-    width: 9px;
-    height: 9px;
-    margin-top: calc(0.72em - 4.5px);
   }
 
   html .ah .ah-copy h1 :is(.ah-l1, .ah-l2) {

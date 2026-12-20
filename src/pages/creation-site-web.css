@@ -2205,8 +2205,8 @@
   }
 }
 
-/* ---------- La liste à puces des sections claires (.cs-recu) ----------
-   Des lignes séparées par un filet léger, sans trait au début ni à la fin : une puce d'émail, le titre, la phrase dessous. */
+/* ---------- La liste des sections claires (.cs-recu) ----------
+   Des lignes séparées par un filet léger, sans trait au début ni à la fin : le titre, la phrase dessous. Sans puce (retirée le 19/12). */
 /* la section passe par-dessus l'en-tête au défilement (le rideau) : il lui faut un fond plein, le papier de la page, pour le recouvrir.
    Ajouter ici la section claire qui suit l'en-tête sur chaque page de service. */
 .curtain > :is(#livrables, #signes, #situations, #perimetre, #mantois) {
@@ -2222,22 +2222,11 @@
 
 .cs-recu > li {
   position: relative;
-  padding: clamp(20px, 2.4vw, 30px) 0 clamp(20px, 2.4vw, 30px) 30px;
+  padding: clamp(20px, 2.4vw, 30px) 0;
 }
 
 .cs-recu > li + li {
   border-top: 1px solid var(--line);
-}
-
-.cs-recu > li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: calc(clamp(20px, 2.4vw, 30px) + 0.5 * var(--h3-size) * 1.15 - 4px);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-cerulean-600);
 }
 
 .cs-recu h3 {
@@ -2257,11 +2246,6 @@
 @media (max-width: 760px) {
   .cs-recu > li {
     padding-block: 18px;
-    padding-left: 24px;
-  }
-
-  .cs-recu > li::before {
-    top: calc(18px + 0.5 * var(--h3-size) * 1.15 - 4px);
   }
 
   .cs-recu p {
@@ -2297,10 +2281,6 @@
 
   :is(#livrables, #signes, #situations, #perimetre, #mantois) .cs-recu > li:first-child {
     padding-top: 6px;
-  }
-
-  :is(#livrables, #signes, #situations, #perimetre, #mantois) .cs-recu > li:first-child::before {
-    top: calc(6px + 0.5 * var(--h3-size) * 1.15 - 4px);
   }
 }
 

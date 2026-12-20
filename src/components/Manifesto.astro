@@ -275,7 +275,7 @@ const links = pairs.map((i) => {
           [dec, YB + eA - 1, W, eB + 2, 0, YB - 1, 0, (eB + 2) / 2],
           [dec, YB + ey, W, H - YB, 0, YB, 0, 0],
         ];
-        t.querySelectorAll<HTMLElement>(':scope > div').forEach((calque) => {
+        t.querySelectorAll<HTMLElement>('.mat-tube-c > div').forEach((calque) => {
           calque.style.cssText = `left:${-o}px;width:${W + ex}px;height:${H + ey}px`;
           calque.querySelectorAll<HTMLElement>('.mat-tube-f').forEach((f, i) => {
             const [l, haut, larg, h, ix, iy, kx, ky] = fenetres[i];
@@ -304,11 +304,27 @@ const links = pairs.map((i) => {
       const fy = ty + ey;
       t.style.setProperty('--s', (Math.hypot(X, Y) / Math.hypot(fx, fy)).toFixed(4));
       t.style.setProperty('--r', `${(Math.atan2(Y, X) - Math.atan2(fy, fx)).toFixed(4)}rad`);
+      // la souplesse (Manifesto.css) : l'axe du tube, autour duquel il plie, et de quoi incliner son bout quand la scène suivante flotte (4 px)
+      t.style.setProperty('--th', `${Math.atan2(fy, fx).toFixed(4)}rad`);
+      t.style.setProperty('--kf', Math.abs(X) > 24 ? (4 / X).toFixed(5) : '0');
     });
+  };
+  // Les scènes flottent chacune à son rythme et le bout de chaque tube suit la scène suivante : ces animations doivent partir ensemble. Quand les
+  // tubes affichés changent (téléphone ou ordinateur, tracé en diagonale ou extensible), on les relance toutes d'un coup.
+  let tubesVus = '';
+  const accorde = () => {
+    const vus = (matchMedia('(max-width: 760px)').matches ? 't' : 'o') + [...document.querySelectorAll<HTMLElement>('.proofs')].map((o) => o.dataset.trace || '').join();
+    if (vus === tubesVus) return;
+    tubesVus = vus;
+    const listes = document.querySelectorAll('.manifesto .steps');
+    listes.forEach((l) => l.classList.add('is-accord'));
+    void document.body.offsetWidth;
+    listes.forEach((l) => l.classList.remove('is-accord'));
   };
   const fit = () => {
     fitLinks();
     fitTubes();
+    accorde();
   };
   fit();
   addEventListener('resize', fit);
@@ -317,6 +333,28 @@ const links = pairs.map((i) => {
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.querySelectorAll('.manifesto .steps').forEach((list) => {
+      // La première connexion (ordinateur, où toutes les étapes partent ensemble) : tant que les tubes se raccordent, seul leur bout est
+      // lumineux. Les animations en boucle (la lumière qui circule, la vie des scènes) sont repoussées à la fin de la séquence, puis partent
+      // toutes du début : 2,2 s après le dernier raccord, la lumière quitte la première scène. Rien de cela si la section est déjà
+      // à l'écran à l'ouverture (.is-direct) ni sur téléphone, où chaque étape arrive à son tour.
+      const proofs = [...list.querySelectorAll('.proof')];
+      const premier = proofs[0];
+      if (premier && premier.querySelector('.mat')) {
+        const guet = new MutationObserver(() => {
+          if (!premier.classList.contains('is-in')) return;
+          guet.disconnect();
+          requestAnimationFrame(() => {
+            if (innerWidth <= 760 || proofs.some((p) => !p.classList.contains('is-in') || p.classList.contains('is-direct'))) return;
+            // le dernier raccord (0,3 s + 0,9 s par tube déjà parti + 62 % de 1,8 s), puis un temps pour le feu d'artifice
+            const fin = 300 + (proofs.length - 2) * 900 + 1116 + 1800;
+            list.getAnimations({ subtree: true }).forEach((a) => {
+              const t = a.effect && a.effect.getComputedTiming();
+              if (t && t.iterations === Infinity && t.duration > 7000) a.currentTime = -fin;
+            });
+          });
+        });
+        guet.observe(premier, { attributes: true, attributeFilter: ['class'] });
+      }
       new IntersectionObserver(
         ([en]) => {
           if (en.isIntersecting) list.setAttribute('data-play', '');

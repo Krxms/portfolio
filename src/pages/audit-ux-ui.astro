@@ -64,8 +64,8 @@ const examined = [
 // La démarche de l'audit : ses quatre étapes à lui (ce n'est pas un site à construire) ; « Vous recevez » : ce qu'apporte chaque étape.
 const steps = [
   { t: 'Cadrage', d: 'Vos objectifs, vos utilisateurs et les parcours à examiner.', gets: 'Un périmètre écrit, dans le devis.' },
-  { t: 'Revue', d: 'Je parcours votre interface comme un utilisateur et relève chaque problème, capture à l’appui.', gets: 'Des constats illustrés.' },
-  { t: 'Priorisation', d: 'Chaque recommandation est classée selon son effet attendu et l’effort qu’elle demande.', gets: 'Un ordre d’action clair.' },
+  { t: 'Revue', d: 'Je parcours l’interface comme un utilisateur et relève chaque problème.', gets: 'Des constats illustrés.' },
+  { t: 'Priorisation', d: 'Chaque recommandation, classée par effet et par effort.', gets: 'Un ordre d’action clair.' },
   { t: 'Restitution', d: 'Je vous présente les résultats et réponds à vos questions.', gets: 'Le rapport commenté.' },
 ];
 
@@ -191,7 +191,7 @@ schema['@graph'].push({
     </div>
   </section>
 
-  <Manifesto id="methode" matiere={['audit-cadrage', 'audit-revue', 'audit-priorisation', 'audit-restitution']} title="Comment je procède" sub="Quatre étapes, et à chacune quelque chose de concret à valider." steps={steps} />
+  <Manifesto id="methode" matiere={['audit-cadrage', 'audit-revue', 'audit-priorisation', 'audit-restitution']} title="Ma façon de procéder" sub="Quatre étapes, et à chacune quelque chose de concret à valider." steps={steps} />
 
   {/* Ce que contient le rapport, sur le papier : l'exemple de constat en grand, dans un cadre d'écran en verre, et ce que contient le rapport
       en annotations. Chaque annotation porte le numéro du repère posé sur la partie de l'exemple qu'elle décrit (audit-rapport.css). */}

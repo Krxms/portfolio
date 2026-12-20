@@ -131,6 +131,21 @@
   color: var(--color-cerulean-800);
 }
 
+/* la même liste, à puces : quand les points ne sont ni un ordre ni un décompte (Refonte) */
+.cq-note-list--puces li {
+  padding-left: 22px;
+}
+
+.cq-note-list--puces li::before {
+  content: '';
+  top: calc(16px * 1.55 / 2 - 3px);
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cerulean-800);
+}
+
 /* Dans l'encart (ordinateur), les points s'arrêtent un peu avant le bord : aucune de leurs lignes ne dépasse la fin des lignes de la phrase
    d'annonce, plus grasse, qui passe à la ligne plus tôt (mesuré de 1 024 à 1 920 px). */
 @media (min-width: 1024px) {
