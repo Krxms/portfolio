@@ -63,7 +63,7 @@ var d=document.documentElement,b=document.getElementById('nav-progress'),done=fa
 function start(){clearTimeout(t);b.classList.remove('is-done');b.classList.add('is-loading')}
 function finish(){if(done)return;done=true;if(!b.classList.contains('is-loading'))return;b.classList.remove('is-loading');b.classList.add('is-done');t=setTimeout(function(){b.classList.remove('is-done')},700)}
 if(document.readyState==='loading'){requestAnimationFrame(function(){if(!done)start()});document.addEventListener('DOMContentLoaded',function(){var f=document.fonts&&document.fonts.ready;(f?Promise.race([f,new Promise(function(r){setTimeout(r,1500)})]):Promise.resolve()).then(finish)})}else{done=true}
-var on=false;function go(){if(on)return;on=true;d.classList.add('tx-in');var s=document.createElement('style');s.textContent="@font-face{font-family:'Be Vietnam Pro';font-style:italic;font-weight:400;font-display:swap;src:url('/fonts/be-vietnam-pro-400-italic.woff2') format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter-variable.woff2') format('woff2')}";document.head.appendChild(s)}
+var on=false;function go(){if(on)return;on=true;d.classList.add('tx-in');var s=document.createElement('style');s.textContent="@font-face{font-family:'Be Vietnam Pro';font-style:italic;font-weight:400;font-display:block;src:url('/fonts/be-vietnam-pro-400-italic.woff2') format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url('/fonts/inter-variable.woff2') format('woff2')}";document.head.appendChild(s)}
 addEventListener('load',function(){if(document.querySelector('.er-code'))go();setTimeout(go,3000);try{new PerformanceObserver(function(l,o){o.disconnect();setTimeout(go,300)}).observe({type:'largest-contentful-paint',buffered:true})}catch(e){setTimeout(go,600)}});
 addEventListener('pageshow',function(e){if(e.persisted){clearTimeout(t);b.classList.remove('is-loading','is-done');d.classList.add('tx-in')}});
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return;var u;try{u=new URL(a.href,location.href)}catch(x){return}if(u.origin!==location.origin||(u.pathname===location.pathname&&u.search===location.search)||!/^https?:$/.test(u.protocol))return;start()});
@@ -227,9 +227,9 @@ if (ownPage) {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {
-      // Toutes les graisses du texte du site sont préchargées (400, 500, 600, 700 et Bricolage Grotesque) : elles arrivent avec le CSS. En attendant, le texte
-      // s'affiche aussitôt dans une police de secours calée sur leurs mesures (font-display: swap, fonts.css) : rien ne bouge à l'échange.
-      ['be-vietnam-pro-400', 'be-vietnam-pro-500', 'be-vietnam-pro-600', 'be-vietnam-pro-700', 'bricolage-grotesque-200-800'].map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)
+      // Toutes les graisses du texte du site sont préchargées : elles arrivent avec le CSS. La police des titres d'abord (le plus gros fichier, et le
+      // titre est ce qu'on lit en premier). Le texte ne s'affiche que dans sa vraie police (font-display: block, fonts.css) : pas d'échange visible.
+      ['bricolage-grotesque-200-800', 'be-vietnam-pro-500', 'be-vietnam-pro-600', 'be-vietnam-pro-400', 'be-vietnam-pro-700'].map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)
     }
     {/* Le papier de la page et le grain de la Hero : préchargés en priorité sur ordinateur. Sur téléphone, ils arrivent avec le CSS, sans passer
         devant le texte et les polices. */}

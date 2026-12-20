@@ -1,33 +1,34 @@
 /* Polices auto-hébergées (sous-ensemble latin, licence OFL) : aucun appel à Google Fonts. Les fichiers vivent dans public/fonts/ pour
-   avoir des URL stables, préchargées dans BaseLayout. font-display: swap : le texte s'affiche dès la première image dans une police de secours
-   calée sur les mesures de la vraie (plus bas), puis la vraie police prend sa place sans rien décaler. Les fichiers sont préchargés : sur une
-   connexion correcte, l'échange a lieu avant même que l'œil ne le voie. */
+   avoir des URL stables, préchargées dans BaseLayout. font-display: block : le texte ne s'affiche que dans sa vraie police, jamais dans une
+   police de secours remplacée ensuite sous les yeux du lecteur. En attendant, sa place est réservée par une police de secours calée sur les
+   mesures de la vraie (plus bas) : rien ne se décale quand il paraît. Si une police met plus de 3 s à venir, le navigateur affiche le texte
+   dans la police de secours plutôt que de le laisser invisible. */
 @font-face {
   font-family: 'Be Vietnam Pro';
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/be-vietnam-pro-400.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Be Vietnam Pro';
   font-style: normal;
   font-weight: 500;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/be-vietnam-pro-500.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Be Vietnam Pro';
   font-style: normal;
   font-weight: 600;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/be-vietnam-pro-600.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Be Vietnam Pro';
   font-style: normal;
   font-weight: 700;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/be-vietnam-pro-700.woff2') format('woff2');
 }
 
@@ -35,13 +36,12 @@
   font-family: 'Bricolage Grotesque';
   font-style: normal;
   font-weight: 200 800;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/bricolage-grotesque-200-800.woff2') format('woff2');
 }
 
 /* Polices de secours calées sur les vraies : même largeur de ligne et même hauteur (size-adjust, mesuré sur les textes du site). Tant que la
-   police n'est pas arrivée, le texte occupe déjà sa place définitive : pas de retour à la ligne qui saute au moment de l'échange, et le
-   premier affichage du texte est le bon (mesure LCP). Arial sur ordinateur et iPhone, Roboto sur Android. */
+   police n'est pas arrivée, le texte (invisible) occupe déjà sa place définitive : pas de retour à la ligne qui saute quand il paraît. Arial sur ordinateur et iPhone, Roboto sur Android. */
 @font-face {
   font-family: 'BVP Fallback';
   font-weight: 100 400;
@@ -85,20 +85,20 @@
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/poppins-400.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 600;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/poppins-600.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 800;
-  font-display: swap;
+  font-display: block;
   src: url('/fonts/poppins-800.woff2') format('woff2');
 }
