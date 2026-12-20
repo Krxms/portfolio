@@ -36,24 +36,9 @@
 
 /* ---------- le texte ---------- */
 .card-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   font-size: 14px;
   font-weight: 600;
   color: var(--signal-deep);
-}
-
-.card-kicker::before {
-  content: '';
-  width: 12px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-klein-600);
-}
-
-.card--warm .card-kicker::before {
-  background: #ee8532;
 }
 
 .card-title {

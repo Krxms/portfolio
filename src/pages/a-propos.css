@@ -197,7 +197,8 @@
   display: block;
   width: 128px;
   aspect-ratio: 1;
-  margin-bottom: var(--space-4);
+  /* centré sur son bloc de texte (ordinateur : au-dessus, au milieu de la colonne ; téléphone : à gauche, au milieu de la hauteur du texte) */
+  margin: 0 auto var(--space-4);
 }
 
 .ap-glyph img {
@@ -241,6 +242,7 @@
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     column-gap: var(--space-4);
+    align-items: center;
     padding-block: var(--space-5);
   }
 
