@@ -1349,7 +1349,7 @@
 
 /* ---------- Téléphone : l'arche et son cadre, le grand titre dessous (21/12) ----------
    Premier écran : la photo en arche, le titre et le chapô, ensemble, et le bouton principal quand il y tient. Ensuite : le lien centré
-   sous le bouton, les trois repères et l'avis.
+   sous le bouton et deux repères (ni le troisième ni l'avis : ils sont dits plus bas dans la page).
    - L'identité (nom, métier, lieu) est dans un cadre de verre posé en bas de la photo, sur deux lignes : le nom et le métier, puis le
      lieu. Ses corps suivent la largeur de la colonne pour tenir sur une ligne chacun à toutes les largeurs.
    - La hauteur de la photo (--ph) est ce qui reste de l'écran (100svh : avec les barres du navigateur) une fois comptés l'en-tête, le
@@ -1358,7 +1358,8 @@
    - Le titre remplit la colonne : sa ligne la plus longue, « comprennent. », fait la largeur de la page (6,56 : sa largeur en corps du
      titre, plus 1,5 % de marge). Quatre lignes : 0,5976 colonne de haut. Sur un écran court, il descend pour que le chapô reste visible,
      sans passer sous la taille de l'échelle (36 px).
-   - Le bouton principal entre dans le premier écran quand il y tient sans réduire le titre ni la photo ; sinon il commence juste dessous.
+   - Les deux boutons sont sur une plaque de verre laiteux. Elle entre dans le premier écran quand elle y tient sans réduire le titre ni
+     la photo, entière ou au moins jusqu'au bouton principal ; sinon elle commence juste dessous.
    - La carte et le bloc des boutons s'effacent de la mise en page (display: contents) : leurs éléments se rangent dans la grille de la Hero.
    Aucun texte ni balisage ne change. */
 @media (max-width: 560px) {
@@ -1366,22 +1367,23 @@
     --col: calc(100vw - 2 * var(--edge));
     --hs: 72px;
     /* le cadre : 52 px de haut, à 8 px du bas de la photo ; le visage (du haut du crâne au menton) fait 52,8 % de la colonne */
-    --pmin: calc(var(--col) * 0.608 + 60px);
-    --pmax: calc(var(--col) * 0.74 + 60px);
+    --pmin: calc(var(--col) * 0.618 + 60px);
+    --pmax: calc(var(--col) * 0.75 + 60px);
     /* --haut : la hauteur que l'écran laisse à la photo et au titre, une fois comptés l'en-tête et sa marge (70 px), les trois écarts minimaux (16, 8
        et 16 px) et le chapô. Le titre la remplit d'abord à sa pleine taille (--th, quatre lignes) ; si l'écran est trop court, la photo se
        resserre sur le visage, puis le titre descend. */
     --haut: calc(100svh - 70px - 40px - var(--hs));
     --th: clamp(141px, var(--haut) - var(--pmin), var(--col) * 0.5976);
-    /* Le bouton entre dans le premier écran dès qu'il y tient sans rien réduire : il lui faut 90 px (22 d'écart, 54 de bouton, 14 dessous)
-       avec le titre à sa pleine taille et la photo au plus court. --p2 : la hauteur qui resterait alors à la photo ; --sans : immense
+    /* La plaque des boutons entre dans le premier écran dès qu'elle y tient sans rien réduire (le titre à sa pleine taille, la photo au plus
+       court). Entière, il lui faut 150 px (20 d'écart, 116 de plaque, 14 dessous) ; sinon le bouton seul, 90 px (20 d'écart, 10 de marge,
+       54 de bouton, 6 dessous : la plaque continue sous le bas de l'écran). --p2 : la hauteur qui resterait alors à la photo ; --sans : immense
        quand ça ne tient pas, négatif quand ça tient (il sert d'interrupteur dans les min() ci-dessous). */
-    --cta: 90px;
+    --cta: max(90px, min(150px, (var(--haut) - 150px - var(--col) * 0.5976 - var(--pmin)) * 9999 + 150px));
     --p2: calc(var(--haut) - var(--cta) - var(--col) * 0.5976);
     --sans: calc((var(--pmin) - var(--p2)) * 9999);
     --ph: max(clamp(var(--pmin), var(--p2), var(--pmax)), min(clamp(var(--pmin), var(--haut) - var(--th), var(--pmax)), var(--sans)));
-    /* la tête : à 6 % de la colonne sous le sommet de l'arche quand la photo est au plus court, 14 % quand elle a sa hauteur */
-    --tete: clamp(var(--col) * 0.06, var(--col) * 0.06 + (var(--ph) - var(--pmin)) * 0.6, var(--col) * 0.14);
+    /* la tête : à 8 % de la colonne sous le sommet de l'arche quand la photo est au plus court, 16 % quand elle a sa hauteur */
+    --tete: clamp(var(--col) * 0.08, var(--col) * 0.08 + (var(--ph) - var(--pmin)) * 0.6, var(--col) * 0.16);
     /* l'air : ce qui reste ensuite, avec le bouton (--air-b) ou sans lui (--air-a). Il est réparti au-dessus de la photo (15 %), entre la
        photo et le titre (15 %), entre le titre et le chapô (10 %) et sous le chapô (--bas). Quand le bouton ne tient pas, tout le reste
        passe sous le chapô : le bouton commence alors sous le bas du premier écran, jamais coupé par lui. */
@@ -1465,15 +1467,35 @@
     margin-top: calc(8px + var(--air) * 0.1);
   }
 
+  /* l'action : le bouton et le lien sur une même plaque de verre laiteux, comme dans les en-têtes des pages de service (PageHero.css),
+     ici sur fond clair, avec le bouton principal en bleu */
   .hero-zone.hero-zone--portrait .hero--arche .hero-actions {
     order: 3;
     justify-self: stretch;
-    margin-top: calc(22px + var(--bas));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin-top: calc(20px + var(--bas));
+    padding: 10px 10px 4px;
+    border-radius: 24px;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.46) 60%, rgb(255 255 255 / 0.64));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.9),
+      0 0 0 1px rgb(19 34 95 / 0.07),
+      0 24px 38px -28px rgb(12 22 80 / 0.42);
+  }
+
+  .hero-zone.hero-zone--portrait .hero--arche .hero-actions > .frosted-cta {
+    margin-top: 0;
+    min-height: 54px;
+    border-radius: 15px;
   }
 
   .hero-zone.hero-zone--portrait .hero--arche .hero-actions .link-under {
-    align-self: center;
-    margin-inline: auto;
+    align-self: stretch;
+    justify-content: center;
+    margin: 0;
   }
 
   /* les trois repères : sans puces, à la marge, sous un filet */
@@ -1485,6 +1507,8 @@
     padding-top: 20px;
     border-top: 1px solid var(--line);
     font-size: 0.9375rem;
+    /* une ligne chacun : côte à côte, il faudrait descendre à 12,5 px (11,4 px sur un écran de 360 px). La graisse est allégée à la place. */
+    font-weight: 400;
     line-height: 1.35;
   }
 
@@ -1497,9 +1521,14 @@
     content: none;
   }
 
+  /* téléphone : deux repères seulement (le troisième, « Un seul interlocuteur… », est dit plus bas dans la page) */
+  .hero-zone--portrait .hero--arche .hero-facts li:nth-child(3) {
+    display: none;
+  }
+
+  /* téléphone : pas d'avis dans la Hero (il est repris plus bas dans la page et sur la page du projet) */
   .hero-zone.hero-zone--portrait .hero--arche .hero-trust {
-    order: 6;
-    justify-self: stretch;
+    display: none;
   }
 }
 
@@ -1507,5 +1536,27 @@
 @media (max-width: 369px) {
   .hero-zone--portrait .hero--arche {
     --hs: 96px;
+  }
+}
+
+/* Ordinateur et tablette : le second bouton de la Hero reprend celui des en-têtes de service (PageHero.css), transposé sur fond clair : un trait
+   fin et un fond à peine teinté, sans fond crème, sans reflet ni halo au survol. Le téléphone garde sa plaque (plus haut). */
+@media (min-width: 561px) {
+  html .hero--arche .hero-actions > .link-under:is(*, :hover, :focus-visible) {
+    border-color: rgb(19 34 95 / 0.42);
+    background: rgb(19 34 95 / 0.04);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
+  }
+
+  html .hero--arche .hero-actions > .link-under:is(:hover, :focus-visible) {
+    border-color: rgb(19 34 95 / 0.85);
+    background: rgb(19 34 95 / 0.09);
+  }
+
+  html .hero--arche .hero-actions > .link-under[data-glow]::after {
+    content: none;
   }
 }
