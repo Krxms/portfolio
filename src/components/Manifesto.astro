@@ -9,12 +9,10 @@ import DemarcheScene from './DemarcheScene.astro';
 /* La démarche en quatre étapes, chacune avec sa scène isométrique (src/lib/isoScenes.ts) : écouter, cadrer sur un plan, empiler les calques de
    l'interface, mettre en ligne. Deux usages :
    - accueil (sans props) : le manifeste, une idée (« Avant les écrans, il y a vos besoins. »), puis les étapes résumées en une ligne ;
-   - pages de service (title, steps) : un titre de section, puis les mêmes étapes détaillées pour l'offre, avec le livrable de chaque étape (gets). */
+   - pages de service (title, steps) : un titre de section, puis les mêmes étapes détaillées pour l'offre. */
 interface Step {
   t: string;
   d: string;
-  /** ce que le client reçoit à la fin de l'étape (« Vous recevez ») */
-  gets?: string;
 }
 interface Props {
   id?: string;
@@ -78,7 +76,7 @@ const links = pairs.map((i) => {
 <section class:list={['tile', 'tile--dark', 'manifesto', title && 'manifesto--steps', plain && 'manifesto--plain']} id={id} aria-labelledby={headId} style={`--n:${N};--nl:${N - 1}`}>
   <div class="grain-layer" aria-hidden="true"></div>
   <div class="wrap tile-inner">
-    {/* les mots sont découpés ici, pas par le script : leur allumage au défilement est joué en CSS (animation-timeline, voir scenes.css) */}
+    {/* le titre arrive d'un bloc, comme les autres titres (scenes.css) ; ses mots restent découpés (mise en page inchangée) */}
     {
       title ? (
         <header class="tile-head">
@@ -133,7 +131,6 @@ const links = pairs.map((i) => {
               {!plain && <span class="proof-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
               <h3><R t={p.t} /></h3>
               <p><R t={p.d} /></p>
-              {p.gets && <p class="proof-gets"><span>Vous recevez</span> <R t={p.gets} /></p>}
             </div>
           </li>
         ))

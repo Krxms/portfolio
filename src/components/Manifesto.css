@@ -840,23 +840,6 @@
   text-wrap: pretty;
 }
 
-.proof .proof-gets {
-  margin-top: 12px;
-  font-size: 14.5px;
-  line-height: 1.45;
-  color: #fff;
-}
-
-.proof-gets span {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #f5a25c;
-}
-
 /* téléphone : le texte détaillé est plus long qu'à l'accueil. La scène prend un peu moins de place (40 % au lieu de la moitié), le texte en gagne ;
    il reste aligné à gauche dans les deux sens du zigzag (un long paragraphe aligné à droite se lit mal). */
 @media (max-width: 760px) {
@@ -870,10 +853,6 @@
 
   .manifesto--steps .proof p {
     font-size: 14.5px;
-  }
-
-  .manifesto--steps .proof .proof-gets {
-    font-size: 14px;
   }
 }
 
@@ -1358,11 +1337,19 @@
   --pic: 0.7;
 }
 /* Le tube de verre vers la scène suivante : posé sur le cadre de la scène qu'il quitte, tourné et mis à l'échelle autour de son point de départ
-   (--r, --s, posés par le script de Manifesto.astro). Ordinateur : il arrive par un côté avant du socle suivant, donc devant lui : chaque étape
-   passe au-dessus de celle qui la suit. Téléphone : il arrive par un côté arrière, derrière la scène suivante : l'ordre naturel suffit. */
+   (--r, --s, posés par le script de Manifesto.astro). Ordinateur : les tubes alternent. Celui d'une étape impaire (1, 3) arrive par un
+   côté avant du socle suivant, donc devant lui : cette étape passe au-dessus de la suivante. Celui d'une étape paire (2, 4 : mat-tube--dos)
+   passe par l'arrière des deux dalles : il est sous sa propre scène, et son étape sous la suivante. Téléphone : il arrive par un côté arrière,
+   derrière la scène suivante : l'ordre naturel suffit. */
 @media (min-width: 761px) {
   .proof:has(.mat) {
-    z-index: calc(8 - var(--i, 0));
+    z-index: 2;
+  }
+  .proof:has(.mat):nth-child(even) {
+    z-index: 1;
+  }
+  .mat-tube--dos {
+    z-index: -1;
   }
 }
 .mat-tube {
@@ -1450,13 +1437,14 @@
     transition-delay: 1s;
   }
 }
-/* --tgd : le temps que met le tube à atteindre la scène suivante */
+/* --tgd : le temps que met le tube à atteindre la scène suivante (téléphone : 1,5 s ; ordinateur : 1,3 s, plus bas ; la lumière qui circule
+   ensuite garde son rythme, 1,8 s) */
 /* Le bout du tube avance exactement comme la lumière qui circule ensuite : la même course (de --p0 à --p1, les deux bouts sous les bagues),
    la même durée (1,8 s) et la même courbe. Il sort de la bague après 0,5 s, traverse la partie visible en 0,6 s et touche la scène suivante
    aux 62 % de la durée (--kc). Tube extensible (téléphone, pages de service) : la même durée, sa course est presque toute visible, il touche
    la scène suivante aux 90 %. */
 .has-scenes.has-reveal .proof:has(.mat) {
-  --tgd: 1.8s;
+  --tgd: 1.5s;
   --kc: 0.62;
 }
 .has-scenes.has-reveal [data-trace='ext'] .proof:has(.mat) {
@@ -1471,11 +1459,13 @@
   --dp: 0s;
   --tc: calc(var(--dp) + var(--tgd, 0.45s) * var(--kc, 1));
 }
+/* ordinateur : la première connexion est plus vive que la lumière qui circule ensuite (1,3 s au lieu de 1,8 s, les départs resserrés d'autant) */
 @media (min-width: 761px) {
   .has-scenes.has-reveal .proof:has(.mat) {
-    --dl: calc(var(--i, 0) * 0.9s);
-    --dt: calc(0.3s + var(--i, 0) * 0.9s);
-    --dp: calc(0.3s + (var(--i, 0) - 1) * 0.9s);
+    --tgd: 1.3s;
+    --dl: calc(var(--i, 0) * 0.65s);
+    --dt: calc(0.3s + var(--i, 0) * 0.65s);
+    --dp: calc(0.3s + (var(--i, 0) - 1) * 0.65s);
   }
 }
 /* Le raccord : la scène suivante paraît pendant que le tube avance vers elle, avec sa bague, et elle est entièrement là quand il la touche */
@@ -2322,6 +2312,26 @@
   .proof-body > .proof-n {
     margin-bottom: 6px;
     font-size: 1.75rem;
+  }
+}
+/* ordinateur : la rangée de scènes en matière sort de la colonne de texte et prend jusqu'à 1280 px (les scènes, leurs tubes et leurs textes
+   grandissent ensemble) ; elle reste à une marge du bord de l'écran */
+@media (min-width: 761px) {
+  .steps:has(.mat) {
+    --lr: min(1280px, 100vw - 2 * var(--edge));
+    width: var(--lr);
+    max-width: none;
+    margin-inline: calc(50% - var(--lr) / 2);
+  }
+}
+/* ordinateur, pages de service : une gouttière entre le texte d'une étape et celui de la suivante (sans elle, une accroche qui remplit sa
+   colonne touchait presque la voisine), et des lignes de longueur égale */
+@media (min-width: 761px) {
+  .manifesto--steps .proof:has(.mat) .proof-body {
+    padding-right: 20px;
+  }
+  .manifesto--steps .proof:has(.mat) .proof-body p {
+    text-wrap: balance;
   }
 }
 /* sous 340 px, le numéro passe sur la ligne du titre, à sa petite taille : au-dessus, le bloc de texte dépasserait la scène et la cascade de

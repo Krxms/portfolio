@@ -51,12 +51,12 @@ const received = [
   { t: 'Les bases du référencement', d: 'Structure propre, titres, descriptions et données structurées.' },
   { t: 'À votre nom', d: 'Domaine, hébergement et accès vous appartiennent, quand c’est possible.' },
 ];
-// La démarche : les quatre étapes de l'accueil (mêmes titres, mêmes scènes), détaillées pour un site ; « Vous recevez » : le livrable de l'étape.
+// La démarche : les quatre étapes de l'accueil (mêmes titres, mêmes scènes), détaillées pour un site.
 const steps = [
-  { t: 'Comprendre', d: 'Votre activité, vos clients, vos objectifs. Premier échange gratuit.' },
-  { t: 'Cadrer', d: 'Pages, contenus et calendrier, fixés dans le devis.', gets: 'Le devis.' },
-  { t: 'Concevoir', d: 'Le plan, puis les maquettes, ajustés avec vous.', gets: 'Le plan et les maquettes validées.' },
-  { t: 'Réaliser', d: 'Le site construit, testé, mis en ligne et pris en main.', gets: 'Votre site en ligne et les accès convenus.' },
+  { t: 'Comprendre', d: 'Votre activité, vos clients, vos objectifs.' },
+  { t: 'Cadrer', d: 'Pages, contenus et calendrier.' },
+  { t: 'Concevoir', d: 'Le plan, puis les maquettes.' },
+  { t: 'Réaliser', d: 'Le site construit, testé, mis en ligne et pris en main.' },
 ];
 // Du plus délégué au plus autonome. `me` : la part que je prends en charge, en trois crans seulement (un tiers, deux tiers, tout), lue sur la
 // jauge sans pourcentage. `name` : le nom de la formule ; `fit` : la situation du client, qui complète « Pour vous si ». `share` : ce qui change.
@@ -207,11 +207,11 @@ schema['@graph'].push({
         chiffre de client ici (décidé le 18/12/2026) : on dit ce qui est mesuré, la preuve chiffrée viendra d'une réalisation qui a du recul. */}
     <Fragment slot="note">
       <p class="cq-note-lead">Ce que le site doit rapporter : des appels, des demandes, des réservations. Dès la mise en ligne, je mesure trois choses, et vous y avez accès :</p>
-      <ol class="cq-note-list" role="list">
+      <ul class="cq-note-list cq-note-list--puces" role="list">
         <li>Qui vous trouve : les recherches Google où vous apparaissez, et à quelle&nbsp;place.</li>
         <li>Qui vient : le nombre de visiteurs et leur origine, Google, réseaux sociaux ou assistants&nbsp;IA.</li>
         <li>Qui vous contacte : les clics sur votre téléphone, votre adresse et votre&nbsp;formulaire.</li>
-      </ol>
+      </ul>
     </Fragment>
   </CadreQuestions>
 

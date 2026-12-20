@@ -69,12 +69,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     { sel: '.il-xp-copy', start: 0.95, end: 0.6, stagger: true },
     // page Interfaces : les cartes des interventions arrivent une à une, puis leurs pictogrammes s'animent (interfaces-logiciels.css)
     { sel: '.il-tasks', start: 0.95, end: 0.6, stagger: true },
-    { sel: '.manifesto-quote', start: 0.94, end: 0.48, words: true, css: true },
+    // le titre de la démarche (accueil) : comme les autres titres, d'un bloc, une fois (ses mots ne s'allument plus un à un au défilement)
+    { sel: '.manifesto-quote' },
     // Qui suis-je : l'étiquette et l'introduction, en blocs (les mots ne s'allument plus que dans le manifeste, la phrase signature de l'accueil)
     { sel: '.about-copy > .tile-label', start: 0.95, end: 0.6 },
     { sel: '.about-lead', start: 0.95, end: 0.6 },
     // le texte qui suit le titre du manifeste : d'un seul bloc, qui apparaît quand le titre arrive vers la fin de ses mots (même progression : ref)
-    { sel: '.manifesto-lead', ref: '.manifesto-quote', start: 0.94, end: 0.48, css: true },
+    { sel: '.manifesto-lead' },
     // idem pour la suite de « Qui suis-je » : elle suit la progression de l'introduction
     { sel: '.about-follow', ref: '.about-lead', start: 0.94, end: 0.48 },
     // page Création, « Un cadre clair » : même mécanique, les engagements suivent l'introduction dont les mots s'allument

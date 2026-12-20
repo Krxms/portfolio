@@ -173,6 +173,26 @@
   opacity: 1;
 }
 
+/* Le titre de la démarche (accueil) : une apparition douce, d'un bloc, comme tous les autres titres du site. Ses mots ne s'allument plus un
+   à un (c'était la seule apparition de ce genre) ; le paragraphe qui le suit arrive juste après (règle .manifesto-lead plus haut). */
+.has-scenes.has-reveal .manifesto-quote {
+  opacity: 0;
+  translate: 0 22px;
+  transition:
+    opacity 0.55s ease,
+    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.has-scenes.has-reveal .manifesto-quote.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.has-scenes.has-reveal .manifesto-quote .w {
+  opacity: 1;
+  transition: none;
+}
+
 /* ---------- 3. Les offres : un paquet de cartes qui se déploie ---------- */
 @media (min-width: 701px) {
   .has-scenes .cards {
@@ -433,61 +453,6 @@
     }
   }
 }
-
-/* ---------- Le manifeste, en CSS pur (classe .css-view posée par scenes.js quand animation-timeline: view() existe) ----------
-   Le script ne suit plus ce bloc : le navigateur calcule lui-même la progression d'après la position du bloc dans l'écran, sans réécrire de variable
-   à chaque image. Même dessin qu'avant : les mots du titre s'allument un à un (de 14 % à 100 % d'opacité), le paragraphe arrive en fondu quand le titre
-   s'achève, chaque étape monte et se pose. Sans view(), scenes.js reprend la main (règles plus haut). */
-@supports (animation-timeline: view()) {
-  @keyframes mf-word {
-    from {
-      opacity: 0.14;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes mf-rise {
-    from {
-      opacity: 0;
-      translate: 0 26px;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-
-  .css-view .manifesto-quote {
-    view-timeline: --mf-quote block;
-  }
-
-  /* un mot après l'autre : chaque mot a sa propre plage, décalée de son rang (--i) sur la traversée du titre */
-  .css-view .manifesto-quote .w {
-    display: inline-block;
-    opacity: 0.14;
-    transition: none;
-    animation: mf-word linear both;
-    animation-timeline: --mf-quote;
-    animation-range: cover calc(6% + var(--i, 0) * 3.5%) cover calc(14% + var(--i, 0) * 3.5%);
-  }
-
-  /* le paragraphe suit la fin du titre (même chronologie) */
-  .css-view .manifesto-lead {
-    opacity: 0;
-    transition: none;
-    animation: mf-rise linear both;
-    animation-timeline: --mf-quote;
-    animation-range: cover 30% cover 46%;
-  }
-
-  .css-view .manifesto {
-    timeline-scope: --mf-quote;
-  }
-
-}
-
 
 /* ---------- Hero de l'accueil : le contenu ne bouge pas au défilement ----------
    Plus de recul (échelle, glissement, fondu) du bloc de texte : il reste en place, et c'est la section des offres qui monte par-dessus

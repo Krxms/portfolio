@@ -58,7 +58,9 @@ const past = PASTILLES[nom];
 /* Le tube de verre qui part de cette scène vers la suivante (tools/blender/liaison_demarche.py, images de src/assets/demarche/liaison/) : un rendu à la
    même échelle que la scène, posé pour que son repère de départ tombe sur la dalle. Son autre bout est ajusté à la mise en page par le script de
    Manifesto.astro (data-tube : départ dans ce cadre, tracé prévu, arrivée dans le cadre suivant).
-   Ordinateur : couché à plat de grand côté à grand côté (de 1 à 2, de 3 à 4), en arche de pointe à pointe (de 2 à 3) ; une image, plus sa lueur.
+   Ordinateur : couché à plat de grand côté à grand côté, en alternance : par l'avant des dalles (de 1 à 2, de 3 à 4), puis par l'arrière
+   (de 2 à 3 : cote-dos, le même tube en miroir, qui passe derrière les deux scènes) ; l'arche de pointe à pointe, plus courte, n'est plus
+   utilisée ; une image, plus sa lueur.
    Téléphone : couché en diagonale, vers la droite puis vers la gauche (mat-tube--diag). Sur les pages où les scènes sont trop écartées pour lui, le
    script de Manifesto.astro montre à sa place le tube extensible (mat-tube--ext). Son rendu est le tube le plus court possible ; ses trois tronçons droits (deux descentes,
    un passage horizontal) sont étirés par le script selon la hauteur des textes et l'écart des colonnes : sept fenêtres sur la même image, quatre
@@ -85,7 +87,7 @@ const rang = Astro.props.rang ?? ['comprendre', 'cadrer', 'concevoir', 'realiser
 const tubes = (
   rang < (Astro.props.suite ?? 4) - 1
     ? [
-        { vue: 'ordi', piece: rang % 2 ? 'arche' : 'cote', a: [xr, yl], b: [xl, yl] },
+        { vue: 'ordi', piece: rang % 2 ? 'cote-dos' : 'cote', a: [xr, yl], b: [xl, yl] },
         ...['', 'x'].map((x) => ({ vue: `tel mat-tube--${x ? 'ext' : 'diag'}`, piece: (rang % 2 ? 'tel-g' : 'tel-d') + x, a: [(xl + xr) / 2, yl + 0.382 / 1.66], b: rang % 2 ? [xr, yl] : [xl, yl] })),
       ]
     : []
@@ -134,7 +136,7 @@ const tube = (f: string) => IMAGES[`../assets/demarche/liaison/${f}.webp`].defau
     {rang > 0 && <img class="mat-allume" src={src('lueur')} width={Math.round(m.lueur.w * m.taille)} height={Math.round(m.lueur.h * m.taille)} alt="" loading="lazy" decoding="async" style={pose(m.lueur)} />}
     {
       tubes.map((t) => (
-        <div class={`mat-tube mat-tube--${t.vue}`} style={t.style} data-tube={t.data} data-coupes={t.coupes}>
+        <div class={`mat-tube mat-tube--${t.vue}${t.piece === 'cote-dos' ? ' mat-tube--dos' : ''}`} style={t.style} data-tube={t.data} data-coupes={t.coupes}>
           {/* trois enveloppes : les deux premières font suivre au bout du tube le flottement de la scène suivante, la troisième (le tube sans ses bagues) le fait onduler */}
           <span class="mat-tube-a"><span class="mat-tube-b"><span class="mat-tube-c">
           {t.coupes ? (
