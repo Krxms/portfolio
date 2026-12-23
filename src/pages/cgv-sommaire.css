@@ -75,3 +75,8 @@
     line-height: 1.4;
   }
 }
+
+/* formulaire de rétractation (annexe) : les lignes à compléter respirent, dans l'encadré .note de legal.css */
+.legal-body .note p + p {
+  margin-top: 10px;
+}

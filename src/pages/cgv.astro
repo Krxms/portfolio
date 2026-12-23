@@ -3,11 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import './legal.css';
 import './cgv-sommaire.css';
 
-/* Texte : docs/dossier-final/02-cgv.md. Ce texte n'est pas une validation juridique : les clauses marquées « VALIDATION PRO » dans les
-   commentaires ci-dessous (en-tête TVA, articles 1, 9, 13, 15, 16, 21) doivent être relues par un professionnel du droit avant
-   publication. La date de version (19 novembre 2026) est à mettre à jour si le texte change avant la mise en ligne. */
+/* Texte d'origine : docs/dossier-final/02-cgv.md (version du 19 novembre 2026). Révision ciblée du 23 décembre 2026 : articles 1, 4, 5,
+   7 à 10, 12, 13, 15, 16, 17 et 21, et formulaire de rétractation en fin de page. Ce texte n'est pas une validation juridique : les
+   clauses marquées « VALIDATION PRO » dans les commentaires ci-dessous doivent être relues par un avocat. La date de version est à
+   mettre à jour à chaque modification du texte. */
 
-/* Sommaire : les titres des articles, mot pour mot, et l'id de leur h2. Un titre modifié plus bas se modifie aussi ici. */
+/* Sommaire : les titres des articles, mot pour mot, et l'id de leur h2. Un titre modifié plus bas se modifie aussi ici.
+   Les id ne changent pas d'une version à l'autre, même quand un titre change : les ancres déjà transmises restent valides. */
 const sommaire = [
   ['prestataire', 'Prestataire'],
   ['objet', '1. Objet et champ d’application'],
@@ -18,19 +20,20 @@ const sommaire = [
   ['retours-validations', '6. Conception, retours et validations'],
   ['obligations-client', '7. Obligations du Client'],
   ['modifications', '8. Modifications et avenants'],
-  ['livraison-reception', '9. Livraison et réception'],
+  ['livraison-reception', '9. Livraison, réception et mise en production'],
   ['corrections', '10. Corrections après livraison'],
   ['maintenance', '11. Maintenance et évolutions'],
-  ['sauvegardes', '12. Sauvegardes et mise en ligne d’une refonte'],
+  ['sauvegardes', '12. Interventions techniques, hébergement et migration'],
   ['propriete-intellectuelle', '13. Propriété intellectuelle et fichiers'],
   ['services-tiers', '14. Éléments et services tiers'],
-  ['responsabilite', '15. Responsabilité'],
-  ['hors-etablissement', '16. Contrats conclus hors établissement avec certains professionnels'],
+  ['responsabilite', '15. Engagements et responsabilité'],
+  ['hors-etablissement', '16. Droit de rétractation'],
   ['annulation-resiliation', '17. Annulation, interruption et résiliation'],
   ['confidentialite-realisations', '18. Confidentialité et présentation des réalisations'],
   ['donnees-personnelles', '19. Données personnelles'],
   ['force-majeure', '20. Force majeure'],
   ['droit-applicable', '21. Droit applicable et litiges'],
+  ['formulaire-retractation', 'Annexe. Formulaire de rétractation'],
 ];
 ---
 
@@ -43,7 +46,7 @@ const sommaire = [
     <div class="page-head">
       <span class="label">Conditions</span>
       <h1>Conditions générales de vente</h1>
-      <p class="sub">Version du 19 novembre 2026.</p>
+      <p class="sub">Version du 23 décembre 2026.</p>
     </div>
 
     {/* intitulé en paragraphe, pas en h2 : le sommaire n'ajoute pas de niveau de titre à la page */}
@@ -64,12 +67,16 @@ const sommaire = [
           <li>Adresse : 8 rue Odette Roger, 78440 Guitrancourt.</li>
           <li>SIREN : 788 566 719. SIRET : 788 566 719 00035. Immatriculé au Registre national des entreprises le 09/04/2025.</li>
           <li>Contact : <a href="mailto:contact@antoinebruneau.fr">contact@antoinebruneau.fr</a> · <a href="tel:+33609111838">06 09 11 18 38</a>.</li>
-          {/* VALIDATION PRO : référence fiscale à jour de la franchise en base (article 293 B du CGI ou L223-3 du CIBS) */}
-          <li>TVA : prestations facturées sans TVA, en application de la franchise en base.</li>
+          {/* VALIDATION PRO : la TVA passe du CGI au CIBS le 1er janvier 2027 (ordonnance n° 2026-671) ; la mention « article 293 B du
+              CGI » reste admise jusqu'au 30 juin 2028 (BOFiP). Numéro du nouvel article à contrôler avant de l'écrire ici. */}
+          <li>
+            TVA : non applicable, article 293 B du CGI (franchise en base). La référence légale en vigueur à la date d’émission figure sur
+            chaque devis et chaque facture.
+          </li>
         </ul>
       </section>
 
-      {/* VALIDATION PRO (article 1) : statut des associations et organismes non professionnels, et incidence sur les articles 9, 15 et 17 */}
+      {/* VALIDATION PRO (article 1) : liste des prestations couvertes ; statut des associations et organismes non professionnels */}
       <section>
         <h2 id="objet">1. Objet et champ d’application</h2>
         <p>Les présentes conditions générales de vente (CGV) régissent les prestations d’Antoine Bruneau (« le Prestataire ») :</p>
@@ -78,12 +85,24 @@ const sommaire = [
           <li>conception UX/UI d’interfaces d’applications et de logiciels, avec intégration front-end lorsque la mission le prévoit ;</li>
           <li>audit UX/UI ;</li>
           <li>interventions en renfort d’équipe comme designer UX/UI ;</li>
-          <li>en complément d’un projet, identité visuelle, création de logo et direction artistique.</li>
+          <li>en complément d’un projet, identité visuelle, création de logo et direction artistique ;</li>
+          <li>
+            lorsque le devis les prévoit : référencement naturel et visibilité dans les moteurs de réponse, accessibilité, maintenance,
+            migration et accompagnement technique, formation, photographie.
+          </li>
         </ul>
         <p>
-          Elles s’adressent aux clients qui agissent pour les besoins de leur activité professionnelle, associative ou institutionnelle (« le
-          Client »). Elles sont communiquées avec chaque devis et acceptées avec lui. Elles ne privent pas le Client des dispositions protectrices
-          qui s’imposent à sa situation, notamment celles de l’article 16.
+          Elles s’adressent aux clients qui agissent pour les besoins de leur activité professionnelle, associative ou institutionnelle
+          (« le Client »). Le Prestataire ne conclut pas de contrat avec des consommateurs, c’est-à-dire des personnes physiques qui agissent
+          hors de toute activité professionnelle. Certaines clauses distinguent :
+        </p>
+        <ul>
+          <li>le <strong>Client professionnel</strong>, qui contracte pour son activité ;</li>
+          <li>le <strong>Client non professionnel</strong>, personne morale qui ne contracte pas à des fins professionnelles.</li>
+        </ul>
+        <p>
+          Elles sont communiquées avec chaque devis et acceptées avec lui ; la version applicable est celle jointe au devis accepté. Elles ne
+          privent le Client d’aucune disposition légale impérative qui protège sa situation.
         </p>
       </section>
 
@@ -129,43 +148,61 @@ const sommaire = [
         <h2 id="commande">4. Commande et démarrage</h2>
         <ul>
           <li><strong>Commande</strong> : elle est formée par l’acceptation du devis, par signature ou par accord écrit (e-mail).</li>
+          <li>
+            <strong>Preuve</strong> : les écrits électroniques échangés entre les parties (e-mails, validations dans l’outil de suivi convenu)
+            font preuve des accords et des validations, sauf preuve contraire.
+          </li>
           <li><strong>Démarrage</strong> : les travaux débutent après cette acceptation et l’encaissement de l’acompte prévu.</li>
-          <li><strong>Calendrier</strong> : il court à compter du démarrage.</li>
+          <li>
+            <strong>Calendrier</strong> : il court à compter du démarrage. Il est indicatif, sauf date que le devis qualifie de ferme.
+          </li>
         </ul>
         <p>Sous réserve de l’article 16 pour les contrats concernés.</p>
       </section>
 
+      {/* VALIDATION PRO (article 5) : solde exigible à la réception, avant la mise en production (lien avec l'article 9) ; régime des
+          acheteurs publics, non traité ici */}
       <section>
         <h2 id="prix-paiement">5. Prix, facturation et paiement</h2>
         <ul>
-          <li><strong>Prix</strong> : en euros, sans TVA (franchise en base, voir l’en-tête).</li>
+          <li><strong>Prix</strong> : fixés par le devis, en euros, sans TVA (franchise en base, voir l’en-tête).</li>
           <li><strong>Projet standard</strong> : 40 % d’acompte à la commande, 60 % à la livraison.</li>
           <li>
             <strong>Projet long ou important</strong> : 40 % à la commande, 30 % à la validation des maquettes, 30 % à la livraison. L’échéancier
             peut être adapté au devis.
           </li>
           <li>
+            <strong>Solde</strong> : la part due à la livraison est facturée à la réception du livrable et réglée avant sa mise en production
+            définitive (article 9).
+          </li>
+          <li>
             <strong>Renfort d’équipe</strong> : facturation mensuelle du temps réellement effectué, au tarif journalier ou à la demi-journée fixé au
             devis ou au contrat de mission.
           </li>
-          <li><strong>Nature des sommes versées</strong> : les sommes versées à la commande sont des acomptes.</li>
-          <li><strong>Délai de paiement</strong> : les factures sont payables à réception.</li>
+          <li><strong>Nature des sommes versées</strong> : les sommes versées à la commande et aux étapes intermédiaires sont des acomptes.</li>
+          <li><strong>Délai de paiement</strong> : les factures sont payables à réception. Aucun escompte n’est accordé pour paiement anticipé.</li>
           <li>
-            <strong>Retard de paiement</strong> : il entraîne de plein droit, à compter du lendemain de la date d’échéance :
+            <strong>Retard de paiement d’un Client professionnel</strong> : il entraîne de plein droit et sans rappel, à compter du lendemain de
+            la date d’échéance :
             <ul>
               <li>
                 des pénalités de retard au taux d’intérêt appliqué par la Banque centrale européenne à son opération de refinancement la plus récente,
                 majoré de 10 points de pourcentage ;
               </li>
               <li>
-                pour les Clients professionnels, une indemnité forfaitaire pour frais de recouvrement de quarante euros (40 €). Une indemnisation
-                complémentaire peut être demandée sur justificatifs lorsque les frais exposés dépassent ce montant.
+                une indemnité forfaitaire pour frais de recouvrement de quarante euros (40 €). Une indemnisation complémentaire peut être demandée
+                sur justificatifs lorsque les frais exposés dépassent ce montant.
               </li>
             </ul>
           </li>
           <li>
-            <strong>Suspension pour impayé</strong> : en cas de défaut de paiement d’une échéance, le Prestataire peut suspendre ses travaux après
-            relance écrite restée sans effet pendant 15 jours calendaires. Le calendrier est décalé d’autant.
+            <strong>Retard de paiement d’un Client non professionnel</strong> : intérêt au taux légal à compter de la mise en demeure, sans
+            indemnité forfaitaire.
+          </li>
+          <li>
+            <strong>Suspension pour impayé</strong> : en cas de défaut de paiement d’une échéance, le Prestataire peut suspendre les travaux du
+            contrat concerné après relance écrite restée sans effet pendant 15 jours calendaires. Le calendrier est décalé d’autant et les travaux
+            reprennent après régularisation. La suspension ne prive pas le Client de ses propres accès, comptes et données.
           </li>
         </ul>
       </section>
@@ -198,7 +235,8 @@ const sommaire = [
           <li>désigner un interlocuteur ;</li>
           <li>fournir dans les délais convenus les informations, contenus, accès et validations nécessaires ;</li>
           <li>disposer des droits d’utilisation des éléments qu’il transmet (textes, images, marques, données) ;</li>
-          <li>garantir le Prestataire contre toute réclamation relative à ces éléments.</li>
+          <li>garantir le Prestataire contre toute réclamation relative à ces éléments ;</li>
+          <li>réunir les prérequis de l’article 12 avant une intervention sur un environnement existant.</li>
         </ul>
         <p>Il reste responsable :</p>
         <ul>
@@ -214,29 +252,52 @@ const sommaire = [
         <h2 id="modifications">8. Modifications et avenants</h2>
         <p>
           Toute demande excédant le périmètre du devis ou les séries de retours prévues fait l’objet d’un devis complémentaire ou d’un avenant,
-          accepté avant exécution. Le calendrier est ajusté en conséquence.
+          accepté avant exécution. Le calendrier est ajusté en conséquence. La correction d’une anomalie (article 9) fait partie de la
+          prestation ; une demande nouvelle ou une évolution relève du présent article.
         </p>
       </section>
 
+      {/* VALIDATION PRO (article 9) : réception constatée après rappel sans réponse (délai de cinq jours ouvrés), surtout face à un client
+          non professionnel ; mise en production et remise des fichiers après paiement du solde */}
       <section>
-        <h2 id="livraison-reception">9. Livraison et réception</h2>
-        <p><strong>Livraison.</strong> Elle intervient :</p>
+        <h2 id="livraison-reception">9. Livraison, réception et mise en production</h2>
         <ul>
-          <li>pour un site web : à la mise en ligne et à la remise des accès convenus ;</li>
-          <li>pour une mission de conception UX/UI : à la remise des fichiers et livrables prévus au devis ;</li>
-          <li>pour un audit : à la remise du rapport et à la restitution convenue.</li>
+          <li>
+            <strong>Présentation</strong> : le livrable achevé est présenté au Client, sur un environnement de prévisualisation pour un site ou une
+            application, par un accès aux maquettes pour une mission de conception UX/UI.
+          </li>
+          <li>
+            <strong>Recette</strong> : à compter de cette présentation, le Client dispose de dix (10) jours ouvrés pour vérifier le livrable et
+            signaler par écrit, en une fois, les anomalies constatées. Une anomalie est un écart avec ce qui a été validé ou un
+            dysfonctionnement. Les anomalies signalées sont corrigées, puis vérifiées de nouveau.
+          </li>
+          <li>
+            <strong>Réception</strong> : elle résulte de la validation écrite du Client, graphique et fonctionnelle. À défaut de réponse dans le
+            délai, le Prestataire adresse un rappel écrit ; sans réponse dans les cinq (5) jours ouvrés qui suivent, la réception sans réserve
+            apparente peut être constatée. L’exploitation du livrable par le Client vaut réception.
+          </li>
+          <li><strong>Solde</strong> : il est facturé à la réception et payable à réception de facture.</li>
+          <li>
+            <strong>Mise en production et remise</strong> : après paiement du solde, le Prestataire procède à la mise en production définitive
+            (mise en ligne), remet les fichiers, les sources et les accès prévus, et la cession de droits prend effet (article 13).
+          </li>
+          <li>
+            <strong>Mise en production anticipée</strong> : les parties peuvent convenir par écrit d’une mise en ligne avant le paiement du solde.
+            Elle ne vaut ni renonciation au solde ni cession des droits : le Client dispose d’un droit d’usage provisoire jusqu’au paiement.
+          </li>
+          <li>
+            <strong>Retard imputable au Client</strong> (absence de réponse, contenus ou accès manquants) : le calendrier est décalé d’autant et
+            l’article 17.3 s’applique.
+          </li>
         </ul>
-        <p>Le solde est facturé à la livraison et payable à réception de facture.</p>
-        {/* VALIDATION PRO (article 9) : réception constatée après rappel sans réponse, surtout face à un client non professionnel */}
+        <p>Pour un audit, la livraison intervient à la remise du rapport et à la restitution convenue ; le solde est facturé à cette date.</p>
         <p>
-          <strong>Réception.</strong> À compter de la livraison, le Client dispose de dix (10) jours ouvrés pour signaler par écrit les anomalies
-          constatées. Une anomalie est un écart avec ce qui a été validé ou un dysfonctionnement. À défaut de signalement dans ce délai, le
-          Prestataire adresse un rappel écrit. Sans réponse à ce rappel, la réception sans réserve apparente peut être constatée.
+          Cette procédure ne supprime ni l’obligation de correction prévue à l’article 10, ni les garanties et les droits que la loi reconnaît au
+          Client.
         </p>
-        <p>Cette procédure ne supprime ni l’obligation de correction prévue à l’article 10, ni les droits que la loi reconnaît au Client.</p>
         <p>
-          <strong>Prise en main.</strong> Les accès concernés sont remis à la livraison. Lorsque le Client doit administrer lui-même son site, une
-          prise en main adaptée est incluse. Une formation approfondie ou une documentation détaillée n’est fournie que si le devis la prévoit.
+          <strong>Prise en main.</strong> Lorsque le Client doit administrer lui-même son site, une prise en main adaptée est incluse. Une
+          formation approfondie ou une documentation détaillée n’est fournie que si le devis la prévoit.
         </p>
       </section>
 
@@ -244,8 +305,8 @@ const sommaire = [
         <h2 id="corrections">10. Corrections après livraison</h2>
         <ul>
           <li>
-            <strong>Période de signalement</strong> : pendant trente (30) jours calendaires après la réception, le Client peut signaler les anomalies
-            imputables à la prestation du Prestataire.
+            <strong>Période de signalement</strong> : pendant trente (30) jours calendaires après la réception, ou après la mise en production
+            lorsqu’elle intervient plus tard, le Client peut signaler les anomalies imputables à la prestation du Prestataire.
           </li>
           <li>
             <strong>Correction</strong> : ces anomalies sont corrigées sans frais. Une anomalie signalée pendant cette période reste à corriger même si
@@ -259,7 +320,10 @@ const sommaire = [
               <li>les dysfonctionnements résultant de la mise à jour ou de la défaillance d’un service tiers non imputable au Prestataire.</li>
             </ul>
           </li>
-          <li><strong>Droits légaux</strong> : le présent article s’applique sans préjudice des garanties légales dont le Client peut bénéficier.</li>
+          <li>
+            <strong>Droits légaux</strong> : le présent article s’ajoute aux garanties légales dont le Client peut bénéficier. Il ne les
+            remplace pas.
+          </li>
         </ul>
       </section>
 
@@ -273,67 +337,118 @@ const sommaire = [
       </section>
 
       <section>
-        <h2 id="sauvegardes">12. Sauvegardes et mise en ligne d’une refonte</h2>
+        <h2 id="sauvegardes">12. Interventions techniques, hébergement et migration</h2>
+        <p>
+          Pour toute intervention sur un environnement existant : refonte, migration, changement d’hébergement, transfert de nom de domaine,
+          DNS, messagerie, base de données.
+        </p>
         <ul>
           <li>
-            <strong>Sauvegarde</strong> : avant la mise en ligne d’une refonte, le Prestataire réalise ou vérifie une sauvegarde du site existant
-            selon les besoins du projet, les contraintes techniques et les accès disponibles. Les responsabilités et limites de cette opération sont
-            précisées au devis.
+            <strong>Périmètre</strong> : le devis précise les opérations confiées au Prestataire. Ce qui n’y figure pas, notamment la messagerie et
+            les services rattachés au nom de domaine, reste hors de sa mission.
           </li>
           <li>
-            <strong>Mise en ligne</strong> : il prend les précautions de mise en ligne et, lorsque c’est nécessaire, prévoit une possibilité de retour
-            en arrière.
+            <strong>Prérequis</strong> : le Client confirme qu’il est habilité à autoriser l’intervention, fournit les accès nécessaires avec des
+            droits suffisants et signale les services qui dépendent du site, du nom de domaine ou de l’hébergement (messagerie, outils métier,
+            paiement, sous-domaines).
           </li>
           <li>
-            <strong>Limite</strong> : il ne peut garantir une sauvegarde intégrale ni une restauration possible dans tous les cas, notamment lorsque
-            les accès ou l’hébergement existant ne le permettent pas.
+            <strong>Sauvegarde</strong> : avant d’intervenir, le Prestataire réalise ou vérifie une sauvegarde de l’existant, selon les contraintes
+            techniques et les accès disponibles. S’il ne peut ni la réaliser ni la vérifier, il en informe le Client par écrit et n’intervient
+            qu’avec son accord.
+          </li>
+          <li>
+            <strong>Bascule</strong> : sa date est choisie avec le Client. Le Prestataire prend les précautions de mise en ligne et prévoit,
+            lorsque c’est possible, un retour en arrière. Une interruption temporaire peut accompagner la bascule (propagation DNS, transfert de
+            nom de domaine, délais des fournisseurs) ; il la limite et en prévient le Client.
+          </li>
+          <li>
+            <strong>Indexation et référencement</strong> : une refonte ou une migration peut les faire varier. Le Prestataire met en œuvre les
+            mesures prévues au devis, comme les redirections, sans garantir le maintien des positions (article 15).
+          </li>
+          <li>
+            <strong>Limites</strong> : une sauvegarde intégrale ou une restauration ne peut être garantie dans tous les cas, notamment lorsque les
+            accès ou l’hébergement existant ne le permettent pas. Le Prestataire ne répond ni des défaillances, délais et décisions des
+            fournisseurs tiers (hébergeur, bureau d’enregistrement, messagerie), ni des conséquences d’une information ou d’un accès que le
+            Client ne lui a pas communiqué.
+          </li>
+          <li>
+            <strong>Ce qui reste couvert</strong> : il répond de ses propres erreurs et manquements, y compris de configuration, de manipulation
+            ou d’intégration.
+          </li>
+          <li>
+            <strong>Après la livraison</strong> : les sauvegardes, les mises à jour et la surveillance du site relèvent du Client, sauf contrat de
+            maintenance (article 11).
           </li>
         </ul>
       </section>
 
-      {/* VALIDATION PRO (article 13) : formalisme de l'article L131-3 du CPI, règles propres au logiciel et au logo, cohérence avec le devis */}
+      {/* VALIDATION PRO (article 13) : formalisme de l'article L131-3 du CPI, rémunération forfaitaire de la cession (L131-4), exclusivité,
+          prise d'effet au paiement, règles propres au logiciel et au logo, cohérence avec le devis */}
       <section>
         <h2 id="propriete-intellectuelle">13. Propriété intellectuelle et fichiers</h2>
         <p>
-          <strong>13.1 Créations cédées.</strong> Sous réserve du paiement intégral du prix, le Prestataire cède au Client les droits patrimoniaux
-          suivants sur les créations finales originales retenues et livrées dans le cadre du devis :
+          <strong>13.1 Créations spécifiques au Client.</strong> Il s’agit des créations originales conçues pour le Client, retenues et livrées
+          dans le cadre du devis : identité visuelle et logo, maquettes et interfaces, contenus créés pour le projet, code développé
+          spécifiquement. Le Prestataire cède au Client, à titre exclusif, les droits patrimoniaux suivants :
         </p>
         <ul>
-          <li>le droit de reproduction, sur tout support ;</li>
+          <li>le droit de reproduction, sur tout support et en tout format ;</li>
           <li>le droit de représentation, par tout moyen de diffusion ;</li>
-          <li>le droit d’adaptation, y compris la modification, la déclinaison et l’intégration dans d’autres supports.</li>
+          <li>le droit d’adaptation, y compris la modification, la déclinaison, l’évolution et l’intégration dans d’autres supports ;</li>
+          <li>pour le code, les droits de reproduction, de modification et d’adaptation du logiciel (article L. 122-6 du Code de la propriété intellectuelle).</li>
         </ul>
         <p>Le domaine d’exploitation est le suivant :</p>
         <ul>
-          <li><strong>Destination</strong> : l’exploitation liée à l’activité et à la communication du Client.</li>
+          <li>
+            <strong>Destination</strong> : l’exploitation liée à l’activité et à la communication du Client, y compris la maintenance et
+            l’évolution des livrables par lui-même ou par le prestataire de son choix.
+          </li>
           <li><strong>Territoire</strong> : le monde entier.</li>
           <li><strong>Durée</strong> : la durée légale de protection des droits d’auteur.</li>
           <li><strong>Étendue précise</strong> : le devis l’adapte aux livrables concernés (site, logo, supports imprimés, interfaces, code).</li>
+          <li><strong>Prix</strong> : la cession est comprise dans le prix forfaitaire du devis.</li>
           <li>
             <strong>Prise d’effet</strong> : au paiement intégral du prix. Jusqu’au paiement, le Client dispose d’un droit d’usage limité aux
-            besoins de la validation.
+            besoins de la validation ou, en cas de mise en production anticipée, à ceux de l’article 9.
           </li>
         </ul>
         <p>
-          Le devis précise, le cas échéant, les règles propres à certaines créations, notamment le code logiciel et les logos (par exemple
-          l’éventuel dépôt de marque par le Client).
+          Le devis précise, le cas échéant, les règles propres à certaines créations, notamment le dépôt du logo comme marque par le Client,
+          possible une fois la cession effective.
         </p>
-        <p><strong>13.2 Éléments exclus.</strong> Restent la propriété du Prestataire ou de leurs auteurs, et ne sont pas cédés :</p>
+        <p><strong>13.2 Éléments conservés par le Prestataire.</strong> Restent sa propriété, y compris lorsqu’ils sont améliorés pendant le projet :</p>
         <ul>
-          <li>les propositions non retenues ;</li>
-          <li>les recherches et explorations ;</li>
-          <li>les méthodes et savoir-faire ;</li>
-          <li>les composants génériques réutilisables du Prestataire ;</li>
-          <li>les éléments de tiers, soumis à leurs propres licences (article 14).</li>
+          <li>ses composants techniques préexistants ;</li>
+          <li>ses bibliothèques, modules, scripts et outils génériques réutilisables ;</li>
+          <li>ses méthodes, processus et savoir-faire.</li>
         </ul>
-        <p><strong>13.3 Fichiers remis.</strong> La cession des droits est distincte de la remise matérielle des fichiers.</p>
+        <p>
+          Sur ceux qui sont intégrés aux livrables, le Client reçoit, sans supplément de prix et dès le paiement intégral, un droit d’utilisation
+          non exclusif, pour le monde entier et la durée des droits. Il peut ainsi utiliser, héberger, maintenir, corriger et faire évoluer ses
+          livrables, y compris avec un autre prestataire, mais non exploiter ces éléments séparément.
+        </p>
+        <p><strong>13.3 Éléments de tiers.</strong> Ils restent régis par leurs propres licences (article 14) :</p>
+        <ul>
+          <li>les logiciels libres (open source), dont la licence s’applique directement au Client ;</li>
+          <li>
+            les logiciels, thèmes, extensions, polices, illustrations, photographies et autres ressources sous licence, souscrites au nom du
+            Client lorsque c’est possible.
+          </li>
+        </ul>
+        <p>Le Prestataire ne peut céder sur ces éléments plus de droits que leurs licences n’en accordent.</p>
+        <p>
+          <strong>13.4 Éléments non cédés.</strong> Les propositions non retenues, les recherches et les explorations restent la propriété du
+          Prestataire.
+        </p>
+        <p><strong>13.5 Fichiers remis.</strong> La cession des droits est distincte de la remise matérielle des fichiers.</p>
         <ul>
           <li><strong>Fichiers finaux</strong> : les fichiers finaux exploitables sont remis au Client.</li>
           <li>
             <strong>Sources</strong> : les sources éditables nécessaires à la prestation sont incluses, notamment les fichiers Figma pour les
             missions UX/UI et le code spécifique pour les sites développés. D’autres sources sont remises selon le devis.
           </li>
-          <li><strong>Non remis</strong> : les explorations, les propositions non retenues, les fichiers internes et les composants génériques.</li>
+          <li><strong>Non remis</strong> : les explorations, les propositions non retenues, les fichiers internes et les composants génériques non intégrés aux livrables.</li>
           <li><strong>Formats</strong> : ils sont précisés dans chaque devis.</li>
         </ul>
       </section>
@@ -358,25 +473,41 @@ const sommaire = [
         </ul>
       </section>
 
-      {/* VALIDATION PRO (article 15) : plafond et exclusions (C. civ. 1170 et 1231-3 ; C. consom. R212-1 6° et L212-2) */}
+      {/* VALIDATION PRO (article 15) : partage engagements fermes / obligation de moyens, plafond et exclusions entre professionnels
+          (C. civ. 1170 et 1231-3 ; C. com. L442-1), absence de plafond pour les non-professionnels (C. consom. R212-1 6°
+          et L212-2) */}
       <section>
-        <h2 id="responsabilite">15. Responsabilité</h2>
+        <h2 id="responsabilite">15. Engagements et responsabilité</h2>
         <ul>
           <li>
-            <strong>Obligation de moyens</strong> : le Prestataire exécute ses prestations avec soin et selon les règles de l’art. Il est tenu d’une
-            obligation de moyens.
+            <strong>Engagements fermes</strong> : le Prestataire s’engage à remettre les livrables prévus au devis, conformes aux étapes
+            validées, à corriger les anomalies dans les conditions de l’article 10 et à respecter les dates que le devis qualifie de fermes.
           </li>
           <li>
-            <strong>Sans garantie</strong> :
+            <strong>Obligation de moyens</strong> : pour le reste, notamment le conseil, la conception, le référencement, la performance,
+            l’accessibilité et la sécurité, il exécute ses prestations avec soin et selon les règles de l’art.
+          </li>
+          <li>
+            <strong>Résultats qui dépendent de facteurs extérieurs</strong> : ils ne sont pas garantis, parce qu’ils dépendent de tiers ou du
+            comportement des utilisateurs :
             <ul>
-              <li>aucun résultat commercial, aucun volume de trafic ni aucun positionnement dans les moteurs de recherche n’est garanti ;</li>
-              <li>la conformité complète d’un site à un référentiel d’accessibilité n’est pas garantie ;</li>
-              <li>un audit UX/UI est une revue experte : il ne constitue ni un test utilisateur ni un audit de conformité.</li>
+              <li>le positionnement et le trafic issus des moteurs de recherche ;</li>
+              <li>la citation ou la reprise du site par les moteurs de réponse génératifs ;</li>
+              <li>le taux de conversion, le chiffre d’affaires et tout autre résultat commercial ;</li>
+              <li>les scores de performance mesurés par des outils tiers, qui dépendent aussi de l’hébergement, des contenus et des services ajoutés ;</li>
+              <li>le maintien en l’état des services tiers (article 14).</li>
             </ul>
           </li>
           <li>
-            <strong>Ce qui reste couvert</strong> : le Prestataire reste responsable des erreurs qui lui sont imputables, y compris celles qui
-            résultent de sa configuration ou de son intégration.
+            <strong>Accessibilité</strong> : le Prestataire applique les bonnes pratiques d’accessibilité à ce qu’il conçoit et réalise. La
+            conformité à un référentiel (RGAA ou WCAG, dans la version en vigueur à la date du devis) n’est due que si le devis la prévoit
+            expressément, avec son périmètre et son niveau. Le Client reste tenu des obligations légales d’accessibilité qui s’appliquent à son
+            organisme ou à son service ; le Prestataire l’alerte sur celles qu’il identifie.
+          </li>
+          <li><strong>Audit UX/UI</strong> : c’est une revue experte. Il ne constitue ni un test utilisateur ni un audit de conformité.</li>
+          <li>
+            <strong>Ce qui reste couvert</strong> : le Prestataire reste responsable des erreurs et des manquements qui lui sont imputables, y
+            compris ceux qui résultent de sa configuration ou de son intégration.
           </li>
           <li>
             <strong>Exclusions</strong> : sa responsabilité ne peut être engagée pour les dommages résultant de contenus fournis par le Client, d’une
@@ -384,53 +515,97 @@ const sommaire = [
             imputable au Prestataire.
           </li>
           <li>
-            <strong>Plafond</strong> : la responsabilité du Prestataire est limitée aux dommages directs et plafonnée au montant hors taxes de la
-            prestation concernée. Ce plafond ne s’applique pas en cas de faute lourde ou dolosive, ni dans les cas où la loi interdit une telle
-            limitation.
+            <strong>Plafond entre professionnels</strong> : à l’égard d’un Client professionnel, la responsabilité du Prestataire est limitée aux
+            dommages directs et prévisibles, et plafonnée au montant hors taxes de la prestation concernée. Ce plafond ne s’applique ni en cas de
+            faute lourde ou dolosive, ni lorsqu’il priverait de sa substance une obligation essentielle, ni dans les cas où la loi interdit une
+            telle limitation.
+          </li>
+          <li>
+            <strong>Clients non professionnels</strong> : ce plafond ne leur est pas applicable. Leur droit à réparation n’est pas limité par
+            les présentes CGV.
           </li>
         </ul>
       </section>
 
-      {/* VALIDATION PRO (article 16) : information précontractuelle, formulaire de rétractation, encaissement de l'acompte (L221-3, L221-5, L221-10, L221-18, L221-25) */}
+      {/* VALIDATION PRO (article 16) : information précontractuelle remise avec le devis, formulaire de rétractation (annexe de l'article
+          R221-1 du Code de la consommation), encaissement de l'acompte hors établissement, démarrage pendant le délai, fonctionnalité de
+          rétractation en ligne en vigueur depuis le 19 juin 2026 (L221-3, L221-5, L221-10, L221-18, L221-21, L221-24, L221-25, L221-28) */}
       <section>
-        <h2 id="hors-etablissement">16. Contrats conclus hors établissement avec certains professionnels</h2>
+        <h2 id="hors-etablissement">16. Droit de rétractation</h2>
         <p>
-          Lorsque le contrat est conclu hors établissement avec un professionnel employant cinq salariés au plus, et que son objet n’entre pas dans
-          le champ de l’activité principale de ce professionnel, certaines dispositions du Code de la consommation s’appliquent (article L221-3).
-          Notamment :
+          <strong>16.1 Clients concernés.</strong> Le droit de rétractation prévu par le Code de la consommation bénéficie au Client
+          professionnel qui emploie cinq salariés au plus, pour un contrat conclu hors établissement dont l’objet n’entre pas dans le champ de
+          son activité principale (article L. 221-3).
         </p>
-        <ul>
-          <li>une information précontractuelle ;</li>
-          <li>un droit de rétractation de quatorze jours, avec un formulaire de rétractation joint au devis ;</li>
-          <li>l’interdiction de recevoir un paiement avant l’expiration d’un délai de sept jours à compter de la conclusion du contrat (article L221-10).</li>
-        </ul>
         <p>
-          Si le Client demande expressément que la prestation commence avant la fin du délai de rétractation, et se rétracte ensuite, il doit un
-          montant proportionné à ce qui a été fourni (article L221-25).
+          Un contrat est conclu hors établissement lorsqu’il est signé en présence des deux parties ailleurs que là où le Prestataire exerce
+          habituellement, par exemple dans les locaux du Client. Le caractère sur mesure de la prestation n’écarte pas ce droit.
         </p>
-        <p>Dans ce cas, l’acompte n’est encaissé qu’à l’issue du délai légal, et les articles 4, 5 et 17 s’appliquent sous réserve de ces dispositions.</p>
+        <p>
+          <strong>16.2 Délai et exercice.</strong> Le Client dispose de quatorze (14) jours à compter de la conclusion du contrat, sans avoir à
+          motiver sa décision (article L. 221-18). Il l’exerce par toute déclaration dénuée d’ambiguïté adressée au Prestataire, par e-mail ou
+          par courrier, par exemple au moyen du <a href="#formulaire-retractation">formulaire de rétractation</a> reproduit à la fin des
+          présentes et joint au devis.
+        </p>
+        <p>
+          <strong>16.3 Information et paiement.</strong> Le devis remis au Client concerné comporte les informations prévues par la loi et est
+          accompagné du formulaire de rétractation. Pour un contrat conclu hors établissement, aucun paiement n’est reçu avant l’expiration
+          d’un délai de sept jours à compter de sa conclusion (article L. 221-10) : l’acompte n’est encaissé et les travaux
+          ne débutent qu’à l’issue de ce délai.
+        </p>
+        <p>
+          <strong>16.4 Démarrage avant la fin du délai.</strong> Les travaux ne commencent avant la fin du délai de rétractation que sur demande
+          expresse du Client, recueillie par écrit. S’il se rétracte ensuite, il doit un montant proportionné à ce qui a été fourni jusqu’à la
+          communication de sa décision, calculé sur le prix total du contrat (article L. 221-25). Le droit de rétractation ne peut plus être
+          exercé lorsque la prestation a été pleinement exécutée avant la fin du délai, après avoir commencé avec l’accord préalable et exprès
+          du Client et sa reconnaissance qu’il perdrait ce droit une fois la prestation pleinement exécutée (article L. 221-28).
+        </p>
+        <p>
+          <strong>16.5 Remboursement.</strong> En cas de rétractation, le Prestataire rembourse les sommes reçues, déduction faite, le cas
+          échéant, du montant prévu au 16.4, au plus tard quatorze (14) jours après avoir été informé de la décision. Le remboursement est fait
+          par le même moyen de paiement, sauf accord exprès du Client pour un autre moyen, et sans frais pour lui (article L. 221-24).
+        </p>
+        <p>Dans ces cas, les articles 4, 5 et 17 s’appliquent sous réserve du présent article.</p>
       </section>
 
+      {/* VALIDATION PRO (article 17) : remise des éléments réglés en cas de fin anticipée ; indemnité de résiliation non prévue à ce jour
+          (C. civ. 1794 et 1231-5) */}
       <section>
         <h2 id="annulation-resiliation">17. Annulation, interruption et résiliation</h2>
         <p>
-          <strong>17.1 Annulation avant démarrage.</strong> Si le Client annule après l’acceptation du devis et avant le démarrage des travaux, le
-          Prestataire retient sur l’acompte le travail préparatoire réellement effectué et les frais engagés, justifiés et non récupérables. Il
-          restitue le solde de l’acompte. Les droits légaux de rétractation, lorsqu’ils s’appliquent (article 16), sont respectés.
+          Le présent article organise la fin anticipée du contrat. Il est distinct du droit légal de rétractation (article 16), qui prévaut
+          lorsqu’il s’applique.
         </p>
         <p>
-          <strong>17.2 Interruption en cours de projet.</strong> Si le Client met fin au projet après le démarrage, le travail réalisé jusqu’à cette
-          date et les frais engagés et justifiés sont dus. Ils font l’objet d’un décompte, sur lequel les acomptes déjà versés sont imputés.
+          <strong>17.1 Annulation avant démarrage.</strong> Si le Client annule après l’acceptation du devis et avant le démarrage des travaux, le
+          Prestataire retient sur l’acompte le travail préparatoire réellement effectué et les frais engagés, justifiés et non récupérables. Il
+          restitue le solde de l’acompte.
+        </p>
+        <p><strong>17.2 Interruption en cours de projet.</strong> Si le Client met fin au projet après le démarrage, sont dus :</p>
+        <ul>
+          <li>le travail réalisé à cette date, évalué d’après l’avancement et les prix du devis ;</li>
+          <li>
+            les frais engagés pour le projet, justifiés et non récupérables, y compris les licences et les engagements pris auprès de tiers.
+          </li>
+        </ul>
+        <p>
+          Le Prestataire établit un décompte écrit, sur lequel les acomptes versés sont imputés : l’excédent éventuel est restitué, le complément
+          éventuel est facturé. Aucune somme n’est conservée au-delà de ce décompte.
         </p>
         <p>
           <strong>17.3 Inactivité du Client.</strong> Le calendrier est suspendu après dix (10) jours ouvrés sans retour (article 6). Après soixante
           (60) jours calendaires d’inactivité, le Prestataire adresse au Client une mise en demeure écrite. Sans régularisation dans un délai de
-          quinze (15) jours calendaires, le Prestataire peut résilier le contrat, dans les conditions légales et contractuelles. Le travail réalisé
-          et les frais engagés et justifiés font alors l’objet d’un décompte, sur lequel les acomptes versés sont imputés.
+          quinze (15) jours calendaires, le Prestataire peut résilier le contrat, dans les conditions légales et contractuelles. Le décompte de
+          l’article 17.2 s’applique.
         </p>
         <p>
           <strong>17.4 Manquement grave.</strong> Chaque partie peut résilier le contrat en cas de manquement grave de l’autre, notamment un défaut
-          de paiement, après mise en demeure restée sans effet pendant quinze (15) jours calendaires.
+          de paiement, après mise en demeure restée sans effet pendant quinze (15) jours calendaires. Si la résiliation résulte d’un manquement
+          du Prestataire, il restitue les sommes perçues pour les travaux non réalisés.
+        </p>
+        <p>
+          <strong>17.5 Éléments réalisés.</strong> À la fin anticipée du contrat, les éléments réalisés et réglés selon le décompte sont remis au
+          Client en l’état. La cession de l’article 13 porte sur ces seuls éléments.
         </p>
       </section>
 
@@ -484,13 +659,41 @@ const sommaire = [
         </p>
       </section>
 
-      {/* VALIDATION PRO (article 21) : désignation d'une juridiction et opposabilité aux clients non commerçants */}
+      {/* VALIDATION PRO (article 21) : pas de contrat avec des consommateurs à ce jour (article 1) ; avant d'en accepter, adhérer à un
+          médiateur de la consommation et inscrire ici ses coordonnées (C. consom. L616-1 et R616-1), puis rétablir les clauses propres aux
+          consommateurs ; désignation d'une juridiction, inopposable aux clients non commerçants (CPC art. 48) */}
       <section>
         <h2 id="droit-applicable">21. Droit applicable et litiges</h2>
         <ul>
           <li><strong>Droit applicable</strong> : les présentes CGV sont soumises au droit français.</li>
           <li><strong>Litiges</strong> : les parties recherchent d’abord une solution amiable. À défaut, le litige est porté devant les juridictions compétentes.</li>
         </ul>
+      </section>
+
+      {/* Modèle de l'annexe I, partie B, de la directive 2011/83/UE, repris à l'annexe de l'article R221-1 du Code de la consommation.
+          VALIDATION PRO : à comparer mot pour mot avec l'annexe en vigueur sur Légifrance. */}
+      <section>
+        <h2 id="formulaire-retractation">Annexe. Formulaire de rétractation</h2>
+        <p>
+          Ce formulaire concerne les seuls contrats visés à l’article 16. Veuillez le compléter et le renvoyer uniquement si vous souhaitez
+          vous rétracter du contrat.
+        </p>
+        <div class="note">
+          <p>
+            À l’attention d’Antoine Bruneau, 8 rue Odette Roger, 78440 Guitrancourt, e-mail{' '}
+            <a href="mailto:contact@antoinebruneau.fr">contact@antoinebruneau.fr</a> :
+          </p>
+          <p>
+            Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour
+            la prestation de service (*) ci-dessous :
+          </p>
+          <p>Commandé le (*)/reçu le (*) :</p>
+          <p>Nom du (des) consommateur(s) :</p>
+          <p>Adresse du (des) consommateur(s) :</p>
+          <p>Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :</p>
+          <p>Date :</p>
+          <p>(*) Biffez la mention inutile.</p>
+        </div>
       </section>
     </div>
   </section>
