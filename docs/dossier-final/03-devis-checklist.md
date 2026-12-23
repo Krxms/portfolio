@@ -1,6 +1,6 @@
 # 03 · Checklist du modèle de devis
 
-Aucun modèle de devis n'existe dans le projet. Cette checklist sert à en créer un, aligné sur les CGV ([02-cgv.md](02-cgv.md)) et les contenus ([01-contenus.md](01-contenus.md)).
+Aucun modèle de devis n'existe dans le projet. Cette checklist sert à en créer un, aligné sur les CGV en vigueur dans `src/pages/cgv.astro` (révision du 23 décembre 2026) et les contenus ([01-contenus.md](01-contenus.md)).
 
 - **S** : à inclure systématiquement.
 - **M** : selon la mission (site, conception UX/UI, audit, renfort).
@@ -10,11 +10,13 @@ Aucun modèle de devis n'existe dans le projet. Cette checklist sert à en crée
 | | Mention |
 | --- | --- |
 | S | Identité du prestataire : nom, « entrepreneur individuel », adresse, SIREN et SIRET, contact |
-| S | Mention fiscale de franchise en base (« TVA non applicable… », référence à jour au moment de l'émission) |
+| S | Mention fiscale de franchise en base : « TVA non applicable, article 293 B du CGI », référence à vérifier au moment de l'émission |
 | S | Identité du client : raison sociale ou nom, adresse, interlocuteur, SIREN s'il existe |
 | S | Numéro et date du devis, durée de validité : 30 jours calendaires sauf indication contraire |
 | S | Renvoi aux CGV jointes, avec leur version, et mention « Le devis accepté et les CGV forment le contrat » |
-| M | Mention et formulaire de rétractation si le contrat est conclu hors établissement avec un professionnel d'au plus 5 salariés, hors de son activité principale (CGV art. 16). Dans ce cas, pas d'encaissement avant 7 jours. |
+| M | Information sur le droit de rétractation et formulaire joints si l'article 16 des CGV s'applique : contrat conclu hors établissement avec un professionnel d'au plus 5 salariés, hors de son activité principale |
+| M | Signature hors établissement : ni encaissement de l'acompte ni démarrage pendant 7 jours ; acompte et démarrage au huitième jour au plus tôt (CGV art. 16.3) |
+| S | Pas de devis à un particulier : les CGV réservent les prestations aux clients professionnels, associatifs ou institutionnels (art. 1), tant qu'aucun médiateur de la consommation n'est désigné |
 
 ## 2. Périmètre
 
@@ -26,6 +28,9 @@ Aucun modèle de devis n'existe dans le projet. Cette checklist sert à en crée
 | M | Refonte : niveau d'intervention retenu (corrections ciblées, refonte partielle, refonte complète) |
 | M | Refonte : plan de redirection, avec son étendue |
 | M | Refonte : sauvegarde du site existant, réalisée ou vérifiée, avec ses limites et responsabilités (CGV art. 12) |
+| M | Migration, hébergement, nom de domaine, DNS, messagerie, base de données : périmètre de l'intervention, prérequis à la charge du client, date de bascule et interruption prévisible (CGV art. 12) |
+| M | Référencement, visibilité dans les moteurs de réponse, performance : actions prévues, sans engagement de résultat (CGV art. 15) |
+| M | Accessibilité : référentiel et niveau visés (RGAA ou WCAG), seulement s'ils sont prévus (CGV art. 15) |
 | M | Identité visuelle, logo ou direction artistique, s'ils sont ajoutés au projet web |
 | M | Audit : périmètre examiné (pages, parcours, nombre d'écrans), référentiels (bonnes pratiques ergonomiques, WCAG comme référentiel de travail), rappel « revue experte, ni test utilisateur ni audit de conformité » |
 
@@ -52,7 +57,7 @@ Aucun modèle de devis n'existe dans le projet. Cette checklist sert à en crée
 
 | | Mention |
 | --- | --- |
-| S | Calendrier indicatif, qui court à compter du démarrage (acceptation du devis et encaissement de l'acompte) |
+| S | Calendrier indicatif, qui court à compter du démarrage (acceptation du devis et encaissement de l'acompte) ; date ferme seulement si le devis la qualifie ainsi |
 | S | Dépendances : remise des contenus et des accès par le client |
 
 ## 6. Prix et paiement
@@ -60,21 +65,23 @@ Aucun modèle de devis n'existe dans le projet. Cette checklist sert à en crée
 | | Mention |
 | --- | --- |
 | S | Prix par poste et total, en euros, sans TVA |
-| S | **Projet standard** : 40 % d'acompte à la commande, 60 % à la livraison |
-| M | **Projet long** : 40 % à la commande, 30 % à la validation des maquettes, 30 % à la livraison |
-| S | Paiement à réception de facture |
-| S | Pénalités de retard au taux BCE majoré de 10 points, et indemnité forfaitaire de 40 € pour frais de recouvrement |
+| S | **Projet standard** : 40 % d'acompte à la commande, 60 % à la réception du livrable, avant sa mise en production définitive |
+| M | **Projet long** : 40 % à la commande, 30 % à la validation des maquettes, 30 % à la réception du livrable, avant sa mise en production définitive |
+| S | Paiement à réception de facture. « Escompte pour paiement anticipé : néant » |
+| S | Client professionnel : pénalités de retard au taux BCE majoré de 10 points, et indemnité forfaitaire de 40 € pour frais de recouvrement |
+| M | Client non professionnel (association hors activité professionnelle, par exemple) : intérêt au taux légal après mise en demeure, sans indemnité de 40 € |
 | M | Déduction de l'audit : « Déduction de 50 % du montant HT de l'audit n°… restitué le … ». Applicable seulement si ce devis est commandé dans les 3 mois suivant la restitution. |
-| S | Les sommes versées à la commande sont des **acomptes** |
+| S | Les sommes versées à la commande et aux étapes intermédiaires sont des **acomptes** |
 
 ## 7. Livraison, réception et après-livraison
 
 | | Mention |
 | --- | --- |
-| S | Définition de la livraison selon la prestation (mise en ligne et accès / remise des fichiers / remise du rapport et restitution) |
-| S | Réception : 10 jours ouvrés pour signaler les anomalies, puis rappel écrit |
+| S | Déroulé selon la prestation (CGV art. 9) : présentation sur un environnement de prévisualisation, recette, réception, facture du solde, puis mise en production et remise des fichiers, des sources et des accès après paiement. Audit : livraison à la remise du rapport |
+| M | Mise en production anticipée, avant paiement du solde : seulement par accord écrit |
+| S | Réception : 10 jours ouvrés pour signaler les anomalies, puis rappel écrit ; sans réponse dans les 5 jours ouvrés qui suivent, la réception est constatée |
 | M | **Prise en main** : incluse si le client administre lui-même son site ; forme précise (séance en visio, durée, guide) ; formation approfondie et documentation détaillée seulement si elles sont prévues |
-| S | Corrections : 30 jours calendaires après la réception pour signaler les anomalies imputables à la prestation, corrigées sans frais |
+| S | Corrections : 30 jours calendaires après la réception, ou après la mise en production si elle est plus tardive, pour signaler les anomalies imputables à la prestation, corrigées sans frais |
 | M | Maintenance : « non incluse », ou renvoi au contrat de maintenance distinct (prestations, périodicité, prix) |
 
 ## 8. Services tiers et comptes
@@ -84,15 +91,15 @@ Aucun modèle de devis n'existe dans le projet. Cette checklist sert à en crée
 | S | Liste des services tiers (domaine, hébergement, CMS, extensions, polices, licences) et leur coût estimé à la charge du client, indiqué à part |
 | S | Comptes ouverts au nom du client lorsque c'est possible, avec paiement direct par le client |
 | M | Exceptions techniques, transferts de comptes, refacturations ponctuelles |
-| S | Accès remis à la livraison |
+| S | Accès remis à la mise en production, après paiement du solde |
 
 ## 9. Droits et confidentialité
 
 | | Mention |
 | --- | --- |
-| S | Cession des droits de reproduction, représentation et adaptation sur les créations finales retenues et livrées. Destination : activité et communication du client ; territoire : monde ; durée : durée légale ; effet au paiement intégral |
+| S | Cession à titre exclusif des droits de reproduction, représentation et adaptation sur les créations finales retenues et livrées, droits sur le code spécifique compris. Destination : activité et communication du client, maintenance par le prestataire de son choix ; territoire : monde ; durée : durée légale ; prix inclus au forfait ; effet au paiement intégral |
 | M | Précisions selon les livrables : logo (dépôt de marque éventuel par le client), code logiciel, supports imprimés |
-| S | Éléments exclus : propositions non retenues, explorations, savoir-faire, composants génériques, éléments tiers |
+| S | Éléments conservés par le prestataire (savoir-faire, outils, composants génériques) : droit d'utilisation non exclusif pour ceux qui sont intégrés aux livrables. Non cédés : propositions non retenues, explorations. Éléments tiers : selon leur propre licence |
 | S | Droit de présentation des réalisations publiques dans le portfolio, sauf opposition ; projets non publics seulement avec autorisation écrite |
 | M | Accord de confidentialité, si la mission le nécessite |
 | M | Accord de sous-traitance (article 28 du RGPD), si la mission implique un traitement de données personnelles pour le client |

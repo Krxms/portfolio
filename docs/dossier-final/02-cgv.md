@@ -1,5 +1,7 @@
 # 02 · Conditions générales de vente révisées
 
+> **Version de novembre 2026.** Ce texte a servi de base à la page publiée le 19 novembre 2026. Il n'est plus à jour : la version de référence est `src/pages/cgv.astro` (révision du 23 décembre 2026).
+
 Texte complet destiné à remplacer le contenu de `src/pages/cgv.astro`. Il intègre les décisions E1 à E5 et reprend les dispositions utiles des CGV actuelles (devis préalable, acompte, délais indicatifs, cession après paiement, référence au portfolio, obligations du client, annulation, droit français).
 
 **Statut.** Ce projet n'est pas une validation juridique. Les clauses marquées `[VALIDATION PRO]` doivent être relues par un professionnel du droit avant publication. La liste complète figure en fin de document.
