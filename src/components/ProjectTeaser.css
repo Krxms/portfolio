@@ -897,3 +897,31 @@
     margin-top: 12px;
   }
 }
+
+/* Rudder : son écran (16/10) est plus haut que la capture du Cuistologue ; le cadre est un peu réduit pour tenir dans la scène */
+@media (min-width: 701px) {
+  .project-tile--rudder .sc-browser {
+    left: 17cqw;
+    top: 5cqw;
+    width: 54cqw;
+  }
+}
+
+/* Rudder : son logo, une seule pièce à la place des cartes de visite. Il porte déjà sa forme arrondie : l’ombre la suit. */
+.sc-card.sc-logo {
+  left: 8cqw;
+  bottom: 5cqw;
+  width: 13cqw;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 1.4cqw 1.6cqw rgb(4 10 56 / 0.55));
+  rotate: -6deg;
+}
+
+@media (max-width: 700px) {
+  .sc-card.sc-logo {
+    left: 10cqw;
+    bottom: 11cqw;
+    width: 30cqw;
+  }
+}

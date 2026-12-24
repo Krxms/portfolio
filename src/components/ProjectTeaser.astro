@@ -9,9 +9,14 @@ import cardOrange from '../assets/projets/cuistologue/carte-orange-recto.webp';
 import fondArt from '../assets/scenes/cuistologue-bg.svg?raw';
 import fondShapes from '../assets/scenes/cuistologue-shapes.webp';
 import cardVert from '../assets/projets/cuistologue/carte-vert-recto.webp';
+import rudderShot from '../assets/projets/rudder/ecran-aujourdhui.webp';
+import rudderPhone from '../assets/projets/rudder/mobile-aujourdhui.webp';
+import rudderLogo from '../assets/projets/rudder/logo-lagon.svg?url';
 import { responsive } from '../lib/responsive';
 
 interface Props {
+  /** le projet montré */
+  project?: 'cuistologue' | 'rudder';
   href?: string;
   label?: string;
   /** accueil seulement : une ligne vers l'expérience en entreprise (page Interfaces et logiciels) */
@@ -21,35 +26,38 @@ interface Props {
   /** accueil : un bloc visuel (titre, scène, une légende sur un choix de conception), sans texte de présentation ni scores */
   brief?: boolean;
 }
-const { href = '/projets/le-cuistologue/', label = 'Réalisations', progress = false, caseStudy = false, brief = false } = Astro.props;
+const { project = 'cuistologue', progress = false, caseStudy = false, brief = false, label = 'Réalisations' } = Astro.props;
+const rudder = project === 'rudder';
+const href = Astro.props.href ?? (rudder ? '/projets/rudder/' : '/projets/le-cuistologue/');
+const id = rudder ? 'projet-rudder' : 'projet';
 const img = (m: { src: string; width: number; height: number }) => ({ src: m.src, width: m.width, height: m.height });
 // la scène fait toute la largeur du bloc : le site y occupe environ 90 % (téléphone) ou 58 % (ordinateur), le téléphone 32 % ou 18 %,
 // chaque carte 28 % ou 16 %
-const site = await responsive(siteShot, [480, 720, 1000, 1400], '(max-width: 700px) 90vw, 50vw');
-const phone = await responsive(phoneShot, [200, 320, 480, 780], '(max-width: 700px) 30vw, 16vw');
-const cardsR = await Promise.all([cardVert, cardOrange, cardRose].map((c) => responsive(c, [200, 320, 480], '(max-width: 700px) 28vw, 14vw')));
+const site = await responsive(rudder ? rudderShot : siteShot, [480, 720, 1000, 1400], '(max-width: 700px) 90vw, 50vw');
+const phone = await responsive(rudder ? rudderPhone : phoneShot, [200, 320, 480, 780], '(max-width: 700px) 30vw, 16vw');
+const cardsR = await Promise.all((rudder ? [] : [cardVert, cardOrange, cardRose]).map((c) => responsive(c, [200, 320, 480], '(max-width: 700px) 28vw, 14vw')));
 ---
 
 {/* Une vitrine : le titre et le texte au-dessus, puis une scène bleue où le projet est montré tel qu'il a été livré (le site sur ordinateur
     et mobile, les cartes de visite), devant des formes en béton coloré qui font partie de la composition. Sur l'accueil, une liste sobre
     des projets à venir ferme la section ; leur détail vit sur la page À propos. Pas d'ombre dure orange : le papier, un filet, un aplat. */}
-<section class:list={['tile', 'tile--light', 'project-tile', brief && 'project-tile--brief', caseStudy && 'project-tile--case']} id="projet" aria-labelledby="projet-title">
+<section class:list={['tile', 'tile--light', 'project-tile', brief && 'project-tile--brief', caseStudy && 'project-tile--case', rudder && 'project-tile--rudder']} id={id} aria-labelledby={`${id}-title`}>
   <div class="wrap tile-inner">
     <div class="showcase">
       <header class="sc-head">
         <div class="sc-title">
           <p class="tile-label"><R t={brief ? 'Réalisation · Le Cuistologue' : label} /></p>
-          <h2 id="projet-title">{brief ? 'Faire confiance avant d’ouvrir sa porte.' : 'Le Cuistologue'}</h2>
+          <h2 id={`${id}-title`}>{rudder ? 'Rudder' : brief ? 'Faire confiance avant d’ouvrir sa porte.' : 'Le Cuistologue'}</h2>
           {
             brief ? null : caseStudy ? (
               <dl class="sc-case">
                 <div>
                   <dt>Le besoin</dt>
-                  <dd>Présenter clairement une offre de cuisine à domicile et ses prestations.</dd>
+                  <dd>{rudder ? 'Trouver des entreprises, préparer chaque prise de contact et suivre les échanges, sans envoi automatique.' : 'Présenter clairement une offre de cuisine à domicile et ses prestations.'}</dd>
                 </div>
                 <div>
                   <dt>Ce que j’ai fait</dt>
-                  <dd>L’identité visuelle, les supports imprimés, la conception et le développement du site, jusqu’à sa mise en ligne.</dd>
+                  <dd>{rudder ? 'La conception du produit, les écrans et le contrôle qualité. Le code a été écrit par des agents IA que j’ai cadrés.' : 'L’identité visuelle, les supports imprimés, la conception et le développement du site, jusqu’à sa mise en ligne.'}</dd>
                 </div>
               </dl>
             ) : (
@@ -58,9 +66,9 @@ const cardsR = await Promise.all([cardVert, cardOrange, cardRose].map((c) => res
               </p>
             )
           }
-          {caseStudy && !brief && <p class="sc-case-label">En chiffres</p>}
+          {caseStudy && !brief && !rudder && <p class="sc-case-label">En chiffres</p>}
           {/* Les scores mesurés avec Lighthouse (l'outil d'audit de Google), en jauges : le même langage visuel que le rapport d'origine. */}
-          {!brief && (
+          {!brief && !rudder && (
           <figure class="sc-scores">
             <ul role="list" aria-label="Scores Lighthouse du site, sur 100">
               {
@@ -93,14 +101,12 @@ const cardsR = await Promise.all([cardVert, cardOrange, cardRose].map((c) => res
           )}
         </div>
         <ul class="sc-scope" role="list" aria-label="Ce que j’ai réalisé">
-          <li>Identité visuelle</li>
-          <li>Site web</li>
-          <li>Print</li>
+          {(rudder ? ['Conception produit', 'UX/UI'] : ['Identité visuelle', 'Site web', 'Print']).map((p) => <li>{p}</li>)}
         </ul>
       </header>
 
       {/* La scène entière est le lien vers la page projet : ni bouton ni flèche. Au défilement, les plans glissent à peine (parallaxe très légère). */}
-      <a class="sc-stage" href={href} aria-label="Voir l’étude de cas : le projet Le Cuistologue">
+      <a class="sc-stage" href={href} aria-label={rudder ? 'Voir l’étude de cas : Rudder' : 'Voir l’étude de cas : le projet Le Cuistologue'}>
         {/* fond en dégradés, béton et grain : CSS (.sc-stage). Retirés pour le moment : le fond en SVG (fondArt) et les formes du logo ci-dessous.
         <Fragment set:html={fondArt} />
         (les formes du fond : quart de disque, disque, arche, aplaties en image par tools/render-scenes.mjs)
@@ -112,24 +118,31 @@ const cardsR = await Promise.all([cardVert, cardOrange, cardRose].map((c) => res
 
         <figure class="sc-browser">
           <div class="sc-bar"><i></i><i></i><i></i></div>
-          <img {...site} alt="Page d’accueil du site Le Cuistologue, cuisinier à domicile, sur ordinateur" loading="lazy" decoding="async" />
+          <img {...site} alt={rudder ? 'L’écran « Aujourd’hui » de Rudder sur ordinateur' : 'Page d’accueil du site Le Cuistologue, cuisinier à domicile, sur ordinateur'} loading="lazy" decoding="async" />
         </figure>
 
-        <div class="sc-cards">
-          <img class="sc-card sc-card--1" {...cardsR[0]} alt="" loading="lazy" decoding="async" />
-          <img class="sc-card sc-card--2" {...cardsR[1]} alt="" loading="lazy" decoding="async" />
-          <img class="sc-card sc-card--3" {...cardsR[2]} alt="" loading="lazy" decoding="async" />
-        </div>
+        {/* Rudder : son logo, posé comme une seule pièce, à la place des cartes de visite */}
+        {rudder ? (
+          <div class="sc-cards"><img class="sc-card sc-logo" src={rudderLogo} width="160" height="160" alt="" loading="lazy" decoding="async" /></div>
+        ) : (
+          <div class="sc-cards">
+            <img class="sc-card sc-card--1" {...cardsR[0]} alt="" loading="lazy" decoding="async" />
+            <img class="sc-card sc-card--2" {...cardsR[1]} alt="" loading="lazy" decoding="async" />
+            <img class="sc-card sc-card--3" {...cardsR[2]} alt="" loading="lazy" decoding="async" />
+          </div>
+        )}
 
         <figure class="sc-phone">
-          <img {...phone} alt="Le site Le Cuistologue sur téléphone" loading="lazy" decoding="async" />
+          <img {...phone} alt={rudder ? 'Rudder sur téléphone' : 'Le site Le Cuistologue sur téléphone'} loading="lazy" decoding="async" />
         </figure>
 
         {/* libellé visible du lien (un seul lien : la scène entière) ; son nom accessible le contient */}
-        <span class="sc-cta" aria-hidden="true">
-          Voir l’étude de cas
-          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </span>
+        {!rudder && (
+          <span class="sc-cta" aria-hidden="true">
+            Voir l’étude de cas
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+        )}
       </a>
 
       {/* accueil : la légende de la scène, un choix de conception tiré de l'étude de cas */}

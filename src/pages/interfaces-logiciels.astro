@@ -6,6 +6,7 @@ import Tile from '../components/Tile.astro';
 import LvScale from '../components/LvScale.astro';
 import PageHero from '../components/PageHero.astro';
 import CadreQuestions from '../components/CadreQuestions.astro';
+import ProjectTeaser from '../components/ProjectTeaser.astro';
 import FinalCta from '../components/FinalCta.astro';
 import StickyCta from '../components/StickyCta.astro';
 import '../styles/scenes.css';
@@ -278,6 +279,9 @@ schema['@graph'].push({
       </figure>
     </div>
   </section>
+
+  {/* Une réalisation : un logiciel conçu de bout en bout, à la suite de l'expérience en entreprise */}
+  <ProjectTeaser project="rudder" label="Réalisation" caseStudy />
 
   {/* Le cadre et les questions, une seule section claire sur le grès (CadreQuestions.astro) */}
   <CadreQuestions

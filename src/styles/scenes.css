@@ -511,11 +511,11 @@
    serrés, gagnent de l'air ; les sections sombres gardent leurs 148 px. (D'autres pages chargent ce fichier : les règles visent le main qui contient le rideau, propre à l'accueil.) */
 @media (max-width: 700px) {
   /* :not(…) : la même force que la règle commune des sections claires (Tile.css), qu'elle doit remplacer ici */
-  html body main:has(> .curtain:not(.curtain--simple)) :is(#services, #autonomie, #ampleur, #collaboration, #interventions, #experience, #quand, #livrable, #perimetre, #methode, #projet, #manifeste, #qui-suis-je, #faq):not(.cta-final):not(.xp):not(.x-home) {
+  html body main:has(> .curtain:not(.curtain--simple)) :is(#services, #autonomie, #ampleur, #collaboration, #interventions, #experience, #quand, #livrable, #perimetre, #methode, #projet, #projet-rudder, #manifeste, #qui-suis-je, #faq):not(.cta-final):not(.xp):not(.x-home) {
     padding-block: 72px;
   }
 
-  html body main:has(> .curtain:not(.curtain--simple)) #projet:not(.cta-final):not(.xp):not(.x-home) {
+  html body main:has(> .curtain:not(.curtain--simple)) :is(#projet, #projet-rudder):not(.cta-final):not(.xp):not(.x-home) {
     padding-top: calc(72px + var(--blend, 0px));
   }
 }
@@ -527,7 +527,7 @@
     padding-bottom: clamp(96px, 11vw, 160px);
   }
 
-  html body main:has(> .curtain:not(.curtain--simple)) #projet {
+  html body main:has(> .curtain:not(.curtain--simple)) :is(#projet, #projet-rudder) {
     padding-top: calc(clamp(64px, 8vw, 120px) + var(--blend, 0px));
     padding-bottom: clamp(96px, 11vw, 160px);
   }
