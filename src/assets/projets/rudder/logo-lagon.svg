@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <path id="a-s" d="M20 0H44C47.73 0 55.2 0 59.6 4.4C64 8.8 64 16.27 64 20V44C64 47.73 64 55.2 59.6 59.6C55.2 64 47.73 64 44 64H20C16.27 64 8.8 64 4.4 59.6C0 55.2 0 47.73 0 44V20C0 16.27 0 8.8 4.4 4.4C8.8 0 16.27 0 20 0Z"/>
+    <clipPath id="a-clip"><use href="#a-s"/></clipPath>
+    <radialGradient id="a-m1" cx="-8" cy="2" r="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6edcc2"/><stop offset="1" stop-color="#6edcc2" stop-opacity="0"/></radialGradient>
+    <radialGradient id="a-m2" cx="32" cy="-12" r="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4fd3e0" stop-opacity=".85"/><stop offset="1" stop-color="#4fd3e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="a-m3" cx="62" cy="64" r="48" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#05374a"/><stop offset="1" stop-color="#05374a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="a-m4" cx="4" cy="60" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a8f9a"/><stop offset="1" stop-color="#1a8f9a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="a-sea" x1="0" y1="44" x2="0" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9ff0ea" stop-opacity=".26"/><stop offset=".25" stop-color="#0a6d80" stop-opacity=".42"/><stop offset="1" stop-color="#032c3c" stop-opacity=".66"/></linearGradient>
+    <clipPath id="a-up"><path d="M0 0H64V45C53.3 47 42.7 47 32 45C21.3 43 10.7 43 0 45Z"/></clipPath>
+    <clipPath id="a-dn"><path d="M0 45C10.7 43 21.3 43 32 45C42.7 47 53.3 47 64 45V64H0Z"/></clipPath>
+    <path id="a-r" fill-rule="evenodd" d="M21.5 6.5A4 4 0 0 1 25.5 10.5V14.5H35.4C44 14.5 49.4 20 49.4 27C49.4 32.7 45.9 36.9 40.5 38.2C43.8 43 46.8 48 49.6 52.8C50.4 54.2 49.4 56 47.8 56H43.4C42.5 56 41.7 55.5 41.3 54.8L32.4 39.5H25.5V52A4 4 0 0 1 17.5 52V10.5A4 4 0 0 1 21.5 6.5ZM34.2 22.4A4.6 4.6 0 1 0 34.2 31.6A4.6 4.6 0 1 0 34.2 22.4Z"/>
+  </defs>
+  <g clip-path="url(#a-clip)">
+    <rect width="64" height="64" fill="#128591"/>
+    <rect width="64" height="64" fill="url(#a-m4)"/>
+    <rect width="64" height="64" fill="url(#a-m2)"/>
+    <rect width="64" height="64" fill="url(#a-m1)"/>
+    <rect width="64" height="64" fill="url(#a-m3)"/>
+    <path d="M0 45C10.7 43 21.3 43 32 45C42.7 47 53.3 47 64 45V64H0Z" fill="url(#a-sea)"/>
+    <use href="#a-r" fill="#fff" clip-path="url(#a-up)"/>
+    <g clip-path="url(#a-dn)"><use href="#a-r" fill="#d4fbf6" fill-opacity=".62" transform="translate(1 0)"/></g>
+    <path d="M0 45C10.7 43 21.3 43 32 45C42.7 47 53.3 47 64 45" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>
+    <use href="#a-s" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,0 +1,375 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import R from '../../components/R.astro';
+import Tile from '../../components/Tile.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import StickyCta from '../../components/StickyCta.astro';
+import NextOffers from '../../components/NextOffers.astro';
+import '../../components/Tile.css';
+import '../../components/Hero.css';
+import '../../components/HeroAmbient.css';
+import '../../components/HeroAtelier.css';
+// l'entête est celui de « À propos » (règles .ah-*) ; les sections, celles de la page du Cuistologue (.pj-*)
+import '../../components/AboutHero.css';
+import './le-cuistologue.css';
+import './rudder.css';
+import '../../styles/scenes.css';
+
+import { responsive } from '../../lib/responsive';
+// Captures de l'instance de démonstration de Rudder (entreprises fictives) et rendu Blender de l'entête (tools/blender/maquettes_projet.py).
+// l'entête montre Rudder en thème sombre, comme la bande d'écrans à l'arrivée
+import maquettesEntete from '../../assets/projets/rudder/maquettes-entete-sombre.webp';
+import ecranAujourdhui from '../../assets/projets/rudder/ecran-aujourdhui.webp';
+import ecranAujourdhuiSombre from '../../assets/projets/rudder/ecran-aujourdhui-sombre.webp';
+import ecranTrouver from '../../assets/projets/rudder/ecran-trouver.webp';
+import ecranTrouverSombre from '../../assets/projets/rudder/ecran-trouver-sombre.webp';
+import ecranConstats from '../../assets/projets/rudder/ecran-constats.webp';
+import ecranConstatsSombre from '../../assets/projets/rudder/ecran-constats-sombre.webp';
+import ecranScore from '../../assets/projets/rudder/ecran-score.webp';
+import ecranScoreSombre from '../../assets/projets/rudder/ecran-score-sombre.webp';
+import ecranBrouillon from '../../assets/projets/rudder/ecran-brouillon.webp';
+import ecranBrouillonSombre from '../../assets/projets/rudder/ecran-brouillon-sombre.webp';
+import ecranCommander from '../../assets/projets/rudder/ecran-commander.webp';
+import ecranCommanderSombre from '../../assets/projets/rudder/ecran-commander-sombre.webp';
+
+// les quatre services, avec les phrases déjà utilisées en bas des pages de service
+const nextOffers = [
+  { t: 'Création de site', d: 'Un nouveau site, construit autour de votre activité.', href: '/creation-site-web/' },
+  { t: 'Refonte de site', d: 'Gardez ce qui marche, refaites le reste.', href: '/refonte-site-web/' },
+  { t: 'Interfaces et logiciels', d: 'Concevoir ou faire évoluer les écrans d’un logiciel.', href: '/interfaces-logiciels/' },
+  { t: 'Audit UX/UI', d: 'Un diagnostic détaillé avant de décider.', href: '/audit-ux-ui/' },
+];
+
+const heroRender = await responsive(maquettesEntete, [480, 720, 1000, 1280, 1599], '(max-width: 900px) 92vw, 46vw');
+
+const choices = [
+  { t: 'Une file plutôt qu’un tableau de bord.', d: 'Les actions du jour, dans l’ordre où les traiter, chacune avec sa raison : relance à échéance, réponse reçue, appel prévu.' },
+  { t: 'Un brouillon n’est pas un envoi.', d: 'Rudder prépare les messages ; chacun est relu, puis envoyé à la main. À l’écran, un brouillon ne se confond jamais avec un message parti.' },
+  { t: 'Des constats sourcés.', d: 'Chaque observation garde sa date, sa source et son niveau de fiabilité : une estimation ne passe jamais pour un fait.' },
+];
+
+const facts = [
+  { t: 'Projet', d: 'Outil interne de prospection et de suivi' },
+  { t: 'Mon rôle', d: 'Conception produit, UX/UI, contrôle qualité' },
+  { t: 'Développement', d: 'Agents IA, cadrés et vérifiés' },
+  { t: 'Avancement', d: 'Version bêta, décembre 2026' },
+];
+
+const features = [
+  'Recherche dans le registre public en langage courant, recherches enregistrées',
+  'Audit d’un site : huit familles de constats, sources et dates',
+  'Score de A à D, expliqué critère par critère',
+  'Stratégie d’accompagnement par dossier, en trois phases',
+  'Brouillons, modèles de mail et séquences de relance',
+  'Messagerie rattachée aux dossiers, agenda, pipeline',
+  'Analyses, finances et veille',
+  'Assistant et barre de commande',
+  'Thème clair ou sombre, utilisable sur téléphone',
+];
+
+// Trois chiffres du produit, vérifiés dans le code de Rudder le 23 décembre 2026 (familles de constats et niveaux de fiabilité de l'audit,
+// registre des actions de l'assistant et des automatisations). Aucun chiffre de résultat : la bêta n'a qu'un utilisateur.
+const metrics = [
+  { value: '8', unit: '', label: 'Familles de constats', note: 'L’audit d’un site les range par famille, de la technique à la présence en ligne' },
+  { value: '4', unit: '', label: 'Niveaux de fiabilité', note: 'Mesuré, source officielle, déclaré par l’entreprise, estimation' },
+  { value: '0', unit: '', label: 'Envoi automatique', note: 'Ni l’assistant ni les automatisations ne disposent d’une action d’envoi' },
+];
+
+// La vidéo de présentation (public/videos/rudder-presentation*.mp4), montée à partir de captures de l'instance de démonstration. Fil d'Ariane :
+// [début en secondes, libellé], calé sur le déroulé (docs/da-2026-12/rudder/outillage/motion/film2.html).
+const reelDuration = 21.6;
+const reelTexts: [number, string][] = [[0, 'Rudder'], [1.7, 'Aujourd’hui'], [4.7, 'Trouver'], [7.7, 'Qualifier'], [10.7, 'Décider'], [13.7, 'Écrire'], [16.7, 'Commander'], [19.7, 'Rudder']];
+const reel = [
+  { t: 'Aujourd’hui', d: 'la file du jour, dans l’ordre où la traiter.' },
+  { t: 'Trouver', d: 'une phrase courante, traduite en critères du registre public.' },
+  { t: 'Qualifier', d: 'des constats datés et sourcés.' },
+  { t: 'Décider', d: 'un score expliqué, critère par critère.' },
+  { t: 'Écrire', d: 'un brouillon préparé ; rien ne part sans relecture.' },
+  { t: 'Commander', d: 'une question en langage courant, une réponse.' },
+];
+
+// Les écrans de la bande, dans l'ordre, chacun dans les deux thèmes de Rudder : même écran, même défilement, pour que l'interrupteur
+// « Clair / Sombre » passe de l'un à l'autre sans rien déplacer. La version agrandie, au clic, reste l'image d'origine (data-src, data-src2).
+const screens = [
+  { img: ecranAujourdhui, dark: ecranAujourdhuiSombre, cap: 'Aujourd’hui · la file des actions à traiter', alt: 'L’écran Aujourd’hui : les compteurs, la file des actions à traiter et les priorités' },
+  { img: ecranTrouver, dark: ecranTrouverSombre, cap: 'Trouver · une phrase courante, traduite en critères', alt: 'L’écran Trouver : une recherche en langage courant et les critères du registre que Rudder en a tirés' },
+  { img: ecranConstats, dark: ecranConstatsSombre, cap: 'Constats · datés et sourcés', alt: 'Les constats d’un dossier, chacun avec sa date, son niveau de fiabilité et ses sources' },
+  { img: ecranScore, dark: ecranScoreSombre, cap: 'Score · expliqué critère par critère', alt: 'Le score d’un prospect, détaillé critère par critère, avec la prochaine action conseillée' },
+  { img: ecranBrouillon, dark: ecranBrouillonSombre, cap: 'Brouillon · préparé, jamais envoyé seul', alt: 'Un brouillon de mail préparé dans un dossier, à relire avant l’envoi' },
+  { img: ecranCommander, dark: ecranCommanderSombre, cap: 'Commander · une question, une réponse', alt: 'La barre de commande : une question en langage courant et la réponse de Rudder' },
+];
+const thumb = (img: ImageMetadata) => responsive(img, [480, 760, 1100, 1440], '(max-width: 700px) 84vw, 720px');
+const screenThumbs = await Promise.all(screens.map(async (s) => ({ a: await thumb(s.img), b: await thumb(s.dark) })));
+// le thème montré à l'arrivée
+const theme: 'clair' | 'sombre' = 'sombre';
+const face = theme === 'sombre' ? '1' : '0';
+
+// Le parcours : à chaque étape, ce que fait le logiciel et pourquoi (faits vérifiés dans son code le 23 décembre 2026)
+const steps = [
+  { t: 'Une recherche avec les mots du métier.', d: 'Une phrase suffit : « plombier chauffagiste à Mantes-la-Jolie ». Rudder en déduit l’activité et la commune, puis interroge le registre public. Aucun code d’activité à connaître.' },
+  { t: 'Un audit qui s’en tient à ce qui est public.', d: 'Rudder lit le site comme un visiteur et consulte les sources officielles : aucune connexion, aucun test d’intrusion. Seuls les constats retenus entrent au dossier.' },
+  { t: 'Une priorité expliquée.', d: 'Chaque prospect reçoit une note de A à D, détaillée critère par critère, et une prochaine action conseillée. En cas de procédure collective ou de radiation : pas de démarchage avant vérification.' },
+  { t: 'Une stratégie avant le premier message.', d: 'Pour chaque dossier, un accompagnement en trois phases, du premier mois à un an. Aucun résultat chiffré n’est promis : les objectifs se fixent avec le client.' },
+  { t: 'Des relances qui ne s’oublient pas.', d: 'Un envoi confirmé programme la relance à sept jours, brouillon déjà prêt. Une réponse reçue la suspend. Après trois messages sur un même fil, Rudder n’en propose plus.' },
+];
+
+const roles = [
+  { t: 'Je décide', d: 'Le besoin, les règles, les arbitrages, les écrans, la validation.' },
+  { t: 'Des agents exécutent', d: 'Recherches, propositions techniques, code, tests, corrections.' },
+  { t: 'D’autres agents relisent', d: 'Sécurité, fonctions, accessibilité, performance. Ils signalent, sans corriger.' },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CreativeWork',
+      '@id': 'https://antoinebruneau.fr/projets/rudder/#projet',
+      name: 'Rudder : logiciel de prospection et de suivi commercial',
+      creator: { '@id': 'https://antoinebruneau.fr/#person' },
+      dateCreated: '2026-12',
+      url: 'https://antoinebruneau.fr/projets/rudder/',
+      inLanguage: 'fr-FR',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Accueil', item: 'https://antoinebruneau.fr/' },
+        { '@type': 'ListItem', position: 2, name: 'Réalisations', item: 'https://antoinebruneau.fr/projets/' },
+        { '@type': 'ListItem', position: 3, name: 'Rudder', item: 'https://antoinebruneau.fr/projets/rudder/' },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Rudder : un logiciel de prospection, de l’idée à la bêta"
+  description="Étude de cas : Rudder, un logiciel de prospection et de suivi commercial conçu pour mon activité. Conception produit, UX/UI et contrôle qualité."
+  schema={schema}
+>
+  {/* ===== Entête et projet : le même rideau et le même panneau bleu que la page du Cuistologue ===== */}
+  <div class="curtain curtain--simple">
+  <div class="hero-zone hero-zone--page ah" data-sticky-watch>
+    <div class="amb" aria-hidden="true">
+      <div class="amb-atelier">
+        <div class="at-paper"></div>
+        <div class="at-film"></div>
+      </div>
+    </div>
+
+    <div class="wrap wrap--wide">
+      <nav class="ph-crumbs ah-crumbs" aria-label="Fil d’Ariane">
+        <a href="/">Accueil</a><span aria-hidden="true">/</span><a href="/projets/">Réalisations</a><span aria-hidden="true">/</span><span aria-current="page">Rudder</span>
+      </nav>
+      <div class="ah-panel pj-panel panel-blue panel-blue--riso">
+        <div class="ah-copy">
+          <h1>
+            <span class="ah-l1">Rudder,</span>{' '}
+            <span class="ah-l2">logiciel de prospection.</span>
+          </h1>
+          <p class="ah-lead">Un seul outil pour trouver des entreprises, préparer chaque prise de contact et suivre les relances.</p>
+          <ul class="ah-zones" role="list"><li>Conception produit</li><li>UX/UI</li></ul>
+        </div>
+
+        <div class="pj-stage">
+          <img class="pj-render" {...heroRender} alt="La file des actions à traiter de Rudder sur un ordinateur portable, et l’écran d’ouverture de Rudder, avec son logo, sur un téléphone" fetchpriority="high" decoding="async" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="tile tile--light pj-brief" id="projet" aria-labelledby="projet-title">
+    <div class="wrap wrap--wide tile-inner">
+      <div class="pj-brief-grid">
+        <div class="pj-brief-copy">
+          <h2 id="projet-title">Savoir quoi faire, maintenant.</h2>
+          <p class="pj-brief-lead"><R t="Rudder réunit la recherche d’entreprises, la préparation des prises de contact et le suivi des relances." /><br /><R t="À l’ouverture, il ne montre pas un tableau de bord : il indique quoi faire maintenant, et pourquoi." /></p>
+          <ol class="pj-choices" role="list" aria-label="Les choix">
+            {choices.map((c) => <li><strong><R t={c.t} /></strong> <R t={c.d} /></li>)}
+          </ol>
+          <dl class="pj-facts">
+            {facts.map((f) => <div><dt><R t={f.t} /></dt><dd><R t={f.d} /></dd></div>)}
+          </dl>
+          <details class="pj-delivered">
+            <summary>Ce que fait l’outil</summary>
+            <ul role="list">{features.map((d) => <li><R t={d} /></li>)}</ul>
+          </details>
+        </div>
+
+        <div class="pj-results panel-blue panel-blue--riso">
+          <h3>En trois chiffres</h3>
+          <ul class="pj-metrics" role="list">
+            {
+              metrics.map((m) => (
+                <li>
+                  <p class="pj-metric-value">{m.value}<small>{m.unit}</small></p>
+                  <p class="pj-metric-label"><R t={m.label} /></p>
+                  <p class="pj-metric-note"><R t={m.note} /></p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  {/* ===== La présentation en vidéo : la même fenêtre que « Dans Figma » ===== */}
+  <section class="tile tile--light pj-visit-tile" id="presentation" aria-labelledby="presentation-title">
+    <div class="pj-visit-track" data-reel data-reel-duration={reelDuration} data-reel-texts={JSON.stringify(reelTexts)}>
+      <div class="pj-visit-pin">
+        <div class="wrap wrap--wide pj-visit">
+          <header class="pj-visit-head">
+            <div>
+              <h2 id="presentation-title">Rudder, en quelques plans.</h2>
+            </div>
+          </header>
+
+          <div class="pj-visit-stage pj-reel-stage rd-reel">
+            <figure class="pj-fig">
+              <div class="pj-fig-bar" aria-hidden="true">
+                <span class="pj-fig-file">Rudder</span>
+                <span class="pj-fig-crumb" data-reel-crumb>Rudder</span>
+              </div>
+              <div class="pj-fig-view">
+                <video
+                  data-reel-video
+                  data-src="/videos/rudder-presentation.mp4"
+                  data-src-mobile="/videos/rudder-presentation-mobile.mp4"
+                  width="1440"
+                  height="810"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  poster="/videos/rudder-presentation-poster.webp"
+                  aria-label="Rudder en six plans : la file du jour, la recherche d’entreprises, les constats, le score, le brouillon de mail et la barre de commande"
+                >
+                </video>
+                <button type="button" class="pj-reel-toggle" data-reel-toggle aria-label="Mettre en pause la vidéo">
+                  <svg class="ico-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" /></svg>
+                  <svg class="ico-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z" fill="currentColor" /></svg>
+                </button>
+              </div>
+            </figure>
+          </div>
+          <ol class="visually-hidden" aria-label="Les étapes de la vidéo, dans l’ordre">
+            {reel.map((r) => <li><R t={`${r.t} : ${r.d}`} /></li>)}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ===== Les écrans : la même bande que « Les imprimés », chaque écran s'agrandit au clic. Un interrupteur passe toute la bande du thème
+      clair au thème sombre de Rudder : les deux captures sont superposées, la sombre se fond par-dessus la claire. ===== */}
+  <section class="tile tile--light pj-print rd-screens" id="ecrans" aria-labelledby="ecrans-title" data-theme={theme}>
+    <div class="wrap wrap--wide">
+      <header class="pj-sec-head rd-head">
+        <h2 id="ecrans-title">Les écrans, un à un.</h2>
+        <div class="rd-theme" role="group" aria-label="Thème des écrans" data-theme-switch>
+          <button type="button" data-theme-set="clair" aria-pressed={theme === 'clair' ? 'true' : 'false'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+            Clair
+          </button>
+          <button type="button" data-theme-set="sombre" aria-pressed={theme === 'sombre' ? 'true' : 'false'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 0 1 9.8 4 8 8 0 1 0 20 14.2z" /></svg>
+            Sombre
+          </button>
+        </div>
+      </header>
+    </div>
+    <div class="pj-strip-track" data-strip>
+      <div class="pj-strip-stage">
+        <div class="pj-strip" data-strip-scroll tabindex="0" role="region" aria-label="Les écrans : faites glisser pour parcourir">
+          <ul class="pj-strip-row" role="list" data-strip-row>
+            {
+              screens.map((s, i) => (
+                <li class="pj-print-item rd-item rd-item--screen">
+                  <button type="button" class="pj-zoom-btn pj-piece rd-duo" data-zoom data-face={face} data-src={s.img.src} data-w={s.img.width} data-h={s.img.height} data-alt={s.alt} data-src2={s.dark.src} data-w2={s.dark.width} data-h2={s.dark.height} data-alt2={`${s.alt}, en thème sombre`} data-cap={s.cap}>
+                    <img {...screenThumbs[i].a} alt={s.alt} loading="lazy" decoding="async" draggable="false" />
+                    <img class="rd-sombre" {...screenThumbs[i].b} alt="" loading="lazy" decoding="async" draggable="false" />
+                  </button>
+                  <p class="pj-print-cap"><R t={s.cap} /></p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="wrap wrap--wide">
+      <p class="pj-print-cap rd-note"><R t="Les entreprises présentées sont fictives ; les noms issus du registre public sont floutés." /></p>
+    </div>
+  </section>
+
+  {/* ===== Le parcours : ce que fait le logiciel à chaque étape ===== */}
+  <section class="tile tile--light rd-method" id="parcours" aria-labelledby="parcours-title">
+    <div class="wrap wrap--wide tile-inner">
+      <header class="pj-sec-head">
+        <h2 id="parcours-title"><R t="De la recherche à la relance." /></h2>
+      </header>
+      <ul class="rd-rules" role="list">
+        {steps.map((r) => <li><strong><R t={r.t} /></strong> <span><R t={r.d} /></span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  {/* ===== La méthode : qui fait quoi ===== */}
+  <section class="tile tile--light rd-method" id="methode" aria-labelledby="methode-title">
+    <div class="wrap wrap--wide tile-inner">
+      <header class="pj-sec-head">
+        <h2 id="methode-title"><R t="Qui décide, qui exécute, qui vérifie." /></h2>
+      </header>
+      <dl class="pj-facts rd-roles">
+        {roles.map((r) => <div><dt><R t={r.t} /></dt><dd><R t={r.d} /></dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  {/* Pour votre projet : les quatre services, comme en bas de la page du Cuistologue */}
+  <Tile id="suite" title="Pour votre projet." sub="On commence là où vous en êtes.">
+    <NextOffers class="pj-next" items={nextOffers} />
+  </Tile>
+
+  <div class="dark-zone">
+    <FinalCta
+      title="Un logiciel à concevoir ou à reprendre ?"
+      text="Écrivez-moi quelques lignes sur votre projet."
+      label="Présenter mon projet"
+    />
+  </div>
+
+  {/* L'agrandissement : le même que sur la page du Cuistologue ; le choix « Recto / Verso » y devient « Clair / Sombre » */}
+  <dialog class="pj-lb" id="pj-lb" aria-label="Écran agrandi" tabindex="-1">
+    <div class="pj-lb-stage" data-lb-stage></div>
+    <div class="pj-lb-bar glass">
+      <p class="pj-lb-cap" data-lb-cap aria-live="polite"></p>
+      <div class="pj-lb-faces" data-lb-faces role="group" aria-label="Thème affiché">
+        <button type="button" data-lb-face="0" aria-pressed="false">Clair</button>
+        <button type="button" data-lb-face="1" aria-pressed="true">Sombre</button>
+      </div>
+      <div class="pj-lb-nav">
+        <button type="button" class="pj-lb-ico" data-lb-prev aria-label="Écran précédent">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+        </button>
+        <span class="pj-lb-count" data-lb-count></span>
+        <button type="button" class="pj-lb-ico" data-lb-next aria-label="Écran suivant">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+        </button>
+      </div>
+      <button type="button" class="pj-lb-ico pj-lb-close" data-lb-close aria-label="Fermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <StickyCta />
+</BaseLayout>
+
+<script>
+  import '../../scripts/scenes.js';
+  import '../../scripts/etude-de-cas';
+</script>

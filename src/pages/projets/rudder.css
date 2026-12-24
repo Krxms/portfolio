@@ -1,0 +1,236 @@
+/* Page projet « Rudder » : seulement ce qui diffère de la page du Cuistologue (le reste vient de le-cuistologue.css). */
+
+/* téléphone : le même écart au-dessus de la vidéo que sur la page du Cuistologue (règle accrochée à #figma là-bas) */
+@media (max-width: 700px) {
+  html body main #presentation.pj-visit-tile:not(.cta-final):not(.tile--dark):not(.xp) {
+    padding-top: max(0px, calc(56px - clamp(40px, 6vw, 88px)));
+  }
+}
+
+/* ---------- Les écrans : des pièces en paysage (16/10), dimensionnées par leur largeur ---------- */
+.rd-screens .pj-strip-row {
+  --screen-w: min(78vw, 720px, 92svh);
+  --phone-h: calc(var(--screen-w) * 0.625);
+}
+
+.rd-item--screen img {
+  width: var(--screen-w);
+  height: auto;
+}
+
+.rd-phones {
+  display: flex;
+  gap: clamp(14px, 1.6vw, 22px);
+}
+
+.rd-phone img {
+  width: auto;
+  height: var(--phone-h);
+}
+
+/* ---------- Clair / Sombre : un interrupteur à deux positions, au bout du titre ----------
+   Le même dessin que le choix « Recto / Verso » de l'agrandissement (une glissière, un curseur). Le curseur glisse d'un côté à l'autre et
+   prend la teinte du thème : blanc en clair, encre en sombre. */
+.rd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.rd-theme {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(18 32 43 / 0.08);
+}
+
+.rd-theme::before {
+  content: '';
+  position: absolute;
+  inset: 3px 50% 3px 3px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 6px -2px rgb(18 32 43 / 0.25);
+  transition:
+    transform 0.45s var(--ease-out),
+    background-color 0.45s var(--ease-out);
+}
+
+[data-theme='sombre'] .rd-theme::before {
+  transform: translateX(100%);
+  background: #12202b;
+}
+
+.rd-theme button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.35s var(--ease-out);
+}
+
+.rd-theme svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rd-theme button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+[data-theme='sombre'] .rd-theme button[aria-pressed='true'] {
+  color: #fff;
+}
+
+.rd-theme button:focus-visible {
+  outline: 3px solid var(--signal-deep);
+  outline-offset: 2px;
+}
+
+/* les deux thèmes d'un même écran, l'un sur l'autre : la capture sombre se fond par-dessus la claire */
+.pj-zoom-btn.rd-duo {
+  display: grid;
+}
+
+.rd-duo img {
+  grid-area: 1 / 1;
+}
+
+.rd-duo .rd-sombre {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+[data-theme='sombre'] .rd-duo .rd-sombre {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-theme::before,
+  .rd-duo .rd-sombre {
+    transition: none;
+  }
+}
+
+/* la légende se replie à la largeur de sa pièce au lieu de l'élargir */
+.rd-item .pj-print-cap {
+  contain: inline-size;
+}
+
+/* sur téléphone, les deux écrans de téléphone sont plus hauts que les écrans en paysage, pour rester lisibles */
+@media (max-width: 700px) {
+  .rd-screens .pj-strip-row {
+    --screen-w: 84vw;
+    --phone-h: calc((var(--screen-w) - 14px) / 2 * 1688 / 780);
+    /* les pièces n'ont plus la même hauteur : elles se centrent les unes sur les autres */
+    align-items: center;
+  }
+}
+
+/* la note sous la bande : une annotation, dans le style des légendes (.pj-print-cap), en graisse normale et en italique */
+.pj-print-cap.rd-note {
+  max-width: 72ch;
+  margin: 0;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* ---------- Les règles : un titre en gras et une phrase par ligne ; un filet fin entre les lignes seulement, comme partout ailleurs sur le
+   site : rien entre le titre de la section et la première, rien après la dernière. Pas de numéros. ---------- */
+.rd-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rd-rules li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.rd-rules li + li {
+  border-top: 1px solid rgb(18 32 43 / 0.16);
+}
+
+.rd-rules li:first-child {
+  padding-top: 0;
+}
+
+.rd-rules li:last-child {
+  padding-bottom: 0;
+}
+
+.rd-rules strong {
+  color: var(--ink);
+}
+
+@media (min-width: 901px) {
+  .rd-rules li {
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+    column-gap: var(--space-5);
+  }
+
+  .rd-rules li > span {
+    max-width: 68ch;
+  }
+}
+
+.pj-facts.rd-roles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+/* pas de filet entre le titre et les trois rôles */
+.pj-facts.rd-roles > div {
+  padding-block: 0 14px;
+  border-top: 0;
+}
+
+/* sur téléphone, les rôles sont l'un sous l'autre : un filet entre eux seulement */
+@media (max-width: 700px) {
+  .pj-facts.rd-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pj-facts.rd-roles > div + div {
+    padding-top: 14px;
+    border-top: 1px solid rgb(18 32 43 / 0.16);
+  }
+}
+
+.rd-proof {
+  max-width: 62ch;
+  margin: var(--space-5) 0 0;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.rd-proof strong {
+  display: block;
+  color: var(--ink);
+}
