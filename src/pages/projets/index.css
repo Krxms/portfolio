@@ -1,0 +1,123 @@
+/* Menu des réalisations (/projets/) : seulement la grille et les cartes. Le reste vient de AboutHero.css, Tile.css et ProjectTeaser.css. */
+
+/* Téléphone : sans image sous le texte, la section suivante (qui remonte de 28 px) toucherait le chapô */
+@media (max-width: 560px) {
+  html .ah .ah-panel.rl-panel {
+    padding-bottom: 64px;
+  }
+}
+
+/* Ordinateur : le panneau ne garde pas la hauteur commune des en-têtes. Sans image à droite, elle laissait un grand aplat vide et
+   repoussait les cartes sous le premier écran ; ici le panneau a la hauteur de son texte, et les études de cas se voient dès l'arrivée. */
+@media (min-width: 901px) {
+  html .ah .ah-panel.rl-panel {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Ordinateur : moins d'air entre le panneau et les cartes, pour que la première rangée entre dans le premier écran */
+@media (min-width: 901px) {
+  html body main .tile.rl-etudes {
+    padding-top: clamp(28px, 3.5vw, 48px);
+  }
+}
+
+/* la ligne « Expérience », à la suite des cartes */
+.rl-xp {
+  margin-top: clamp(48px, 6vw, 80px);
+}
+
+.rl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 4vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 701px) {
+  .rl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(20px, 2.6vw, 36px);
+  }
+}
+
+.rl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  border-radius: var(--radius-xl);
+}
+
+/* l'aplat bleu : les mesures en cqw du cadre de navigateur se rapportent à sa largeur */
+.rl-media {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 100 / 58;
+  margin-bottom: var(--space-5);
+}
+
+/* le cadre de la vitrine, remis dans le flux et sans la dérive au défilement */
+.rl-media .sc-browser {
+  position: static;
+  width: 86cqw;
+  animation: none;
+  will-change: auto;
+}
+
+/* tous les visuels au même format dans le cadre : un écran plus haut (16/10) est coupé par le bas */
+.rl-media .sc-browser img {
+  aspect-ratio: 1600 / 728;
+  object-fit: cover;
+  object-position: top;
+}
+
+.rl-card h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.rl-text {
+  max-width: 48ch;
+  margin-top: var(--space-2);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.rl-card .sc-scope {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-top: var(--space-4);
+  padding-bottom: 0;
+}
+
+/* le lien est le titre ; il couvre toute la carte (le pointeur change partout), sans bouton. L'anneau de focus est celui de la scène (.sc-stage) */
+.rl-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rl-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.rl-link:focus-visible {
+  outline: none;
+}
+
+.rl-card:has(.rl-link:focus-visible) {
+  outline: 3px solid var(--signal-deep);
+  outline-offset: 4px;
+}

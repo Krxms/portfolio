@@ -123,6 +123,15 @@ const facts = [
   { t: 'Démarrage', d: 'Avril 2026' },
 ];
 
+// Le fil d'Ariane de la fenêtre « Dans Figma » : [début en secondes, libellé]. La vidéo (15 s) zoome sur l'accueil à 0,4 s, passe à la
+// page Formules à 6,4 s, revient à la vue d'ensemble à 11,9 s.
+const reelTexts = [
+  [0, 'Site — Visuels des pages'],
+  [0.4, 'Site — Visuels des pages · Accueil'],
+  [6.4, 'Site — Visuels des pages · Formules'],
+  [11.9, 'Site — Visuels des pages'],
+];
+
 // Les choix de conception, en une ligne chacun (version courte de la section « Les choix » du dossier).
 const choices = [
   { t: 'Un parcours progressif.', d: 'Le service d’abord, puis le cuisinier, avec un texte et sa photo, avant le fonctionnement et les prestations.' },
@@ -171,7 +180,8 @@ const schema = {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Accueil', item: 'https://antoinebruneau.fr/' },
-        { '@type': 'ListItem', position: 2, name: 'Le Cuistologue', item: 'https://antoinebruneau.fr/projets/le-cuistologue/' },
+        { '@type': 'ListItem', position: 2, name: 'Réalisations', item: 'https://antoinebruneau.fr/projets/' },
+        { '@type': 'ListItem', position: 3, name: 'Le Cuistologue', item: 'https://antoinebruneau.fr/projets/le-cuistologue/' },
       ],
     },
   ],
@@ -197,12 +207,11 @@ const schema = {
 
     <div class="wrap wrap--wide">
       <nav class="ph-crumbs ah-crumbs" aria-label="Fil d’Ariane">
-        <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Le Cuistologue</span>
+        <a href="/">Accueil</a><span aria-hidden="true">/</span><a href="/projets/">Réalisations</a><span aria-hidden="true">/</span><span aria-current="page">Le Cuistologue</span>
       </nav>
       <div class="ah-panel pj-panel panel-blue panel-blue--riso">
         <div class="ah-copy">
           <h1>
-            <span class="ah-kicker">Projet client, avril 2026</span><span class="visually-hidden">. </span>{' '}
             <span class="ah-l1">Le Cuistologue,</span>{' '}
             <span class="ah-l2">identité, site <span class="pj-et">et</span> print.</span>
           </h1>
@@ -261,7 +270,7 @@ const schema = {
          Lecture automatique, muette et en boucle quand la section est visible ; aucune dépendance au défilement. Bouton pause/lecture ; avec
          « Réduire les animations », la vidéo ne démarre pas (image fixe, lecture à la demande). ===== */}
   <section class="tile tile--light pj-visit-tile" id="figma" aria-labelledby="figma-title">
-    <div class="pj-visit-track" data-reel>
+    <div class="pj-visit-track" data-reel data-reel-duration="15" data-reel-texts={JSON.stringify(reelTexts)}>
       <div class="pj-visit-pin">
         <div class="wrap wrap--wide pj-visit">
           <header class="pj-visit-head">
@@ -468,419 +477,5 @@ const schema = {
 
 <script>
   import '../../scripts/scenes.js';
-
-  // ---------- Commun ----------
-  const wide = matchMedia('(min-width: 901px)');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const pinned = () => wide.matches && !still.matches;
-
-  // ---------- Le logo animé ----------
-  // Le SVG porte sa propre animation, qui démarre au chargement de l'image : on ne la charge donc que quand la tuile est à l'écran. On
-  // réchauffe le cache un peu avant (fetch, qui ne crée pas d'image et ne lance donc pas l'animation hors champ). Les animations gardent
-  // leur dernière image : une fois jouée, le logo reste posé.
-  const logoFig = document.querySelector<HTMLElement>('[data-logo-anim]');
-  if (logoFig && !still.matches && 'IntersectionObserver' in window) {
-    const url = logoFig.dataset.logoAnim!;
-    const box = logoFig.querySelector<HTMLElement>('.pj-id-logo-box')!;
-    logoFig.classList.add('is-armed');
-    const warm = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        warm.disconnect();
-        fetch(url).catch(() => {});
-      },
-      { rootMargin: '800px 0px' },
-    );
-    const play = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        play.disconnect();
-        const img = new Image();
-        img.alt = '';
-        img.decoding = 'async';
-        img.onerror = () => logoFig.classList.remove('is-armed');
-        img.src = url;
-        box.append(img);
-      },
-      { threshold: 0.5 },
-    );
-    warm.observe(logoFig);
-    play.observe(logoFig);
-  }
-  const lenisTo = (top: number) => {
-    const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis;
-    if (lenis) lenis.scrollTo(top, { duration: 1.1 });
-    else scrollTo({ top, behavior: still.matches ? 'auto' : 'smooth' });
-  };
-  const onScroll = (fn: () => void) => {
-    let ticking = false;
-    addEventListener(
-      'scroll',
-      () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-          ticking = false;
-          fn();
-        });
-      },
-      { passive: true },
-    );
-  };
-
-  // ---------- Dans Figma ----------
-  // La vidéo (15 s) démarre quand la fenêtre est à l'écran et s'arrête quand elle n'y est plus. Le fil d'Ariane et la légende
-  // suivent le plan en cours. « Réduire les animations » : pas de lecture automatique (l'image fixe reste), le bouton lance la vidéo à la demande.
-  const reelEl = document.querySelector<HTMLElement>('[data-reel]');
-  const reelVideo = reelEl?.querySelector<HTMLVideoElement>('[data-reel-video]');
-  if (reelEl && reelVideo) {
-    const crumb = reelEl.querySelector<HTMLElement>('[data-reel-crumb]')!;
-    const toggle = reelEl.querySelector<HTMLButtonElement>('[data-reel-toggle]')!;
-    // [début en secondes, fil d'Ariane] : la vidéo (15 s) zoome sur l'accueil à 0,4 s, passe à la page Formules à 6,4 s, revient à la vue d'ensemble à 11,9 s
-    const texts: [number, string][] = [
-      [0, 'Site — Visuels des pages'],
-      [0.4, 'Site — Visuels des pages · Accueil'],
-      [6.4, 'Site — Visuels des pages · Formules'],
-      [11.9, 'Site — Visuels des pages'],
-    ];
-    let shown = -1;
-    let userPaused = false;
-    let visible = false;
-    const sync = () => {
-      const t = reelVideo.currentTime % 15;
-      let k = 0;
-      texts.forEach((x, i) => {
-        if (t >= x[0]) k = i;
-      });
-      if (k === shown) return;
-      shown = k;
-      crumb.textContent = texts[k][1];
-    };
-    const label = () => {
-      const playing = !reelVideo.paused;
-      toggle.setAttribute('aria-label', playing ? 'Mettre en pause la vidéo' : 'Lire la vidéo');
-      toggle.classList.toggle('is-paused', !playing);
-    };
-    // Aucun octet de vidéo n'est demandé avant la première lecture. Sur téléphone (écran étroit ou économiseur de données), c'est la version
-    // légère (720 px, 24 i/s, environ 0,7 Mo au lieu de 4,4 Mo) ; avec l'économiseur de données ou une connexion lente, rien ne démarre seul.
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const lean = matchMedia('(max-width: 700px)').matches || !!conn?.saveData;
-    const slow = !!conn && (!!conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || ''));
-    const load = () => {
-      if (reelVideo.getAttribute('src')) return;
-      reelVideo.src = (lean && reelVideo.dataset.srcMobile) || reelVideo.dataset.src || '';
-    };
-    const play = () => {
-      load();
-      return reelVideo.play().catch(() => {});
-    };
-    reelVideo.addEventListener('timeupdate', sync);
-    reelVideo.addEventListener('play', label);
-    reelVideo.addEventListener('pause', label);
-    toggle.addEventListener('click', () => {
-      if (reelVideo.paused) {
-        userPaused = false;
-        play();
-      } else {
-        userPaused = true;
-        reelVideo.pause();
-      }
-    });
-    new IntersectionObserver(
-      (entries) => {
-        visible = entries[entries.length - 1].isIntersecting;
-        if (visible && !userPaused && !still.matches && !slow) play();
-        if (!visible) reelVideo.pause();
-      },
-      { threshold: 0.35 },
-    ).observe(reelVideo);
-    label();
-  }
-
-  // ---------- Le site, de haut en bas ----------
-  // Les repères sont des hauteurs dans les captures d'origine (1200 px de large pour l'ordinateur, 600 px pour le téléphone) : le haut de
-  // chaque partie de la page. Entre deux repères, la position du téléphone est interpolée depuis celle de l'écran principal, pour que les
-  // deux montrent toujours la même partie. L'écran principal est l'ordinateur, ou le téléphone quand l'ordinateur est masqué (petits écrans).
-  const visit = document.querySelector<HTMLElement>('[data-visit]');
-  if (visit) {
-    const pin = visit.firstElementChild as HTMLElement;
-    const steps = [...visit.querySelectorAll<HTMLButtonElement>('[data-visit-step]')];
-    const layers = [
-      { view: visit.querySelector<HTMLElement>('[data-visit-view="desk"]')!, natW: 1200, natH: 5951, keys: [0, 820, 1860, 2700, 4900] },
-      { view: visit.querySelector<HTMLElement>('[data-visit-view="mob"]')!, natW: 600, natH: 12095, keys: [0, 1670, 4400, 6640, 9875] },
-    ].map((l) => ({ ...l, img: l.view.querySelector<HTMLImageElement>('img')! }));
-
-    // pour un calque : facteur d'échelle (px affichés par px d'origine) et course maximale, en px d'origine
-    const geo = (l: (typeof layers)[number]) => {
-      const k = l.view.clientWidth / l.natW;
-      return { k, max: k > 0 ? Math.max(0, l.natH - l.view.clientHeight / k) : 0 };
-    };
-    // interpolation par morceaux entre deux suites de repères (fermées par la course maximale de chacun)
-    const mapY = (y: number, from: number[], to: number[]) => {
-      for (let i = 1; i < from.length; i++) {
-        if (y <= from[i]) {
-          const t = (y - from[i - 1]) / Math.max(1, from[i] - from[i - 1]);
-          return to[i - 1] + t * (to[i] - to[i - 1]);
-        }
-      }
-      return to[to.length - 1];
-    };
-
-    let cur = -1;
-    const mark = (k: number) => {
-      if (k === cur) return;
-      cur = k;
-      steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
-    };
-
-    // place les deux écrans pour une position y (px d'origine) de l'écran principal
-    const place = (y: number) => {
-      const g = layers.map(geo);
-      const main = g[0].k > 0 ? 0 : 1;
-      const ends = layers.map((l, i) => [...l.keys.filter((v) => v < g[i].max), g[i].max]);
-      layers.forEach((l, i) => {
-        if (g[i].k === 0) return;
-        let yi = y;
-        if (i !== main) {
-          // les repères communs aux deux suites (même nombre de points des deux côtés)
-          const n = Math.min(ends[main].length, ends[i].length);
-          const a = [...ends[main].slice(0, n - 1), g[main].max];
-          const b = [...ends[i].slice(0, n - 1), g[i].max];
-          yi = mapY(y, a, b);
-        }
-        l.img.style.transform = `translate3d(0, ${(-yi * g[i].k).toFixed(1)}px, 0)`;
-      });
-      const keys = layers[main].keys;
-      let k = 0;
-      keys.forEach((v, i) => {
-        if (y >= Math.min(v, g[main].max) - 24) k = i;
-      });
-      mark(k);
-    };
-
-    const run = () => visit.offsetHeight - pin.offsetHeight;
-    const progress = () => {
-      const r = run();
-      return r > 0 ? Math.min(1, Math.max(0, -visit.getBoundingClientRect().top / r)) : 0;
-    };
-    const mainGeo = () => {
-      const g = layers.map(geo);
-      return g[0].k > 0 ? { i: 0, ...g[0] } : { i: 1, ...g[1] };
-    };
-    const update = () => {
-      if (still.matches) return;
-      place(progress() * mainGeo().max);
-    };
-
-    steps.forEach((b, i) => {
-      b.addEventListener('click', () => {
-        const m = mainGeo();
-        const y = Math.min(layers[m.i].keys[i], m.max);
-        if (still.matches) {
-          // sans animation : chaque écran défile lui-même jusqu'à la partie choisie
-          layers.forEach((l, j) => {
-            const g = geo(l);
-            if (g.k > 0) l.view.scrollTop = Math.min(l.keys[i], g.max) * g.k;
-          });
-          return mark(i);
-        }
-        const p = m.max > 0 ? y / m.max : 0;
-        lenisTo(visit.getBoundingClientRect().top + scrollY + p * run());
-      });
-    });
-
-    const mode = () => {
-      visit.classList.toggle('is-pinned', !still.matches);
-      layers.forEach((l) => (l.img.style.transform = ''));
-      update();
-    };
-    onScroll(update);
-    addEventListener('resize', update);
-    layers.forEach((l) => l.img.addEventListener('load', update, { once: true }));
-    still.addEventListener('change', mode);
-    mode();
-  }
-
-  // ---------- Les imprimés : une bande à défilement latéral natif ----------
-  // Le défilement vertical de la page passe par-dessus la bande (rien n’est épinglé). Dans la bande : molette latérale, trackpad ou doigt
-  // (natifs), ou saisir et tirer à la souris ; un glissement n’ouvre pas l’agrandissement.
-  const strip = document.querySelector<HTMLElement>('[data-strip]');
-  const stripScroll = strip?.querySelector<HTMLElement>('[data-strip-scroll]');
-  let dragged = false;
-  if (stripScroll) {
-    let down = false;
-    let startX = 0;
-    let startLeft = 0;
-    let lastX = 0;
-    let lastT = 0;
-    let vel = 0; // px par ms, dans le sens du défilement
-    let raf = 0;
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-    // inertie : la vitesse du geste décroît de façon exponentielle (même sensation que le défilement vertical)
-    const glide = () => {
-      let prev = performance.now();
-      const step = (now: number) => {
-        const dt = Math.min(48, now - prev);
-        prev = now;
-        const before = stripScroll.scrollLeft;
-        stripScroll.scrollLeft = before + vel * dt;
-        vel *= Math.pow(0.94, dt / 16);
-        if (Math.abs(vel) < 0.03 || stripScroll.scrollLeft === before) {
-          stripScroll.classList.remove('is-grabbing');
-          raf = 0;
-          return;
-        }
-        raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    };
-    stripScroll.addEventListener('pointerdown', (e) => {
-      stop();
-      stripScroll.classList.remove('is-grabbing');
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      down = true;
-      dragged = false;
-      startX = lastX = e.clientX;
-      lastT = performance.now();
-      vel = 0;
-      startLeft = stripScroll.scrollLeft;
-    });
-    stripScroll.addEventListener('wheel', stop, { passive: true });
-    addEventListener('pointermove', (e) => {
-      if (!down) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 5) {
-        dragged = true;
-        stripScroll.classList.add('is-grabbing');
-      }
-      if (dragged) {
-        stripScroll.scrollLeft = startLeft - dx;
-        const now = performance.now();
-        const dt = Math.max(1, now - lastT);
-        // moyenne glissante : un geste court et net garde sa vitesse
-        vel = 0.7 * ((lastX - e.clientX) / dt) + 0.3 * vel;
-        lastX = e.clientX;
-        lastT = now;
-      }
-    });
-    const release = () => {
-      if (!down) return;
-      down = false;
-      // pas d’élan si la souris est restée immobile avant le relâchement
-      if (dragged && performance.now() - lastT < 80 && Math.abs(vel) > 0.05) glide();
-      else stripScroll.classList.remove('is-grabbing');
-    };
-    addEventListener('pointerup', release);
-    addEventListener('pointercancel', release);
-  }
-
-  // ---------- L'agrandissement ----------
-  // La pièce s'ouvre depuis sa vignette (elle grandit jusqu'à sa place), sur le papier du site flouté. Recto et verso pour les pièces
-  // doubles ; précédente et suivante pour parcourir tous les livrables sans refermer.
-  const lb = document.querySelector<HTMLDialogElement>('#pj-lb');
-  const lbStage = lb?.querySelector<HTMLElement>('[data-lb-stage]');
-  const lbCap = lb?.querySelector<HTMLElement>('[data-lb-cap]');
-  const lbFaces = lb?.querySelector<HTMLElement>('[data-lb-faces]');
-  const lbCount = lb?.querySelector<HTMLElement>('[data-lb-count]');
-  if (lb && lbStage && lbCap && lbFaces && lbCount) {
-    const items = [...document.querySelectorAll<HTMLButtonElement>('[data-zoom]')];
-    const faceBtns = [...lbFaces.querySelectorAll<HTMLButtonElement>('[data-lb-face]')];
-    let idx = 0;
-    let face = 0;
-
-    const faceData = (btn: HTMLButtonElement, f: number) =>
-      f === 1 && btn.dataset.src2
-        ? { src: btn.dataset.src2, alt: btn.dataset.alt2 ?? '', w: btn.dataset.w2, h: btn.dataset.h2 }
-        : { src: btn.dataset.src ?? '', alt: btn.dataset.alt ?? '', w: btn.dataset.w, h: btn.dataset.h };
-
-    const render = (from?: DOMRect) => {
-      const btn = items[idx];
-      const d = faceData(btn, face);
-      const im = document.createElement('img');
-      im.alt = d.alt;
-      if (d.w && d.h) {
-        im.width = Number(d.w);
-        im.height = Number(d.h);
-      }
-      // la vignette déjà chargée sert d'aperçu immédiat, l'image d'origine la remplace dès qu'elle arrive
-      const thumb = btn.querySelectorAll('img')[face];
-      im.src = thumb?.currentSrc || d.src;
-      const full = new Image();
-      full.onload = () => (im.src = d.src);
-      full.src = d.src;
-      lbStage.replaceChildren(im);
-
-      lbCap.textContent = btn.dataset.cap ?? '';
-      lbCount.textContent = `${idx + 1} / ${items.length}`;
-      lbFaces.hidden = !btn.dataset.src2;
-      faceBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === face)));
-
-      if (still.matches) return;
-      if (from) {
-        // de la vignette à sa place : on mesure l'arrivée, puis on part de la vignette
-        const to = im.getBoundingClientRect();
-        if (to.width > 0) {
-          im.style.transformOrigin = '0 0';
-          im.animate(
-            [
-              { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
-              { transform: 'none' },
-            ],
-            { duration: 520, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
-          );
-        }
-      } else {
-        im.animate([{ opacity: 0, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
-      }
-    };
-
-    const open = (i: number, from?: DOMRect) => {
-      idx = i;
-      face = 0;
-      lb.showModal();
-      // le focus va à la boîte elle-même (pas au premier bouton) : flèches et Échap fonctionnent tout de suite
-      lb.focus();
-      render(from);
-    };
-    const go = (step: number) => {
-      idx = (idx + step + items.length) % items.length;
-      face = 0;
-      render();
-    };
-
-    items.forEach((btn, i) => {
-      btn.setAttribute('aria-label', `Agrandir : ${btn.dataset.cap ?? ''}`);
-      btn.setAttribute('aria-haspopup', 'dialog');
-      btn.addEventListener('click', (e) => {
-        if (dragged) {
-          e.preventDefault();
-          dragged = false;
-          return;
-        }
-        const img = btn.querySelector('img');
-        open(i, img?.getBoundingClientRect());
-      });
-    });
-    faceBtns.forEach((b, i) =>
-      b.addEventListener('click', () => {
-        if (face === i) return;
-        face = i;
-        render();
-      }),
-    );
-    lb.querySelector('[data-lb-prev]')?.addEventListener('click', () => go(-1));
-    lb.querySelector('[data-lb-next]')?.addEventListener('click', () => go(1));
-    lb.querySelector('[data-lb-close]')?.addEventListener('click', () => lb.close());
-    lb.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') go(1);
-      if (e.key === 'ArrowLeft') go(-1);
-    });
-    // un clic sur le papier, à côté de la pièce, ferme
-    lb.addEventListener('click', (e) => {
-      if (e.target === lb || e.target === lbStage) lb.close();
-    });
-  }
+  import '../../scripts/etude-de-cas';
 </script>

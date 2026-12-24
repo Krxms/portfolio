@@ -1,0 +1,145 @@
+---
+// Le menu des réalisations, où l'on choisit une étude de cas.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import R from '../../components/R.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import '../../components/Tile.css';
+import '../../components/Hero.css';
+import '../../components/HeroAmbient.css';
+import '../../components/HeroAtelier.css';
+// le même panneau bleu que l'étude de cas (règles .ah-*)
+import '../../components/AboutHero.css';
+// les pastilles, le cadre de navigateur et la ligne « Expérience » de la vitrine (règles .sc-*)
+import '../../components/ProjectTeaser.css';
+import './index.css';
+
+import { responsive } from '../../lib/responsive';
+import siteShot from '../../assets/projets/cuistologue/site-hero.webp';
+import rudderShot from '../../assets/projets/rudder/ecran-aujourdhui-sombre.webp';
+
+// Une étude de cas = une entrée.
+const etudes = [
+  {
+    titre: 'Le Cuistologue',
+    href: '/projets/le-cuistologue/',
+    phrase: 'Identité visuelle, supports imprimés et site web d’un cuisinier à domicile.',
+    pastilles: ['Identité visuelle', 'Site web', 'Print'],
+    image: siteShot,
+    alt: 'Page d’accueil du site Le Cuistologue, sur ordinateur',
+  },
+  {
+    titre: 'Rudder',
+    href: '/projets/rudder/',
+    phrase: 'Conception d’un logiciel de prospection : le produit, les écrans, le contrôle qualité.',
+    pastilles: ['Conception produit', 'UX/UI'],
+    image: rudderShot,
+    alt: 'L’écran Aujourd’hui de Rudder, sur ordinateur',
+  },
+];
+
+const cartes = await Promise.all(
+  etudes.map(async (e) => ({
+    ...e,
+    visuel: await responsive(e.image, [480, 720, 1000, 1400], '(max-width: 700px) 80vw, (max-width: 1400px) 40vw, 570px'),
+  })),
+);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Accueil', item: 'https://antoinebruneau.fr/' },
+        { '@type': 'ListItem', position: 2, name: 'Réalisations', item: 'https://antoinebruneau.fr/projets/' },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Réalisations : études de cas"
+  description="Les études de cas d’Antoine Bruneau, concepteur numérique indépendant : le besoin, les choix de conception et ce qui a été livré."
+  schema={schema}
+>
+  <div class="hero-zone hero-zone--page ah">
+    <div class="amb" aria-hidden="true">
+      <div class="amb-atelier">
+        <div class="at-paper"></div>
+        <div class="at-film"></div>
+      </div>
+    </div>
+
+    <div class="wrap wrap--wide">
+      <nav class="ph-crumbs ah-crumbs" aria-label="Fil d’Ariane">
+        <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Réalisations</span>
+      </nav>
+      <div class="ah-panel rl-panel panel-blue panel-blue--riso">
+        <div class="ah-copy">
+          <h1>
+            <span class="ah-l1">Réalisations</span>
+          </h1>
+          <p class="ah-lead"><R t="Chaque étude de cas raconte un projet : le besoin, les choix de conception et ce qui a été livré." /></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="tile tile--light rl-etudes" aria-labelledby="etudes-title">
+    <div class="wrap wrap--wide tile-inner">
+      {/* le titre reste pour les lecteurs d'écran et le plan de la page ; à l'écran, l'en-tête annonce déjà les études de cas */}
+      <h2 id="etudes-title" class="visually-hidden">Études de cas</h2>
+      <ul class="rl-grid" role="list">
+        {
+          cartes.map((c) => (
+            <li class="rl-card">
+              <div class="rl-media panel-blue panel-blue--riso">
+                <figure class="sc-browser">
+                  <div class="sc-bar" aria-hidden="true"><i /><i /><i /></div>
+                  <img {...c.visuel} alt={c.alt} loading="lazy" decoding="async" />
+                </figure>
+              </div>
+              {/* un seul lien par carte : le titre, étendu à toute la carte (voir .rl-link). Pas de bouton : la zone entière est cliquable. */}
+              <h3>
+                <a class="rl-link" href={c.href}>
+                  {c.titre}<span class="visually-hidden">&nbsp;: voir l’étude de cas</span>
+                </a>
+              </h3>
+              <p class="rl-text"><R t={c.phrase} /></p>
+              {c.pastilles.length > 0 && (
+                <ul class="sc-scope" role="list" aria-label="Ce que j’ai réalisé">
+                  {c.pastilles.map((p) => <li>{p}</li>)}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+
+      {/* la ligne « Expérience » de ProjectTeaser.astro, à l'identique, à la suite des cartes (une section à elle seule laissait un grand vide) */}
+      <div class="sc-next rl-xp">
+        <p class="sc-next-label">Expérience</p>
+        <ul role="list">
+          <li>
+            <a class="sc-row" href="/interfaces-logiciels/#experience">
+              <span class="sc-row-main">
+                <strong>Logiciel SaaS de gestion de maintenance · Conception UX/UI</strong>
+              </span>
+              <span class="sc-state">Environ 2 ans, en entreprise</span>
+              <span class="sc-go" aria-hidden="true"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="dark-zone">
+    <FinalCta
+      title="Un projet qui a besoin de caractère ?"
+      text="Écrivez-moi quelques lignes sur votre projet."
+      label="Présenter mon projet"
+    />
+  </div>
+</BaseLayout>

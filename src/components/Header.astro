@@ -10,8 +10,8 @@ const links = [
   { href: '/refonte-site-web/', label: 'Refonte de site', cls: '' },
   { href: '/interfaces-logiciels/', label: 'Interfaces et logiciels', cls: '' },
   { href: '/audit-ux-ui/', label: 'Audit UX/UI', cls: '' },
-  /* « Réalisations » mène à l'étude de cas existante, faute d'une page liste (une seule étude de cas publiée pour l'instant). */
-  { href: '/projets/le-cuistologue/', label: 'Réalisations', cls: '' },
+  /* « Réalisations » mène au menu des études de cas (src/pages/projets/index.astro) ; le lien reste actif sur chaque étude de cas. */
+  { href: '/projets/', label: 'Réalisations', cls: '' },
   { href: '/a-propos/', label: 'À propos', cls: '' },
 ];
 const path = Astro.url.pathname;
